@@ -63,7 +63,7 @@ class VercelTest(unittest.TestCase):
         self.assertEqual(self.config["installCommand"], "")
         self.assertEqual(self.config["buildCommand"].split()[:2], ["python3", "carnets.py"])
 
-    def test_envoi_build_et_site_servi(self):
+    def test_upload_build_and_served_site(self):
         with tempfile.TemporaryDirectory() as tmp:
             poste, upload = Path(tmp) / "poste", Path(tmp) / "upload"
             shutil.copytree(ROOT, poste, ignore=shutil.ignore_patterns(".git", "dist", "__pycache__", ".venv"))

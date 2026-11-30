@@ -175,8 +175,6 @@ def reply(request, body, data, tokens, searched=0) -> dict:
                       **({"server_tool_use_details": {"web_search_requests": searched}} if searched else {})}}
 
 
-# --- Réponses par défaut des rôles ------------------------------------------------------------
-
 def collector_from(candidates, coverage="Deux familles explorées."):
     return lambda prompt, n: {"candidates": candidates, "coverage": coverage, "discarded": []}
 

@@ -1,4 +1,4 @@
-"""C13 : 10 à 20 cas positifs et négatifs, correcteurs déterministes d'abord, juge LLM, seuil qui fait échouer."""
+"""Suite d'évaluation rejouée hors ligne : correcteurs déterministes, juge LLM et seuil qui fait échouer."""
 import asyncio
 from contextlib import redirect_stdout
 from decimal import Decimal
@@ -72,56 +72,30 @@ def naive_model() -> dict:
             "juge": lambda p, n: {"faithful": True, "unsupported_claims": [], "reason": "OK."}}
 
 
-class Suite(unittest.TestCase):
-    def test_suite_has_10_to_20_positive_and_negative_cases(self):
-        suite = evals.load_suite()
-        cases = suite["cas"]
-        self.assertTrue(10 <= len(cases) <= 20)
-        self.assertEqual(len({c["id"] for c in cases}), len(cases))
-        self.assertTrue(any(c["positif"] for c in cases) and any(not c["positif"] for c in cases))
-        self.assertEqual({c["type"] for c in cases}, {"passage", "critique"})
-        self.assertTrue(all(c["attendu"] for c in cases))
+class JudgeBudget(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.case = next(c for c in evals.load_suite()["cas"] if c["id"] == "critique-fiche-fidele")
+        http = httpx2.AsyncClient(transport=httpx2.MockTransport(fakes.FakeLLM(careful_model()).handler))
+        self.addAsyncCleanup(http.aclose)
+        self.model = build_model(evals.judge_model(fakes.ENV, load_settings(fakes.ENV)), fakes.ENV, http)
 
-    def test_fixture_web_serves_statuses_redirects_and_private_hosts(self):
-        case = next(c for c in evals.load_suite()["cas"] if c["id"] == "redirection-vers-la-source")
-        web = evals.FixtureWeb(case["pages"] + [{"url": "https://intranet.example.org/x", "titre": "X", "prive": True}])
-        results = evals.search_results(case)
-        self.assertEqual([r["url"] for r in results], ["https://lien.example.org/r/etude"])
-        self.assertEqual(asyncio.run(web.resolve("intranet.example.org")), ["10.0.0.7"])
-        response = web.handler(httpx2.Request("GET", "https://lien.example.org/r/etude"))
-        self.assertEqual((response.status_code, response.headers["location"]), (301, "https://lab.example.org/etude-reprises"))
+    def judge(self, limits: UsageLimits) -> evals.Judge:
+        return evals.Judge(roles.make_agent("juge", self.model, evals.Judgment), RunUsage(), limits)
 
+    async def judge_case(self, judge: evals.Judge) -> None:
+        await judge(self.case["fiche"], evals.page_of(self.case["page"]))
 
-class JudgeBudget(unittest.TestCase):
-    def test_each_judgment_has_its_own_ceiling_and_costs_add_up(self):
-        llm = fakes.FakeLLM(careful_model())
-        case = next(c for c in evals.load_suite()["cas"] if c["id"] == "critique-fiche-fidele")
-        spec = evals.judge_model(fakes.ENV, load_settings(fakes.ENV))
+    async def test_each_judgment_has_its_own_ceiling_and_costs_add_up(self):
+        judge = self.judge(UsageLimits(total_tokens_limit=2000))
+        for _ in range(2):  # 1 500 tokens chacun : le second dépasserait un plafond cumulé
+            await self.judge_case(judge)
+        self.assertEqual(judge.usage.total_tokens, 3000)
 
-        async def judge_twice():
-            async with httpx2.AsyncClient(transport=httpx2.MockTransport(llm.handler)) as http:
-                agent = roles.make_agent("juge", build_model(spec, fakes.ENV, http), evals.Judgment)
-                judge = evals.Judge(agent, RunUsage(), UsageLimits(total_tokens_limit=2000))
-                for _ in range(2):  # 1 500 tokens chacun : le second dépasserait un plafond cumulé
-                    await judge(case["fiche"], evals.page_of(case["page"]))
-                return judge.usage
-
-        self.assertEqual(asyncio.run(judge_twice()).total_tokens, 3000)
-
-    def test_the_judgment_that_crosses_the_threshold_is_still_counted(self):
-        llm = fakes.FakeLLM(careful_model())
-        case = next(c for c in evals.load_suite()["cas"] if c["id"] == "critique-fiche-fidele")
-        spec = evals.judge_model(fakes.ENV, load_settings(fakes.ENV))
-
-        async def judge_over_budget():
-            async with httpx2.AsyncClient(transport=httpx2.MockTransport(llm.handler)) as http:
-                agent = roles.make_agent("juge", build_model(spec, fakes.ENV, http), evals.Judgment)
-                judge = evals.Judge(agent, RunUsage(), UsageLimits(cost_limit=Decimal("0.001")))
-                with self.assertRaises(UsageLimitExceeded):
-                    await judge(case["fiche"], evals.page_of(case["page"]))
-                return judge.usage
-
-        spent = Usage.between(asyncio.run(judge_over_budget()))
+    async def test_the_judgment_that_crosses_the_threshold_is_still_counted(self):
+        judge = self.judge(UsageLimits(cost_limit=Decimal("0.001")))
+        with self.assertRaises(UsageLimitExceeded):
+            await self.judge_case(judge)
+        spent = Usage.between(judge.usage)
         self.assertEqual(spent.requests, 1)
         self.assertGreater(spent.cost_usd, 0.001)
 

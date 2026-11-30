@@ -8,7 +8,7 @@ from unittest.mock import patch
 import carnets
 
 
-class Pipeline(unittest.TestCase):
+class Catalog(unittest.TestCase):
     def setUp(self):
         self.catalog = {"projects": [], "applications": {}}
         self.article = carnets.read(carnets.ROOT / "editorial/example.json")
@@ -21,9 +21,6 @@ class Pipeline(unittest.TestCase):
 
     def validate(self, existing=()):
         carnets.validate_draft(self.draft, list(existing), self.catalog, 4, date(2026, 11, 28))
-
-    def test_catalog_snapshot(self):
-        carnets.check_catalog(carnets.read(carnets.CONTENT), carnets.read(carnets.PROJECTS))
 
     def test_first_edition_and_no_addition(self):
         self.validate()

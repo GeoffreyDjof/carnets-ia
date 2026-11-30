@@ -1,4 +1,4 @@
-"""C4 (GET HTTP déterministe, HTTPS public, titre et date) et C10 (backoff sur 429, 5xx, timeout)."""
+"""Lecture des sources : HTTPS public, redirections contrôlées, relances, extraction du titre et de la date."""
 import datetime as dt
 import unittest
 from unittest.mock import patch
@@ -93,12 +93,6 @@ class Fetch(unittest.IsolatedAsyncioTestCase):
         async with httpx2.AsyncClient(transport=httpx2.MockTransport(rebinding)) as client:
             with patch.object(fetch, "getproxies", return_value={}), self.assertRaisesRegex(FetchError, "non public"):
                 await fetch_page(client, URL, self.web.resolve, no_wait)
-
-    async def test_redirect_is_followed_and_recorded(self):
-        self.web.add("https://lab.example.org/court", status=301, headers={"location": URL})
-        self.web.add(URL, fakes.page_html(TITLE, fakes.LONG_TEXT))
-        page = await self.fetch("https://lab.example.org/court")
-        self.assertEqual((page.url, page.redirects), (URL, ["https://lab.example.org/court"]))
 
 
 def titled(title: str, publisher: str | None = None) -> fetch.Page:

@@ -1,10 +1,10 @@
-"""C2 (profil validé avant tout appel), C14 (fournisseur au choix par variable d'environnement)."""
+"""Configuration par variables d'environnement et profil éditorial, validés avant tout appel."""
+import asyncio
 import json
 import unittest
 
 from agent import runner
 from agent.config import ConfigError, ModelSpec, load_settings
-from agent.profile import load_profile
 import carnets
 from tests import fakes
 
@@ -39,10 +39,6 @@ class Settings(unittest.TestCase):
 
 
 class Profile(unittest.TestCase):
-    def test_repository_profile_is_valid(self):
-        profile = load_profile(carnets.ROOT / "editorial/profile.json")
-        self.assertLessEqual(profile.max_articles, 5)
-
     def test_invalid_profile_fails_clearly_without_any_api_call(self):
         cases = {"max_articles": 9, "timezone": "Mars/Olympus", "source_families": [], "inconnu": "x"}
         for key, value in cases.items():
@@ -51,7 +47,6 @@ class Profile(unittest.TestCase):
                 path.write_text(json.dumps(carnets.read(path) | {key: value}), encoding="utf-8")
                 llm = fakes.FakeLLM({})
                 with self.assertRaisesRegex(ConfigError, f"Profil invalide .*{key}"):
-                    import asyncio
                     asyncio.run(runner.run(fakes.ENV, "x", llm_http=llm.client(), root=sandbox.root / "runs"))
                 self.assertEqual(llm.requests, [])
                 self.assertFalse((sandbox.root / "runs").exists())

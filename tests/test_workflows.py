@@ -1,4 +1,4 @@
-"""C8 et C11 : permissions minimales, clés limitées à l'étape qui en a besoin, jamais de push sur main."""
+"""Workflows : permissions minimales, clés limitées à l'étape qui en a besoin, jamais de push sur main."""
 import re
 import subprocess
 import sys

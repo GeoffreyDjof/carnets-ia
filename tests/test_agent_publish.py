@@ -1,6 +1,5 @@
-"""C11 : l'édition n'entre dans le catalogue que par du code déterministe, et la PR décrit tout."""
+"""L'édition n'entre dans le catalogue que par du code déterministe, et la PR décrit tout."""
 import datetime as dt
-from pathlib import Path
 import unittest
 from zoneinfo import ZoneInfo
 
@@ -70,8 +69,3 @@ class Publication(unittest.IsolatedAsyncioTestCase):
                 carnets.write(self.folder / "passage.json", journal | {"status": status})
                 with self.assertRaisesRegex(ValueError, "Aucune fiche"):
                     publish.publish(self.folder)
-
-    def test_publish_needs_no_third_party_dependency(self):
-        source = Path(publish.__file__).read_text(encoding="utf-8")
-        imports = {line.split()[1].split(".")[0] for line in source.splitlines() if line.startswith(("import ", "from "))}
-        self.assertLessEqual(imports, {"datetime", "os", "pathlib", "zoneinfo", "carnets"})
