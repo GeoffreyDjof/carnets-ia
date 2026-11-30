@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)" />
+    <!--
+      Personnalisation : le nom du journal, sa description et sa présentation
+      sont ici, et seulement ici. Le reste du site se construit à partir des fiches.
+    -->
+    <title>Les carnets IA</title>
+    <meta
+      name="description"
+      content="Une veille IA lue chaque jour, résumée en français et reliée à une expérience à tenter. Pour comprendre l’IA et construire ses réflexes MLOps."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Les carnets IA" />
+    <meta
+      property="og:description"
+      content="Une veille IA lue chaque jour, résumée en français et reliée à une expérience à tenter."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header class="masthead">
+      <div class="bar">
+        <a href="#journal" class="wordmark">Les carnets <span>IA</span></a>
+        <nav aria-label="Navigation principale">
+          <a href="#journal" data-nav="journal">Journal</a>
+          <a href="#parcours" data-nav="parcours">Parcours</a>
+          <a href="#glossaire" data-nav="glossaire">Glossaire</a>
+          <a href="#methode" data-nav="methode">Méthode</a>
+        </nav>
+        <a class="carnet-link" href="#carnet" data-nav="carnet"
+          >Mon carnet <span id="saved-count" class="count">0</span></a
+        >
+      </div>
+      <section id="presentation" class="presentation" aria-label="Présentation" hidden>
+        <p>
+          Chaque jour, quelques lectures sur l’IA, choisies, résumées en français
+          et reliées à une expérience à tenter. Un journal pour comprendre et
+          construire ses réflexes MLOps.
+        </p>
+      </section>
+    </header>
+    <main id="main" tabindex="-1">
+      <p class="loading">Ouverture du carnet…</p>
+    </main>
+    <footer class="colophon">
+      <a href="#journal" class="wordmark">Les carnets <span>IA</span></a>
+      <p id="edition-footer">Chaque fiche renvoie à sa source et indique ses dates.</p>
+      <a href="#methode">Comment les fiches sont faites</a>
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript>Ce journal a besoin de JavaScript pour afficher les fiches.</noscript>
+  </body>
+</html>

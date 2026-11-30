@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "description": "Ce que la veille cherche, où, et combien de fiches elle peut proposer par jour.",
+  "properties": {
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Chemin du schéma, pour les éditeurs.",
+      "title": "$Schema"
+    },
+    "theme": {
+      "description": "Sujet de la veille, en une phrase.",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Theme",
+      "type": "string"
+    },
+    "locale": {
+      "description": "Langue des fiches, par exemple fr.",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "title": "Locale",
+      "type": "string"
+    },
+    "max_articles": {
+      "description": "Nombre maximal de fiches par édition.",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Max Articles",
+      "type": "integer"
+    },
+    "timezone": {
+      "description": "Fuseau IANA qui fixe la date de l'édition, par exemple Europe/Paris.",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "source_families": {
+      "description": "Familles de sources à explorer, de la plus primaire à la plus critique.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Source Families",
+      "type": "array"
+    },
+    "freshness_days": {
+      "default": 7,
+      "description": "Âge maximal, en jours, d'une actualité retenue.",
+      "maximum": 31,
+      "minimum": 1,
+      "title": "Freshness Days",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "theme",
+    "locale",
+    "max_articles",
+    "timezone",
+    "source_families"
+  ],
+  "title": "Profile",
+  "type": "object"
+}

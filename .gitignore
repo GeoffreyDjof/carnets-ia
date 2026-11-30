@@ -1,0 +1,11 @@
+/dist/
+/drafts/
+/.privacy-local.txt
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.DS_Store
+mon-carnet-ia-*.json
+.vercel/

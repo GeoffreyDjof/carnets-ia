@@ -1,0 +1,20 @@
+[project]
+name = "carnets-ia-veille"
+version = "2.0.0"
+description = "Agent de veille IA : collecte, vérification déterministe, rédaction, critique et proposition d'une édition par PR."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic-ai-slim[openai,anthropic,openrouter]==2.70.0",
+    "pydantic-evals==2.70.0",
+    "httpx2>=2.7",
+    "opentelemetry-sdk>=1.28",
+    "pyyaml>=6.0",  # tests des workflows ; déjà requis par pydantic-evals
+]
+
+[project.optional-dependencies]
+otlp = ["opentelemetry-exporter-otlp-proto-http>=1.28"]
+
+[tool.setuptools]
+packages = ["agent"]

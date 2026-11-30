@@ -1,0 +1,62 @@
+{
+  "id": "ml-test-score-readiness-minimum",
+  "title": "La maturité MLOps est limitée par son maillon le plus faible",
+  "originalTitle": "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction",
+  "source": "Breck et al. • IEEE Big Data",
+  "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+  "date": null,
+  "kind": "evergreen",
+  "category": "Infrastructure",
+  "level": "Intermédiaire",
+  "minutes": 24,
+  "summary": "The ML Test Score transforme la préparation à la production en 28 contrôles répartis entre données et features, développement du modèle, infrastructure ML et monitoring. Un contrôle manuel rapporte un demi-point, un contrôle automatisé un point, mais le score global est le minimum des quatre dimensions. Un excellent modèle ne peut ainsi masquer une pipeline non reproductible ou un monitoring absent.",
+  "caveat": "Lecture evergreen publiée en 2017 ; la source primaire confirme l’année mais ne fournit pas de date exacte, laissée absente. L’étude est centrée surtout sur du ML supervisé réentraîné et servi à faible latence. Les scores détaillés des 36 systèmes ne sont pas publics et les entretiens internes ne démontrent pas qu’une hausse du score réduit causalement les incidents. Les contrôles ont le même poids et le minimum peut encourager l’optimisation du score. Les agents génératifs exigent des extensions sur outils, trajectoires, permissions et non-déterminisme. L’expérience proposée n’a pas été réalisée.",
+  "takeaways": [
+    "La grille contient sept contrôles par dimension, issus de plusieurs décennies cumulées d’exploitation chez Google. Elle couvre notamment schémas de données, importance des features, reproductibilité, validation avant serving, training-serving skew, fraîcheur, stabilité numérique, régression par slice et rollback.",
+    "Des entretiens structurés portent sur 36 systèmes réels. Aucun des 28 contrôles n’est présent dans plus de 80 % des équipes ; le contrôle du training-serving skew est jugé particulièrement important tout en restant parmi les moins déployés.",
+    "Le barème récompense le passage d’une connaissance humaine à une assertion automatique et récurrente. Les auteurs rapportent notamment un générateur de features d’environ 1 000 lignes sans test et un service mondial incapable de voir une régression limitée à un pays."
+  ],
+  "application": {
+    "title": "Versionner un manifeste de préparation MLOps",
+    "description": "Créer un ml-readiness-manifest.yaml qui associe chaque contrôle à sa preuve, son propriétaire et sa dernière exécution. Le gate utilise le plus faible sous-score, tout en conservant le vecteur complet pour suivre les progrès sans masquer la dette.",
+    "experiment": "Auditer deux PoC ou services ML, puis automatiser pendant six semaines les trois contrôles manquants de leur dimension la plus faible. Injecter changement de schéma, skew, modèle périmé et régression sur une slice minoritaire.",
+    "metric": "Minimum des quatre sous-scores, contrôles automatisés, dérives détectées, temps de détection, faux positifs, temps de rollback et heures humaines mensuelles."
+  },
+  "analogy": {
+    "title": "L’autorisation de décoller",
+    "text": "Une excellente moyenne entre moteurs, navigation, carburant et hydraulique ne compense pas un circuit hydraulique à zéro. La partie la plus faible interdit réellement le décollage."
+  },
+  "glossary": [
+    {
+      "term": "Training-serving skew",
+      "definition": "Différence entre la manière dont une feature est calculée ou distribuée à l’entraînement et en production."
+    },
+    {
+      "term": "Slice",
+      "definition": "Sous-population de données évaluée séparément afin de révéler une régression masquée par la moyenne globale."
+    },
+    {
+      "term": "Readiness manifest",
+      "definition": "Fichier versionné reliant chaque exigence de production à une preuve vérifiable et récente."
+    }
+  ],
+  "related": [
+    "mlflow-eval-lineage-digests",
+    "llm-serving-config-controlled-benchmark",
+    "google-sre-progressive-agent-autonomy"
+  ],
+  "projectApplications": [
+    {
+      "project": "software-factory",
+      "relevance": "Fournit un gate de promotion structuré pour les composants ML et agentiques de la factory.",
+      "experiment": "Coder les contrôles du manifeste dans la CI de deux services.",
+      "metric": "Sous-score minimal, preuves périmées, temps de détection et rollback."
+    },
+    {
+      "project": "rca-sre",
+      "relevance": "Transforme les angles morts de données, serving et monitoring en contrôles explicites avant incident.",
+      "experiment": "Injecter quatre dérives et vérifier leur détection et leur localisation.",
+      "metric": "MTTD, MTTR, faux positifs et preuves manquantes."
+    }
+  ]
+}

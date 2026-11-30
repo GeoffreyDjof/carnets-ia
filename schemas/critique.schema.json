@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "Verdict": {
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "Explication concrète, avec un repère dans le document.",
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ok",
+        "reason"
+      ],
+      "title": "Verdict",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "attribution": {
+      "$ref": "#/$defs/Verdict",
+      "description": "Titre, éditeur et date correspondent au document."
+    },
+    "faithfulness": {
+      "$ref": "#/$defs/Verdict",
+      "description": "Chiffres, périmètre, conclusions et limites sont fidèles."
+    },
+    "pedagogy": {
+      "$ref": "#/$defs/Verdict",
+      "description": "Résumé clair ; expérience proposée distinguée des résultats."
+    },
+    "novelty": {
+      "$ref": "#/$defs/Verdict",
+      "description": "Apport réel par rapport aux titres du catalogue."
+    },
+    "privacy": {
+      "$ref": "#/$defs/Verdict",
+      "description": "Aucune donnée personnelle ou interne ; sources publiques attribuées."
+    },
+    "unsupported_claims": {
+      "description": "Affirmations de la fiche absentes du document.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Unsupported Claims",
+      "type": "array"
+    }
+  },
+  "required": [
+    "attribution",
+    "faithfulness",
+    "pedagogy",
+    "novelty",
+    "privacy",
+    "unsupported_claims"
+  ],
+  "title": "Review",
+  "type": "object"
+}

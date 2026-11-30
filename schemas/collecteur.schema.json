@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "description": "URL HTTPS de la source primaire, telle qu'ouverte pendant la recherche.",
+          "title": "Url",
+          "type": "string"
+        },
+        "title": {
+          "description": "Titre exact de la page, sans le nom du site.",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "publisher": {
+          "description": "Éditeur, laboratoire ou auteurs de la source.",
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date de publication lue sur la page, ou null si elle n'y figure pas.",
+          "title": "Date"
+        },
+        "family": {
+          "description": "Famille de sources du profil à laquelle elle appartient.",
+          "minLength": 1,
+          "title": "Family",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Ce qu'elle apporte de nouveau par rapport au catalogue.",
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "title",
+        "publisher",
+        "date",
+        "family",
+        "reason"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "description": "Lectures proposées, la meilleure en premier.",
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "maxItems": 10,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "coverage": {
+      "description": "Familles explorées, limites de la recherche.",
+      "minLength": 1,
+      "title": "Coverage",
+      "type": "string"
+    },
+    "discarded": {
+      "description": "Pistes écartées, avec leur motif.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Discarded",
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidates",
+    "coverage",
+    "discarded"
+  ],
+  "title": "Collection",
+  "type": "object"
+}

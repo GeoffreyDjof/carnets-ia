@@ -1,0 +1,13 @@
+{
+  "$schema": "../schemas/profile.schema.json",
+  "theme": "Veille IA pour devenir MLOps : agents, Software Factory, RCA/SRE et infrastructure ML",
+  "locale": "fr",
+  "max_articles": 4,
+  "timezone": "Europe/Paris",
+  "source_families": [
+    "Recherche primaire : arXiv, conférences et laboratoires",
+    "Ingénierie fournisseur : Anthropic, OpenAI, Google, AWS, Microsoft, NVIDIA",
+    "Open source et MLOps : Hugging Face, CNCF, vLLM, PyTorch, MLflow, LangChain",
+    "Recul indépendant : METR, Stanford HAI, praticiens reconnus"
+  ]
+}

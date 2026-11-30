@@ -1,0 +1,22 @@
+# Liste blanche : Vercel ne reçoit que les fichiers lus par « python3 carnets.py build ».
+# Tout le reste, y compris un fichier local ajouté sous site/ ou content/ (.env, brouillon),
+# reste sur le poste lors d'un « vercel deploy ». Un dossier exclu doit être réinclus
+# avant ses fichiers, d'où les paires « !dossier » puis « dossier/* ».
+/*
+!/carnets.py
+!/vercel.json
+!/content
+/content/*
+!/content/data.json
+!/content/projects.json
+!/site
+/site/*
+!/site/index.html
+!/site/app.js
+!/site/style.css
+!/site/fonts
+/site/fonts/*
+!/site/fonts/alegreya.woff2
+!/site/fonts/alegreya-italique.woff2
+!/site/fonts/alegreya-sans-400.woff2
+!/site/fonts/alegreya-sans-500.woff2

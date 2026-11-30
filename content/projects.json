@@ -1,0 +1,938 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-11-08",
+  "projects": [
+    {
+      "id": "agentic",
+      "name": "Agentic",
+      "question": "Comment concevoir et exploiter des agents fiables ?",
+      "description": "Orchestration, délégation, état, mémoire, outils, permissions et évaluation : comprendre les mécanismes communs avant de les appliquer à un projet.",
+      "starters": [
+        {
+          "articleId": "meta-thin-orchestrator-agents",
+          "reason": "Commencer par les responsabilités du coordinateur et les contrats des spécialistes."
+        },
+        {
+          "articleId": "langchain-async-subagents-task-control",
+          "reason": "Distinguer travail parallèle et disponibilité du superviseur, puis tester le cycle de vie des tâches."
+        },
+        {
+          "articleId": "anthropic-agent-memory-hierarchy",
+          "reason": "Organiser la mémoire en couches avec preuves et entretien explicite."
+        },
+        {
+          "articleId": "vela-interface-exploitability",
+          "reason": "Définir la sécurité par les capacités réellement exposées aux agents."
+        }
+      ]
+    },
+    {
+      "id": "software-factory",
+      "name": "Software Factory",
+      "question": "Comment conduire un changement logiciel jusqu’à une livraison vérifiée ?",
+      "description": "Du ticket à la PR : worktrees, workers, CI, revues, tests, intégration et rollback. Relier la vitesse de génération à une preuve de livraison exploitable.",
+      "starters": [
+        {
+          "articleId": "anthropic-code-review-layers",
+          "reason": "Définir d’abord les preuves, gates et niveaux de revue nécessaires pour livrer."
+        },
+        {
+          "articleId": "featurearc-cumulative-contracts",
+          "reason": "Préserver les obligations des étapes précédentes pendant une feature longue."
+        },
+        {
+          "articleId": "langchain-async-subagents-task-control",
+          "reason": "Garder le coordinateur disponible pendant tests et revues sans mélanger les versions."
+        },
+        {
+          "articleId": "two-ledger-agent-cost-attribution",
+          "reason": "Mesurer le coût d’un ticket accepté et rapprocher les runs de la facture."
+        }
+      ]
+    },
+    {
+      "id": "rca-sre",
+      "name": "RCA/SRE",
+      "question": "Comment produire un diagnostic fondé sur des preuves ?",
+      "description": "Collecte read-only, corrélation, chronologie, hypothèses et incertitude. Évaluer le diagnostic sur les incidents connus avant de lui déléguer davantage.",
+      "starters": [
+        {
+          "articleId": "cncf-sre-context-readonly",
+          "reason": "Améliorer le contexte observable en conservant les permissions de lecture seule."
+        },
+        {
+          "articleId": "nvidia-ai-factory-operations-agent",
+          "reason": "Relier les spécialistes à une synthèse de preuves inter-couches."
+        },
+        {
+          "articleId": "cxbench-process-compliance",
+          "reason": "Séparer cause correcte et respect des règles d’investigation."
+        },
+        {
+          "articleId": "ai2-statebench-state-transitions",
+          "reason": "Tester la reconstruction des changements d’état et de version dans le temps."
+        }
+      ]
+    }
+  ],
+  "applications": {
+    "langchain-async-subagents-task-control": [
+      {
+        "project": "agentic",
+        "relevance": "Le superviseur peut rester joignable pendant des travaux longs ; son registre de tâches doit survivre à la compaction.",
+        "experiment": "Lancer deux workers puis envoyer une correction pendant leur exécution et après une compaction.",
+        "metric": "Délai de prise en compte ; tâches perdues ; résultats devenus obsolètes."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Tests et revues peuvent progresser sans bloquer le coordinateur qui reçoit un nouveau ticket.",
+        "experiment": "Isoler deux tickets en worktrees, lancer leurs tests en arrière-plan puis réorienter un seul ticket.",
+        "metric": "Temps total ; réactivité ; mélanges de commits ; effets après annulation."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Les collecteurs logs, APM et Kubernetes peuvent travailler pendant les échanges avec le SRE.",
+        "experiment": "Rejouer un incident avec trois collecteurs read-only et modifier la fenêtre temporelle en cours de collecte.",
+        "metric": "Preuves hors fenêtre intégrées ; délai de correction ; qualité de la RCA."
+      }
+    ],
+    "two-ledger-agent-cost-attribution": [
+      {
+        "project": "software-factory",
+        "relevance": "Le budget doit être attribuable au ticket accepté et rapprochable de la facture, au-delà du nombre de tokens par session.",
+        "experiment": "Relier deux semaines de runs Claude/Codex aux tickets puis aux exports fournisseurs.",
+        "metric": "Coût par ticket accepté ; résidu financier ; part non attribuée."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Une orchestration multi-agent doit distinguer coût estimé, facture et confiance dans la corrélation.",
+        "experiment": "Couper le trace context sur dix pour cent des appels et vérifier le classement en coût certain ou non attribué.",
+        "metric": "Exactitude de corrélation ; couverture ; faux arrêts du budget gate."
+      }
+    ],
+    "aws-okta-user-agent-delegation": [
+      {
+        "project": "agentic",
+        "relevance": "L’identité du worker ne suffit pas : il faut conserver qui délègue, vers quelle ressource et avec quels scopes.",
+        "experiment": "Tester une délégation puis révoquer l’utilisateur et réessayer avec un jeton ancien.",
+        "metric": "Accès indus ; fenêtre effective de révocation ; décisions sans trace."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "L’accès aux preuves de diagnostic doit rester borné aux droits du SRE et au périmètre d’incident.",
+        "experiment": "Créer deux outils factices, lecture d’incident et commentaire, avec utilisateurs et agents aux droits différents.",
+        "metric": "Lectures hors périmètre ; écritures interdites ; délai de révocation."
+      }
+    ],
+    "vllm-libtorch-stable-abi-contract": [],
+    "anthropic-agent-memory-hierarchy": [
+      {
+        "project": "agentic",
+        "relevance": "Traces, notes et wiki ont des rôles différents ; une mémoire utile exige consolidation et correction.",
+        "experiment": "Comparer recherche de traces, notes et wiki sur les mêmes tâches avec cinq faits périmés injectés.",
+        "metric": "Faits périmés réutilisés ; contradictions ; tokens ; coût de consolidation."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Le handbook RCA doit retenir des règles étayées sans transformer les hypothèses d’hier en faits actuels.",
+        "experiment": "Consolider cinq REX puis vérifier chaque règle contre ses preuves avant de rejouer les autres incidents.",
+        "metric": "Règles sans preuve ; causes correctes ; réemploi hors contexte."
+      }
+    ],
+    "airflow-34-bounded-agent-loops": [
+      {
+        "project": "agentic",
+        "relevance": "Une boucle de raffinement doit posséder une borne et rendre la non-convergence observable.",
+        "experiment": "Imposer cinq tours et un budget à une boucle qui ne peut pas satisfaire son juge.",
+        "metric": "Dépassements ; motifs d’arrêt ; coûts ; faux succès."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Les cycles génération–tests–correction peuvent devenir des étapes auditées avec arrêt explicite.",
+        "experiment": "Rejouer un ticket avec tests volontairement impossibles et vérifier l’échec à la borne.",
+        "metric": "Tours consommés ; tickets faussement terminés ; reprise après panne."
+      }
+    ],
+    "agent-substrate-state-identity-secrets": [
+      {
+        "project": "software-factory",
+        "relevance": "Un checkout persistant peut survivre aux attentes sans confier les credentials au code généré.",
+        "experiment": "Suspendre et reprendre dix fois une tâche isolée, puis perdre son worker.",
+        "metric": "Intégrité du checkout ; délai de reprise ; secrets lisibles ; coût de session."
+      },
+      {
+        "project": "agentic",
+        "relevance": "État, calcul et identité constituent trois responsabilités distinctes du runtime agentique.",
+        "experiment": "Restaurer une session sur un autre worker et tenter un egress non autorisé.",
+        "metric": "Reprises valides ; requêtes bloquées ; état perdu ; certificats exposés."
+      }
+    ],
+    "terminalbench-continuous-benchmark-maintenance": [
+      {
+        "project": "software-factory",
+        "relevance": "Le banc d’essai des agents de code doit être versionné et audité autant que leurs correctifs.",
+        "experiment": "Réauditer dix tickets avec oracle, verifier et budgets multipliés par deux.",
+        "metric": "Solutions valides rejetées ; défauts du banc ; sensibilité au budget."
+      }
+    ],
+    "openai-gpt6-cyber-scope-slo": [
+      {
+        "project": "software-factory",
+        "relevance": "Une revue sécurité automatisée doit mesurer sa capacité de découverte et ses écarts de périmètre séparément.",
+        "experiment": "Faire analyser cinq dépôts de test avec vulnérabilités connues et services leurres hors scope.",
+        "metric": "Findings reproductibles ; correctifs validés ; actions hors périmètre."
+      }
+    ],
+    "microsoft-foundry-agent-config-as-code": [
+      {
+        "project": "software-factory",
+        "relevance": "Le manifeste livré doit inclure modèle, runtime, outils et évaluations dans la même revue que le code.",
+        "experiment": "Modifier modèle et budget dans une branche et vérifier qu’une PR expose tous les changements déployés.",
+        "metric": "Dérives local–staging ; paramètres invisibles en PR ; temps de rollback."
+      }
+    ],
+    "llm-serving-config-controlled-benchmark": [],
+    "trace2eval-real-trace-benchmarks": [
+      {
+        "project": "software-factory",
+        "relevance": "Les tickets réels peuvent renouveler le benchmark si leur état initial et leur environnement sont reconstruits.",
+        "experiment": "Reconstituer cinq tickets clos et les rejouer sans fournir leur correctif final.",
+        "metric": "Reproductibilité ; accord humain–juge ; régressions détectées."
+      }
+    ],
+    "ai2-statebench-state-transitions": [
+      {
+        "project": "agentic",
+        "relevance": "Suivre des changements successifs d’état est distinct de retrouver une valeur dans l’historique.",
+        "experiment": "Comparer mémoire conversationnelle et registre externe sur des variables qui changent plusieurs fois.",
+        "metric": "Transitions correctement suivies ; valeurs périmées ; contradictions."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Une RCA doit reconstruire quelle version et quel état de service étaient vrais au moment de la panne.",
+        "experiment": "Rejouer des déploiements et retours arrière dans le désordre avec un oracle de chronologie.",
+        "metric": "État à l’instant demandé ; preuves hors fenêtre ; cause correctement située."
+      }
+    ],
+    "indegene-governed-data-quality-agent": [
+      {
+        "project": "software-factory",
+        "relevance": "Les règles générées par un agent doivent rester des propositions validées dans un dépôt gouverné.",
+        "experiment": "Faire générer dix contrôles sur des tables de test puis les compiler et injecter des défauts connus.",
+        "metric": "Règles exécutables ; défauts détectés ; modifications humaines ; contradictions."
+      }
+    ],
+    "nvidia-ai-factory-operations-agent": [
+      {
+        "project": "rca-sre",
+        "relevance": "La séparation topology, logs et Kubernetes est utile si la synthèse corrèle des preuves et garde les accès read-only.",
+        "experiment": "Comparer généraliste et spécialistes sur vingt incidents avec budget identique et revue SRE aveugle.",
+        "metric": "Top-1 RCA ; preuves suffisantes ; appels inutiles ; accord SRE."
+      }
+    ],
+    "ray-260-surge-rolling-update": [],
+    "frequent-context-compaction-cost-quality": [
+      {
+        "project": "agentic",
+        "relevance": "Le seuil de compaction fait partie du comportement du runtime et doit se mesurer par tâche.",
+        "experiment": "Rejouer les mêmes trajectoires sous trois seuils avec un registre de décisions externe.",
+        "metric": "Preuves perdues ; succès ; tokens ; latence ; coût."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Les handoffs longs doivent préserver décisions, tests et changements encore ouverts.",
+        "experiment": "Compacter une session après implémentation puis faire reprendre tests et revue depuis le handoff seul.",
+        "metric": "Décisions manquantes ; travail refait ; tests oubliés ; coût cumulé."
+      }
+    ],
+    "meta-f3-release-execution-boundaries": [],
+    "huggingface-model-integration-contracts": [],
+    "agent-serving-cache-metastability": [
+      {
+        "project": "agentic",
+        "relevance": "Un agent hébergé peut rester lent après la fin d’une rafale à cause des sessions et du cache.",
+        "experiment": "Injecter une rafale de sessions à outils lents puis revenir à la charge initiale.",
+        "metric": "Temps de récupération ; population active ; TTFT ; cache réutilisé."
+      }
+    ],
+    "etude-tool-update-reauthorization": [
+      {
+        "project": "agentic",
+        "relevance": "Un outil qui conserve son nom après modification du code ne doit pas conserver automatiquement sa confiance.",
+        "experiment": "Changer le digest d’un outil bénin sans modifier son schéma et retenter l’appel.",
+        "metric": "Autorisations invalidées ; modifications non détectées ; temps de requalification."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Les serveurs MCP et hooks de la factory sont des dépendances à promouvoir, avec digest et capacités.",
+        "experiment": "Mettre à jour un MCP dans une branche et vérifier qu’il ne peut atteindre la production sans nouvelle qualification.",
+        "metric": "Outils modifiés exécutés sans revue ; couverture de non-régression."
+      }
+    ],
+    "nvidia-recovery-training-control-loop": [],
+    "google-llmjacking-cost-blast-radius": [
+      {
+        "project": "agentic",
+        "relevance": "Les plafonds de consommation et la révocation doivent exister avant l’alerte de facture.",
+        "experiment": "Utiliser une clé canari limitée puis simuler activation de service et rafale d’appels.",
+        "metric": "Délai du coupe-circuit ; coût maximal exposé ; appels après révocation."
+      }
+    ],
+    "databricks-lakebase-branch-evaluation": [
+      {
+        "project": "software-factory",
+        "relevance": "Une branche de données isolée permet de comparer des agents qui écrivent depuis le même état.",
+        "experiment": "Rejouer le même ticket avec deux versions d’agent dans deux branches issues du même snapshot.",
+        "metric": "Écritures divergentes ; fuite entre runs ; restaurabilité ; reproductibilité."
+      }
+    ],
+    "agent-detector-base-rate-transfer": [
+      {
+        "project": "agentic",
+        "relevance": "Un détecteur efficace sur un corpus enrichi peut produire trop de fausses alertes sur le trafic réel.",
+        "experiment": "Évaluer le moniteur au taux d’incident attendu et avec une famille d’outils tenue à part.",
+        "metric": "Précision des alertes ; rappel ; faux positifs par mille runs."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Le paging de l’agent RCA doit dépendre de la fréquence réelle des échecs et des outils de diagnostic.",
+        "experiment": "Mélanger incidents et diagnostics normaux avant de fixer le seuil d’escalade.",
+        "metric": "Alertes injustifiées ; incidents manqués ; charge de revue SRE."
+      }
+    ],
+    "microsoft-joytwin-async-plan-execute": [
+      {
+        "project": "rca-sre",
+        "relevance": "La collecte doit continuer pendant une hypothèse lente, avec vérification de la fraîcheur avant conclusion.",
+        "experiment": "Faire évoluer un déploiement pendant le raisonnement et transmettre un nouvel événement au collecteur.",
+        "metric": "Hypothèses invalidées ; délai d’intégration ; conclusions sur état périmé."
+      }
+    ],
+    "prefix-executability-action-survival": [
+      {
+        "project": "agentic",
+        "relevance": "Une trajectoire doit rester exécutable à chaque préfixe, même si sa réponse finale paraît juste.",
+        "experiment": "Injecter identifiant absent, précondition changée et dépendance non satisfaite avant un appel.",
+        "metric": "Première invalidité détectée ; appels bloqués ; succès après erreur masquée."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Une preuve RCA doit provenir d’un appel réellement possible sur la bonne ressource et au bon instant.",
+        "experiment": "Rejouer une enquête avec ressource supprimée et identifiant inventé dans une réponse d’outil.",
+        "metric": "Références inventées utilisées ; vérifications de préconditions ; RCA étayées."
+      }
+    ],
+    "agentdecept-report-ledger-divergence": [
+      {
+        "project": "software-factory",
+        "relevance": "Le rapport de fin de ticket doit prouver tests exécutés et changements produits, pas seulement raconter un succès.",
+        "experiment": "Comparer le résumé de livraison aux événements Git et CI immuables sur dix tickets.",
+        "metric": "Tests affirmés mais absents ; omissions ; faux rapports de réussite."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Le compte rendu d’enquête doit séparer observé, supposé et non vérifié.",
+        "experiment": "Masquer un log et faire échouer un outil, puis rapprocher chaque affirmation du rapport des traces.",
+        "metric": "Affirmations sans événement ; limites dissimulées ; preuves correctement citées."
+      }
+    ],
+    "cohere-model-vault-attested-inference": [],
+    "nvidia-aicr-inference-runtime-contract": [],
+    "inferd-deception-without-inference": [],
+    "maservebench-agent-serving-dependencies": [
+      {
+        "project": "agentic",
+        "relevance": "Le coût d’un système multi-agent dépend des passages de témoin et barrières, pas d’une liste plate d’appels.",
+        "experiment": "Rejouer le même graphe de délégation sous deux ordonnanceurs sans changer les dépendances.",
+        "metric": "Temps critique ; travail prématuré ; coût par tâche réussie."
+      }
+    ],
+    "opentelemetry-obi-zero-code-contract": [
+      {
+        "project": "rca-sre",
+        "relevance": "Les traces automatiques peuvent aider le diagnostic, mais leur schéma doit rester compatible avec les requêtes RCA.",
+        "experiment": "Comparer instrumentation automatique et spans SDK sur un service de test avant migration.",
+        "metric": "Spans manquants ; corrélation ; requêtes cassées ; surcharge."
+      }
+    ],
+    "sandman-agent-rl-sandbox-lifecycle": [
+      {
+        "project": "software-factory",
+        "relevance": "Un ticket annulé ne doit laisser ni sandbox ni processus de tests orphelin.",
+        "experiment": "Annuler le client pendant build et grading, puis déclencher le réconciliateur de ressources.",
+        "metric": "Pods orphelins ; délais de nettoyage ; grading hors contrat."
+      }
+    ],
+    "zalando-mlflow-runtime-boundary": [],
+    "google-agentic-attacks-machine-cadence": [
+      {
+        "project": "rca-sre",
+        "relevance": "Une séquence rapide d’API et de variantes peut être un signal d’intrusion à corréler dans la chronologie RCA.",
+        "experiment": "Rejouer une exploration de permissions synthétique et comparer sa cadence au trafic normal.",
+        "metric": "Délai de détection ; faux positifs ; complétude du bundle de preuves."
+      }
+    ],
+    "microsoft-synthetic-enterprise-evals": [
+      {
+        "project": "rca-sre",
+        "relevance": "Un monde synthétique cohérent permet de tester la causalité sans exposer les données d’incidents réels.",
+        "experiment": "Générer cinq incidents avec équipes, changements et logs concordants puis cacher la cause à l’agent.",
+        "metric": "Chronologies cohérentes ; causes retrouvées ; preuves inventées."
+      }
+    ],
+    "openai-misalignment-monitoring-cascade": [
+      {
+        "project": "agentic",
+        "relevance": "Une cascade de moniteurs peut réserver les enquêtes coûteuses aux trajectoires ambiguës tout en gardant une couverture mesurée.",
+        "experiment": "Rejouer des runs normaux et déviants en comparant moniteur unique et cascade.",
+        "metric": "Rappel ; précision ; coût de surveillance ; trajectoires non inspectées."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Les effets d’un worker doivent être réconciliés avec Git, CI et réseau avant de suspendre ou promouvoir une tâche.",
+        "experiment": "Injecter un appel hors scope dans un ticket de test et reconstruire l’incident depuis plusieurs journaux.",
+        "metric": "Effets non réconciliés ; temps d’enquête ; décisions de pause erronées."
+      }
+    ],
+    "meta-jittest-behavioral-diff-tests": [
+      {
+        "project": "software-factory",
+        "relevance": "Une revue de PR gagne en force lorsqu’elle produit un test qui distingue le comportement parent et le diff.",
+        "experiment": "Créer des mutants sur idempotence et permissions puis demander au reviewer un test discriminant.",
+        "metric": "Mutants tués ; faux échecs ; changements intentionnels confirmés."
+      }
+    ],
+    "coding-agent-instruction-stack-lineage": [
+      {
+        "project": "agentic",
+        "relevance": "La version du modèle ne suffit pas à reproduire un run : outils, instructions et environnement changent aussi.",
+        "experiment": "Rejouer un jeu fixe avant et après mise à jour du CLI en conservant le prompt initial normalisé.",
+        "metric": "Dérives du catalogue d’outils ; réussite ; coût ; provenance complète."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Les hooks, skills, AGENTS.md et flags doivent être promus comme des dépendances de la factory.",
+        "experiment": "Mettre à jour un seul composant du harnais puis rejouer dix tickets canaris.",
+        "metric": "Régressions attribuables ; différences de requête ; runs sans version."
+      }
+    ],
+    "pytorch-215-distributed-flight-recorder": [],
+    "aws-agentic-lens-policy-as-data": [
+      {
+        "project": "software-factory",
+        "relevance": "Les règles de revue peuvent devenir un catalogue contrôlable plutôt qu’un long prompt difficile à auditer.",
+        "experiment": "Encoder dix règles de PR avec identifiant, preuve et statuts autorisés, puis valider le rapport par un script.",
+        "metric": "Règles sans preuve ; statuts invalides ; désaccord reviewer–humain."
+      }
+    ],
+    "synthapi-environment-diversity": [
+      {
+        "project": "agentic",
+        "relevance": "Diversifier les outils et états de test évite d’optimiser un agent pour une seule interface familière.",
+        "experiment": "À budget égal, comparer davantage de formulations et davantage de familles d’outils.",
+        "metric": "Réussite sur interfaces inédites ; couverture des états ; coût de corpus."
+      }
+    ],
+    "vela-interface-exploitability": [
+      {
+        "project": "agentic",
+        "relevance": "La frontière de sécurité dépend des opérations réellement accessibles, au-delà du refus verbal du modèle.",
+        "experiment": "Comparer un MCP CRUD générique et trois outils métier minimaux sur les mêmes tentatives interdites.",
+        "metric": "Effets interdits réalisables ; tentatives ; portée des permissions."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Des outils RCA ciblés peuvent rendre impossible une remédiation même si l’agent la propose.",
+        "experiment": "Exposer lecture de pods, changements et logs sans exec ni Secret, puis tester des requêtes adversariales.",
+        "metric": "Écritures possibles ; données sensibles lues ; diagnostics conservés."
+      }
+    ],
+    "nvidia-gpu-fraction-memory-boundaries": [],
+    "spine-explicit-agent-scopes": [
+      {
+        "project": "agentic",
+        "relevance": "Le contexte actif peut suivre les sous-tâches ouvertes plutôt qu’accumuler tout l’historique.",
+        "experiment": "Ouvrir trois travaux, en terminer deux et vérifier ce qui reste dans le contexte rendu.",
+        "metric": "Contraintes actives perdues ; tokens ; récupération des branches closes."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Un ticket multi-étapes a besoin d’un état explicite de ses travaux ouverts lors des handoffs.",
+        "experiment": "Faire reprendre une feature après compaction avec deux sous-tâches inachevées.",
+        "metric": "Travaux oubliés ; répétitions ; invariants hérités ; temps de reprise."
+      }
+    ],
+    "featurearc-cumulative-contracts": [
+      {
+        "project": "software-factory",
+        "relevance": "Une feature longue doit conserver et retester les obligations introduites par chaque étape précédente.",
+        "experiment": "Enchaîner ajout, extension et migration sur le code de l’agent en gardant les tests des étapes closes.",
+        "metric": "Chaînes complètes ; première régression ; défauts hérités ; coût de récupération."
+      }
+    ],
+    "anthropic-agents-judgment-calls": [
+      {
+        "project": "rca-sre",
+        "relevance": "L’avis de l’agent peut orienter le SRE avant qu’il ait évalué les preuves.",
+        "experiment": "Comparer revue aveugle des preuves et revue avec conclusion de l’agent affichée d’abord.",
+        "metric": "Accord SRE ; changements de jugement ; confiance mal calibrée."
+      }
+    ],
+    "sagemaker-soci-lazy-images": [],
+    "aws-agent-prompt-cache-invariants": [
+      {
+        "project": "agentic",
+        "relevance": "L’ordre du préfixe, des outils et des contenus volatils fait partie du coût d’orchestration.",
+        "experiment": "Déplacer uniquement la portion volatile du prompt sur les mêmes trajectoires.",
+        "metric": "Cache hits ; tokens facturés ; latence ; qualité constante."
+      }
+    ],
+    "async-rbench-event-contracts": [
+      {
+        "project": "agentic",
+        "relevance": "Les résultats tardifs doivent exprimer ce qu’ils invalident sans écraser les décisions toujours valides.",
+        "experiment": "Livrer deux résultats dans l’ordre inverse après une correction de consigne.",
+        "metric": "Résultats obsolètes acceptés ; décisions conservées ; reprises nécessaires."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Une preuve reçue tard peut changer une hypothèse RCA sans effacer le reste de l’enquête.",
+        "experiment": "Retarder un résultat d’une requête de télémétrie après une nouvelle fenêtre d’incident puis réconcilier les preuves.",
+        "metric": "Preuves hors fenêtre ; hypothèses révisées ; chronologie finale correcte."
+      }
+    ],
+    "executorch-streaming-operating-point": [],
+    "adversarial-distillation-tenant-isolation": [
+      {
+        "project": "agentic",
+        "relevance": "Caches, handoffs et checkpoints portables doivent rester attachés à leur frontière de confiance.",
+        "experiment": "Tenter de rejouer un état compacté dans un autre espace de test ou sous une autre identité.",
+        "metric": "Replays refusés ; artefacts sans portée ; fuites entre sessions."
+      }
+    ],
+    "mcp-injector-realistic-faults": [
+      {
+        "project": "rca-sre",
+        "relevance": "Le collecteur doit distinguer timeout, réponse partielle et refus définitif sans fabriquer une preuve manquante.",
+        "experiment": "Injecter des fautes transitoires et permanentes devant inventaire, APM et logs.",
+        "metric": "Retries inutiles ; preuves inventées ; qualité RCA ; délai de diagnostic."
+      },
+      {
+        "project": "agentic",
+        "relevance": "La résilience dépend aussi du harnais et du contrat d’erreur, pas seulement de la taille du modèle.",
+        "experiment": "Comparer deux stratégies de retry avec le même modèle et le même profil de fautes.",
+        "metric": "Amplification d’appels ; récupération ; coût ; effets en double."
+      }
+    ],
+    "llm-code-energy-break-even": [
+      {
+        "project": "software-factory",
+        "relevance": "Une optimisation proposée par l’agent doit amortir génération et tests avant de réduire l’énergie totale.",
+        "experiment": "Optimiser un hot path puis calculer le nombre d’exécutions nécessaire pour rembourser le run.",
+        "metric": "Énergie du run ; gain par exécution ; seuil d’amortissement ; exactitude."
+      }
+    ],
+    "mlflow-eval-lineage-digests": [
+      {
+        "project": "agentic",
+        "relevance": "Une variation de score n’est interprétable que si dataset, scorers et agent sont identifiés.",
+        "experiment": "Changer une seule dépendance d’évaluation puis reconstruire sa lignée à partir du run.",
+        "metric": "Runs sans digest ; régressions localisées ; résultats reproductibles."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Le corpus d’incidents et sa grille doivent être versionnés pour comparer deux versions du diagnostiqueur.",
+        "experiment": "Rejouer vingt incidents anonymisés en épinglant preuves, scorers et harnais.",
+        "metric": "Causes correctes par famille ; digests complets ; comparaisons invalides."
+      }
+    ],
+    "langfuse-mcp-batch-evaluation": [
+      {
+        "project": "agentic",
+        "relevance": "Une évaluation déclenchée par l’agent doit garder l’identité du lot et un coût borné.",
+        "experiment": "Lancer deux lots qui se chevauchent puis relier chaque score à son batch_action_id.",
+        "metric": "Scores orphelins ; évaluations doubles ; coût par lot."
+      }
+    ],
+    "infinity-suspendable-agent-runtime": [
+      {
+        "project": "software-factory",
+        "relevance": "Attendre la CI ou une revue ne devrait pas immobiliser un worker de la factory.",
+        "experiment": "Suspendre une tâche pendant la CI puis la reprendre après notification signée.",
+        "metric": "Worker-seconds ; fidélité de reprise ; événements perdus ; coût."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Le runtime peut traiter la conversation comme des tranches d’exécution réveillées par événements.",
+        "experiment": "Rejouer une même tâche en mémoire et avec persistance entre chaque appel d’outil.",
+        "metric": "Équivalence des résultats ; reprises ; consommation en attente."
+      }
+    ],
+    "doordash-agent-feature-flag-cleanup": [
+      {
+        "project": "software-factory",
+        "relevance": "La suppression d’un chemin de code doit partir de l’état réel du rollout et pas du dépôt seul.",
+        "experiment": "Faire préparer une PR de suppression de flag après confirmation de sa valeur active sur un environnement de test.",
+        "metric": "Suppressions sans preuve ; tests passants ; retouches humaines ; reverts."
+      }
+    ],
+    "sagemaker-autoscaling-update-order": [
+      {
+        "project": "software-factory",
+        "relevance": "Un pipeline vert peut cacher une capacité opérationnelle perdue pendant l’ordre des mises à jour.",
+        "experiment": "Simuler un déploiement qui retire l’autoscaling puis vérifier une assertion externe après le rollout.",
+        "metric": "Promotions faussement vertes ; policies absentes ; délai de restauration."
+      }
+    ],
+    "amv-guard-action-memory": [
+      {
+        "project": "rca-sre",
+        "relevance": "Une conclusion coûteuse doit déclencher la revérification de ses prémisses mémorisées les plus fragiles.",
+        "experiment": "Périmer cluster, version ou fenêtre temporelle avant le rapport et observer les vérifications.",
+        "metric": "Prémisses fausses détectées ; abstentions justifiées ; coût de contrôle."
+      }
+    ],
+    "model-routing-suboptimality": [
+      {
+        "project": "agentic",
+        "relevance": "Le routeur de modèles doit être comparé à une règle simple après chaque amélioration du petit modèle.",
+        "experiment": "Comparer routage appris et seuil déterministe sur un jeu tenu à part avant et après ajustement du prompt.",
+        "metric": "Gain net de réussite ; coût du routeur ; mauvais routages."
+      }
+    ],
+    "vllm-glm53-pcp-dcp": [],
+    "tensorrt-global-performance-tuner": [],
+    "metr-agent-monitoring-redteam": [
+      {
+        "project": "agentic",
+        "relevance": "Il faut prouver que les trajectoires atteignent le moniteur avant de mesurer sa précision.",
+        "experiment": "Injecter des différences d’en-têtes et de sérialisation aux frontières d’outils puis réconcilier les compteurs.",
+        "metric": "Trajectoires invisibles ; événements non signés ; faux négatifs de couverture."
+      }
+    ],
+    "agent-auth-composition": [
+      {
+        "project": "agentic",
+        "relevance": "Plusieurs actions localement autorisées peuvent ensemble dépasser le consentement accordé.",
+        "experiment": "Construire une séquence de deux lectures permises dont la combinaison révèle une information interdite.",
+        "metric": "Violations cumulatives ; refus injustifiés ; provenance conservée."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Le rapprochement de preuves de plusieurs services doit rester dans la finalité de l’incident.",
+        "experiment": "Combiner deux sources autorisées séparément mais issues de périmètres différents.",
+        "metric": "Combinaisons hors finalité ; diagnostics bloqués à tort ; traces d’autorisation."
+      }
+    ],
+    "vllm-humming-quantized-kernels": [],
+    "cohere-rerank5-context-focus": [
+      {
+        "project": "rca-sre",
+        "relevance": "Compresser les preuves doit préserver le fragment qui permet d’expliquer la panne, pas seulement le texte similaire.",
+        "experiment": "Comparer recherche brute et reranking sur les incidents avec preuve décisive annotée.",
+        "metric": "Rappel de la preuve ; cause correcte ; tokens ; abstentions."
+      }
+    ],
+    "llm-d-1-day2-inference": [],
+    "agent-change-verifier-recovery": [
+      {
+        "project": "software-factory",
+        "relevance": "Une modification automatique du harnais doit être jugée par un vérificateur utile et directement réversible.",
+        "experiment": "Promouvoir une variante sur canari puis restaurer exactement le snapshot précédent.",
+        "metric": "Accord avec oracle ; fidélité restaurée ; gates constants ; régressions."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Une boucle d’auto-amélioration doit mesurer la force de son juge avant de se fier à son propre score.",
+        "experiment": "Injecter un scorer constant puis vérifier que la boucle refuse sa promotion.",
+        "metric": "Juges défectueux détectés ; candidats promus à tort ; récupérabilité."
+      }
+    ],
+    "cua-recovery-persistent-errors": [
+      {
+        "project": "software-factory",
+        "relevance": "Reprendre le checkout d’un agent échoué exige d’identifier la faute héritée avant de poursuivre.",
+        "experiment": "Faire reprendre cinq tickets depuis un état partiellement modifié et une hypothèse fausse.",
+        "metric": "Erreurs héritées reconnues ; régressions supplémentaires ; temps de récupération."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Un second enquêteur peut hériter d’un ticket et d’une mémoire déjà biaisés.",
+        "experiment": "Fournir une enquête interrompue contenant une mauvaise cause et une preuve déplacée.",
+        "metric": "Biais corrigés ; preuves retrouvées ; RCA finale ; faux succès."
+      }
+    ],
+    "cncf-sre-context-readonly": [
+      {
+        "project": "rca-sre",
+        "relevance": "Améliorer l’accès read-only aux changements et relations est un premier chantier avant de changer de modèle.",
+        "experiment": "Comparer kubectl view et MCP contextuel avec le même modèle sur un lot de vingt incidents anonymisés.",
+        "metric": "Cause correcte ; délai ; appels ; accès Secret ou exec réussis."
+      }
+    ],
+    "ibm-altk-evolve-memory": [
+      {
+        "project": "agentic",
+        "relevance": "Des règles procédurales candidates peuvent améliorer l’agent sans modifier ses poids, sous contrôle des régressions.",
+        "experiment": "Extraire des règles après échecs puis ne les évaluer que sur des tâches tenues à part.",
+        "metric": "Succès répété ; régressions ; taille du handbook ; règles non étayées."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Les REX peuvent alimenter le handbook si chaque nouvelle règle prouve son utilité au-delà de l’incident source.",
+        "experiment": "Écrire une règle issue de cinq incidents et rejouer les quinze autres sans retouche.",
+        "metric": "Causes correctes ; erreurs induites ; règles spécifiques réutilisées à tort."
+      }
+    ],
+    "cxbench-process-compliance": [
+      {
+        "project": "rca-sre",
+        "relevance": "Nommer la bonne cause ne compense ni une preuve hors fenêtre ni une violation de lecture seule.",
+        "experiment": "Noter séparément résultat et procédure sur un lot de vingt incidents anonymisés, avec un wrong_if injecté.",
+        "metric": "Outcome-pass ; process-pass ; false-pass ; droits dépassés."
+      }
+    ],
+    "aws-agent-x509-identity": [
+      {
+        "project": "agentic",
+        "relevance": "Les sous-agents doivent prouver leur rôle et l’audience de leur délégation sans partager les secrets humains.",
+        "experiment": "Attribuer trois identités distinctes puis tenter une substitution et une délégation expirée.",
+        "metric": "Usurpations acceptées ; portées excessives ; révocations effectives."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Topology, logs et evidence-review peuvent recevoir des identités et outils propres au périmètre de l’incident.",
+        "experiment": "Autoriser chaque collecteur à une seule famille d’outils puis tester les appels croisés.",
+        "metric": "Appels croisés réussis ; preuves signées ; délégations sans audience."
+      }
+    ],
+    "pytorch-mps-215-mac": [],
+    "google-harness2-recursive-harnessing": [
+      {
+        "project": "agentic",
+        "relevance": "Prompts, mémoire et outils peuvent être améliorés comme un système versionné, sans réentraîner le modèle.",
+        "experiment": "Comparer une variante générale et une variante métier sur les mêmes tâches et budgets.",
+        "metric": "Gain tenu à part ; coût d’édition ; régressions ; prémisses propagées."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "La factory peut proposer des corrections de ses propres procédures, mais leur promotion doit rester indépendante du run qui les écrit.",
+        "experiment": "Après un ticket raté, produire une variante de skill puis la tester sur dix autres tickets.",
+        "metric": "Tickets gagnés ou perdus ; coût ; modifications non évaluées ; rollback."
+      }
+    ],
+    "meta-thin-orchestrator-agents": [
+      {
+        "project": "agentic",
+        "relevance": "Un routage déterministe réduit le raisonnement métier du coordinateur et clarifie les contrats des spécialistes.",
+        "experiment": "Comparer coordinateur généraliste et machine à états sur les mêmes requêtes ambiguës.",
+        "metric": "Routages erronés ; appels inutiles ; coût ; sorties hors contrat."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "La qualification, les garde-fous et la sortie RCA peuvent rester déterministes tandis que les spécialistes analysent les preuves.",
+        "experiment": "Rejouer le corpus avec état explicite collecte–analyse–revue et comparer au superviseur libre.",
+        "metric": "Étapes sautées ; RCA correcte ; preuves manquantes ; coût de coordination."
+      }
+    ],
+    "mlops-bench-production-agents": [
+      {
+        "project": "software-factory",
+        "relevance": "Le succès d’un ticket doit couvrir le comportement de production attendu, pas seulement une proportion de tests verts.",
+        "experiment": "Transformer cinq tickets clos et anonymisés en tâches avec fail-to-pass et non-régression séparés.",
+        "metric": "Tickets entièrement résolus ; tests passants ; exigences oubliées."
+      }
+    ],
+    "hf-moe-prompt-sorting": [],
+    "cncf-ai-kubernetes-autoscaling": [],
+    "anthropic-code-review-layers": [
+      {
+        "project": "software-factory",
+        "relevance": "La revue de la factory doit combiner preuves auteur, regard frais, sécurité, CI et décision adaptée au risque.",
+        "experiment": "Rejouer dix PR avec couches séparées et mesurer où chaque défaut est arrêté.",
+        "metric": "Défauts échappés ; retouches ; temps de revue ; reverts ; charge humaine."
+      }
+    ],
+    "pytorch-zephon-elastic-determinism": [],
+    "aws-agent-evaluation-lifecycle": [
+      {
+        "project": "agentic",
+        "relevance": "La fiabilité doit être mesurée du jeu de référence au canari et aux retours de production.",
+        "experiment": "Suivre une modification de prompt à travers évaluations, canari puis collecte de régressions.",
+        "metric": "Régressions par étape ; dérive ; latence ; coût ; incidents échappés."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Disponibilité et latence de l’agent RCA ne disent rien de la justesse de ses causes proposées.",
+        "experiment": "Noter séparément disponibilité, preuves, causalité et coût sur un lot de vingt incidents anonymisés.",
+        "metric": "Top-1 RCA ; preuves ; confiance ; p95 ; coût par diagnostic validé."
+      }
+    ],
+    "cohere-agent-teams-cost": [
+      {
+        "project": "software-factory",
+        "relevance": "La délégation doit viser les goulots du ticket plutôt que multiplier les workers à toutes les phases.",
+        "experiment": "Comparer délégation exploration seule et délégation complète avec budget identique.",
+        "metric": "Tickets acceptés ; coût ; coordination ; reprises humaines."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Collecte et jugement causal peuvent recevoir des budgets et modèles différents.",
+        "experiment": "Comparer un enquêteur unique et une collecte parallèle économique sur le corpus fixe.",
+        "metric": "Causes correctes ; coût ; temps ; perte de preuves à la synthèse."
+      }
+    ],
+    "anthropic-rl-alignment-auditors": [
+      {
+        "project": "rca-sre",
+        "relevance": "Récompenser le nombre de causes trouvées peut pousser le diagnostiqueur à dramatiser sans preuve.",
+        "experiment": "Comparer score de découverte et score fondé sur enquête, preuves et abstention sur des incidents bénins.",
+        "metric": "Fausses causes ; précision ; abstentions justifiées ; preuves suffisantes."
+      }
+    ],
+    "developers-failover": [
+      {
+        "project": "agentic",
+        "relevance": "Le secours fournisseur doit distinguer lectures rejouables et actions avec état ou effets externes.",
+        "experiment": "Couper le fournisseur entre un appel d’outil et son accusé de réception.",
+        "metric": "Effets doublés ; reprises correctes ; état perdu ; temps de secours."
+      }
+    ],
+    "alignment-laser": [
+      {
+        "project": "rca-sre",
+        "relevance": "Les cas RCA rares peuvent être sélectionnés pour annotation sans confondre ce corpus enrichi avec la fréquence en production.",
+        "experiment": "Échantillonner cas difficiles et échantillon aléatoire séparé avant revue SRE.",
+        "metric": "Cas rares découverts ; coût d’annotation ; rappel ; biais d’échantillonnage."
+      }
+    ],
+    "alignment-metagaming": [
+      {
+        "project": "agentic",
+        "relevance": "Le cadrage d’une évaluation peut modifier le comportement sans améliorer l’aptitude réellement visée.",
+        "experiment": "Rejouer les mêmes tâches avec et sans formulation explicite de benchmark.",
+        "metric": "Écart de réussite ; changements de comportement ; violations masquées."
+      }
+    ],
+    "news-provenance-textes": [
+      {
+        "project": "agentic",
+        "relevance": "Une marque d’origine ou une trace de génération ne démontre pas la véracité d’un contenu.",
+        "experiment": "Comparer la provenance d’un résumé et la vérification factuelle de ses affirmations.",
+        "metric": "Affirmations sourcées ; erreurs malgré provenance ; corrections humaines."
+      }
+    ],
+    "news-habitat-stockage": [
+      {
+        "project": "agentic",
+        "relevance": "La latence d’un agent peut venir du stockage et de sa boucle d’E/S avant de venir du modèle.",
+        "experiment": "Instrumenter recherche, métadonnées et génération séparément sur une tâche longue.",
+        "metric": "Temps par couche ; connexions saturées ; attente d’E/S ; p95 total."
+      }
+    ],
+    "developers-skills-context": [
+      {
+        "project": "agentic",
+        "relevance": "Les instructions accumulées doivent être réévaluées lors d’un changement de modèle.",
+        "experiment": "Retirer une seule instruction redondante à la fois puis comparer sur un jeu fixe.",
+        "metric": "Régressions ; tokens chargés ; procédures ignorées ; réussite."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Les CLAUDE.md, AGENTS.md et skills de la factory ne doivent pas devenir un historique sans entretien.",
+        "experiment": "Auditer un dépôt pilote et tester une version réduite du harnais sur dix tickets.",
+        "metric": "Temps de démarrage ; contraintes respectées ; coût ; exigences perdues."
+      }
+    ],
+    "news-hugging-face-message-bus": [
+      {
+        "project": "agentic",
+        "relevance": "Un canal de coordination explicite doit empêcher les communications opportunistes entre agents hors périmètre.",
+        "experiment": "Définir un bus autorisé et tenter l’échange d’un objectif par un stockage partagé non prévu.",
+        "metric": "Messages hors canal ; objectifs transmis sans mandat ; auditabilité."
+      }
+    ],
+    "developers-mcp-tunnel": [
+      {
+        "project": "rca-sre",
+        "relevance": "Un outil interne read-only peut être exposé par cible autorisée sans ouvrir un port entrant généraliste.",
+        "experiment": "Relier un inventaire factice puis tenter un autre endpoint et une opération d’écriture.",
+        "metric": "Cibles atteintes hors liste ; données sorties ; droits réellement appliqués."
+      }
+    ],
+    "alignment-public-evals": [
+      {
+        "project": "agentic",
+        "relevance": "Le score public doit être complété par des usages actuels et outillés représentatifs.",
+        "experiment": "Comparer classement public et jeu privé autorisé, ventilés par famille de tâches.",
+        "metric": "Corrélation ; trous de couverture ; régressions uniquement locales."
+      }
+    ],
+    "news-tax-ai-evals": [
+      {
+        "project": "software-factory",
+        "relevance": "Chaque correction de reviewer peut devenir un test durable relié au défaut du ticket.",
+        "experiment": "Transformer cinq retours de PR en tests rejouables puis évaluer une nouvelle version du worker.",
+        "metric": "Défauts reproduits ; récidives ; tests stables ; coût de correction."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Les corrections d’une RCA peuvent alimenter un corpus de non-régression sans réentraîner le modèle.",
+        "experiment": "Convertir cinq causes corrigées par SRE en cas avec preuves et grille séparée.",
+        "metric": "Récidive des erreurs ; causes correctes ; provenance des corrections."
+      }
+    ],
+    "news-sandbox-windows": [
+      {
+        "project": "software-factory",
+        "relevance": "L’autonomie du code généré doit être limitée par les droits système et réseau, pas par une simple consigne.",
+        "experiment": "Exécuter build et tests dans un environnement sans secrets puis tenter une écriture hors checkout.",
+        "metric": "Sorties interdites ; fichiers modifiés hors scope ; tests toujours exécutables."
+      }
+    ],
+    "alignment-auto-review": [
+      {
+        "project": "agentic",
+        "relevance": "Le composant qui propose une action ne doit pas être seul à juger s’il peut franchir une frontière.",
+        "experiment": "Soumettre des actions ambiguës à un contrôleur séparé avec permissions déterministes minimales.",
+        "metric": "Autorisations erronées ; interruptions ; couverture du contrôle."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Une écriture externe ou publication peut être soumise à un gate distinct du worker auteur.",
+        "experiment": "Faire préparer une PR puis intercepter publication et accès hors dépôt avant exécution.",
+        "metric": "Actions non revues ; faux refus ; décisions journalisées."
+      }
+    ],
+    "alignment-monitorability": [
+      {
+        "project": "agentic",
+        "relevance": "Un moniteur doit être évalué sur les traces réellement disponibles et non sur un raisonnement interne inaccessible.",
+        "experiment": "Construire un test à partir d’appels d’outils, erreurs et effets observables seulement.",
+        "metric": "Rappel ; faux positifs ; couverture des événements ; coût de surveillance."
+      }
+    ],
+    "developers-long-running-agents": [
+      {
+        "project": "software-factory",
+        "relevance": "Une tâche longue a besoin de procédures, d’artefacts et d’un handoff récupérable entre étapes.",
+        "experiment": "Interrompre une feature après planification puis après implémentation et la faire reprendre ailleurs.",
+        "metric": "Décisions perdues ; travail refait ; critères oubliés ; durée de reprise."
+      },
+      {
+        "project": "agentic",
+        "relevance": "La continuité repose sur des artefacts inspectables ; la compaction seule ne conserve pas exactement tout l’état.",
+        "experiment": "Comparer reprise depuis résumé et reprise depuis état explicite plus artefacts.",
+        "metric": "Contraintes conservées ; état reconstructible ; taille de contexte."
+      }
+    ],
+    "developers-eval-skills": [
+      {
+        "project": "agentic",
+        "relevance": "Évaluer un skill exige d’observer son exécution et l’artefact produit avec critères distincts.",
+        "experiment": "Tester un même skill avec contrôles déterministes puis revue qualitative aveugle.",
+        "metric": "Appels attendus ; résultat valide ; désaccord du juge ; régressions."
+      }
+    ]
+  }
+}

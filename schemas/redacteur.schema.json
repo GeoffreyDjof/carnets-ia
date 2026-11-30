@@ -1,0 +1,301 @@
+{
+  "$defs": {
+    "Analogy": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "title": "Analogy",
+      "type": "object"
+    },
+    "Application": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "experiment": {
+          "description": "Expérience proposée au lecteur, non réalisée par la source.",
+          "minLength": 1,
+          "title": "Experiment",
+          "type": "string"
+        },
+        "metric": {
+          "description": "Mesure qui dira si l'expérience réussit.",
+          "minLength": 1,
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "experiment",
+        "metric"
+      ],
+      "title": "Application",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "description": "Affirmation clé de la fiche, reformulée.",
+          "minLength": 1,
+          "title": "Claim",
+          "type": "string"
+        },
+        "excerpt": {
+          "description": "Passage copié mot pour mot du document source, qui étaye l'affirmation.",
+          "maxLength": 400,
+          "minLength": 20,
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim",
+        "excerpt"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "ProjectApplication": {
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "description": "Identifiant d'un parcours fourni.",
+          "minLength": 1,
+          "title": "Project",
+          "type": "string"
+        },
+        "relevance": {
+          "minLength": 1,
+          "title": "Relevance",
+          "type": "string"
+        },
+        "experiment": {
+          "minLength": 1,
+          "title": "Experiment",
+          "type": "string"
+        },
+        "metric": {
+          "minLength": 1,
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project",
+        "relevance",
+        "experiment",
+        "metric"
+      ],
+      "title": "ProjectApplication",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "definition"
+      ],
+      "title": "Term",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Fiche rédigée à partir d'un seul document. L'URL est ajoutée par le code, pas par le modèle.",
+  "properties": {
+    "id": {
+      "description": "Identifiant kebab-case unique.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "description": "Titre pédagogique en français.",
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "originalTitle": {
+      "description": "Titre exact du document source.",
+      "minLength": 1,
+      "title": "Originaltitle",
+      "type": "string"
+    },
+    "source": {
+      "description": "Auteurs ou éditeur, puis lieu de publication.",
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "date": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Date vérifiée fournie avec le document, sinon null.",
+      "title": "Date"
+    },
+    "kind": {
+      "description": "news : actualité datée ; evergreen : lecture de fond.",
+      "enum": [
+        "news",
+        "evergreen"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "Agents",
+        "Évaluation",
+        "Sécurité",
+        "Infrastructure"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "Fondamental",
+        "Intermédiaire",
+        "Avancé"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "minutes": {
+      "description": "Temps de lecture de la source, en minutes.",
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Minutes",
+      "type": "integer"
+    },
+    "summary": {
+      "description": "Résumé sourcé, sans long extrait.",
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "caveat": {
+      "description": "Limites, périmètre, et absence de date le cas échéant.",
+      "minLength": 1,
+      "title": "Caveat",
+      "type": "string"
+    },
+    "takeaways": {
+      "description": "Trois enseignements précis.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Takeaways",
+      "type": "array"
+    },
+    "application": {
+      "$ref": "#/$defs/Application"
+    },
+    "analogy": {
+      "$ref": "#/$defs/Analogy"
+    },
+    "glossary": {
+      "items": {
+        "$ref": "#/$defs/Term"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Glossary",
+      "type": "array"
+    },
+    "related": {
+      "description": "IDs de fiches du catalogue fourni, ou liste vide.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Related",
+      "type": "array"
+    },
+    "projectApplications": {
+      "items": {
+        "$ref": "#/$defs/ProjectApplication"
+      },
+      "maxItems": 3,
+      "title": "Projectapplications",
+      "type": "array"
+    },
+    "evidence": {
+      "description": "Une preuve par affirmation clé : chiffre, résultat, limite.",
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 8,
+      "minItems": 2,
+      "title": "Evidence",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "originalTitle",
+    "source",
+    "date",
+    "kind",
+    "category",
+    "level",
+    "minutes",
+    "summary",
+    "caveat",
+    "takeaways",
+    "application",
+    "analogy",
+    "glossary",
+    "related",
+    "projectApplications",
+    "evidence"
+  ],
+  "title": "Draft",
+  "type": "object"
+}
