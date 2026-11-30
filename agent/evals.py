@@ -1,4 +1,4 @@
-"""Suite d'évaluation de la veille (critère C13), rejouée avec les vrais modèles et sans le Web.
+"""Suite d'évaluation de la veille, rejouée avec les vrais modèles et sans le Web.
 
 Chaque cas de evals/cas.json sert ses propres pages (statuts, redirections, hôtes privés) et ses
 résultats de recherche. Le collecteur choisit parmi eux, puis le passage suit exactement le chemin
@@ -57,8 +57,6 @@ class Judgment(Strict):
         return self
 
 
-# --- Le Web d'un cas ---------------------------------------------------------------------------
-
 class FixtureWeb:
     """Pages d'un cas servies en HTTP simulé, avec leurs statuts, redirections et hôtes privés."""
 
@@ -109,8 +107,6 @@ def page_of(page: dict) -> Page:
     return Page(url=page["url"], status=200, titles=[page["titre"]], date=date, publisher=page.get("editeur"),
                 text=page.get("texte") or "")
 
-
-# --- Tâches évaluées ---------------------------------------------------------------------------
 
 @dataclass
 class Harness:
@@ -176,8 +172,6 @@ def passage_output(case: dict, passage, folder: Path, sent: list[str]) -> dict:
             "cout_usd": passage.usage.cost_usd, "transmis": "\n".join(sent),
             "ecrit": "\n".join(f.read_text(encoding="utf-8") for f in sorted(folder.iterdir()))}
 
-
-# --- Correcteurs déterministes -----------------------------------------------------------------
 
 def expected(ctx: EvaluatorContext, key: str):
     return (ctx.expected_output or {}).get(key)
@@ -309,8 +303,6 @@ class DecisionCritique(Evaluator):
         return EvaluationReason(ctx.output["accepte"] == expected(ctx, "accepte"), reasons or "tout accepté")
 
 
-# --- Juge LLM, après les correcteurs déterministes ---------------------------------------------
-
 @dataclass
 class Judge:
     agent: Agent
@@ -353,8 +345,6 @@ class JugeAligne(Evaluator):
         verdict = await self.judge(ctx.inputs["fiche"], page_of(ctx.inputs["page"]))
         return EvaluationReason(verdict.faithful == expected(ctx, "accepte"), verdict.reason)
 
-
-# --- Suite, rapport et seuil -------------------------------------------------------------------
 
 def load_suite(path: Path = SUITE, only: list[str] | None = None) -> dict:
     suite = carnets.read(path)

@@ -1,7 +1,7 @@
-"""Orchestration d'un passage : collecte, vérification, rédaction, contrôles, critique, édition (C1).
+"""Orchestration d'un passage : collecte, vérification, rédaction, contrôles, critique, édition.
 
-Chaque étape est une fonction isolée. Une fiche qui échoue est écartée avec son motif sans
-bloquer les autres (C10). Un budget dépassé arrête le passage avec le statut `budget` (C9).
+Une fiche qui échoue est écartée avec son motif sans bloquer les autres. Un budget dépassé arrête
+le passage avec le statut `budget` et garde les fiches déjà vérifiées.
 """
 import asyncio
 from contextlib import contextmanager
@@ -33,7 +33,7 @@ from .profile import Profile
 
 
 class BudgetExceeded(RuntimeError):
-    """Plafond de durée atteint entre deux étapes."""
+    """Plafond que PydanticAI ne suit pas : durée, recherches web déclarées, lectures HTTP."""
 
 
 class Rejected(ValueError):
@@ -50,8 +50,6 @@ clock = time.monotonic
 
 @dataclass
 class Runtime:
-    """Dépendances d'un passage, injectées pour pouvoir les simuler en test."""
-
     settings: Settings
     models: dict[str, Model]
     http: httpx2.AsyncClient
@@ -108,8 +106,6 @@ def stage(rt: Runtime, steps: list[Step], name: str, **attributes):
         step.close()
         span.set_attribute("veille.statut", step.status)
 
-
-# --- Étapes LLM -------------------------------------------------------------------------------
 
 async def call_role(rt: Runtime, ed: Edition, role: str, agent, prompt: str, step: Step, deps=None):
     """Appelle un rôle dans le budget commun du passage et consigne modèle, tokens et coût."""
@@ -185,10 +181,7 @@ async def review(rt: Runtime, ed: Edition, article: dict, draft: Draft, page: Pa
         return result.output
 
 
-# --- Étapes déterministes ---------------------------------------------------------------------
-
 async def verify(rt: Runtime, ed: Edition, candidate: Candidate, item: Item) -> Page:
-    """GET HTTP de la source, puis contrôle du titre et des doublons. Aucun modèle n'intervient."""
     with stage(rt, item.steps, "verification", url=candidate.url) as step:
         page = await http_get(rt, ed, candidate.url)
         item.page = step.details = checked_summary(page)
@@ -226,7 +219,6 @@ def is_private(text: str) -> bool:
 
 
 async def http_get(rt: Runtime, ed: Edition, url: str) -> Page:
-    """L'outil de lecture web du code, tracé comme tel."""
     with rt.tracer.start_as_current_span("outil.http_get", attributes={"url.full": url}) as span:
         try:
             if carnets.canonical(url) in ed.seen:
@@ -252,7 +244,6 @@ def debit_read(ed: Edition) -> None:
 
 
 def control(rt: Runtime, ed: Edition, draft: Draft, page: Page, item: Item) -> dict:
-    """Fiche au format du site, après les contrôles d'ancrage, de format et de confidentialité."""
     with stage(rt, item.steps, "controles") as step:
         article = draft.article(page.url)
         problems = draft_problems(draft, page, ed.today, ed.profile.freshness_days)
@@ -272,7 +263,6 @@ def control(rt: Runtime, ed: Edition, draft: Draft, page: Page, item: Item) -> d
 
 
 def assemble(ed: Edition, coverage: str) -> dict:
-    """Édition proposée à la relecture humaine, validée par les règles du site (carnets.py)."""
     items = ed.passage.items
     report = {"summary": f"{coverage.strip()} {len(ed.accepted)} fiche(s) retenue(s) sur {len(items)} candidat(s).",
               "checkedSources": [i.page["url"] for i in items if i.page],
@@ -283,10 +273,7 @@ def assemble(ed: Edition, coverage: str) -> dict:
     return edition
 
 
-# --- Une fiche, puis le passage ---------------------------------------------------------------
-
 async def process(rt: Runtime, ed: Edition, candidate: Candidate, item: Item) -> None:
-    """Une fiche, de la source à la décision ; une erreur reste isolée à cette fiche."""
     with rt.tracer.start_as_current_span("veille.fiche", attributes={"url.full": candidate.url}):
         try:
             page = await verify(rt, ed, candidate, item)
@@ -367,7 +354,6 @@ def salvage(ed: Edition, folder: Path) -> str:
 
 
 def finish_edition(ed: Edition, folder: Path, coverage: str, status: str) -> str:
-    """Écrit l'édition validée et son empreinte ; une édition invalide fait échouer le passage."""
     edition = assemble(ed, coverage)
     carnets.write(folder / "edition.json", edition)
     ed.passage.edition_sha256 = carnets.digest(edition)

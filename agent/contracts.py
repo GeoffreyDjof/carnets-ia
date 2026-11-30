@@ -1,4 +1,4 @@
-"""Contrats de sortie des trois rôles LLM (critère C3).
+"""Contrats de sortie des trois rôles LLM.
 
 Chaque modèle Pydantic est imposé au fournisseur en sortie structurée, et son schéma JSON est
 exporté dans schemas/. Les noms des champs d'une fiche reprennent exactement le format du site.
@@ -17,8 +17,6 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# --- Collecteur -------------------------------------------------------------------------------
-
 class Candidate(Strict):
     url: str = Field(description="URL HTTPS de la source primaire, telle qu'ouverte pendant la recherche.")
     title: str = Field(min_length=1, description="Titre exact de la page, sans le nom du site.")
@@ -33,8 +31,6 @@ class Collection(Strict):
     coverage: str = Field(min_length=1, description="Familles explorées, limites de la recherche.")
     discarded: list[str] = Field(description="Pistes écartées, avec leur motif.")
 
-
-# --- Rédacteur --------------------------------------------------------------------------------
 
 class Evidence(Strict):
     claim: str = Field(min_length=1, description="Affirmation clé de la fiche, reformulée.")
@@ -94,8 +90,6 @@ class Draft(Strict):
         data = self.model_dump(mode="json", exclude={"evidence"})
         return {**data, "url": url}
 
-
-# --- Critique ---------------------------------------------------------------------------------
 
 class Verdict(Strict):
     ok: bool

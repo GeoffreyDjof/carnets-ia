@@ -1,7 +1,7 @@
 """Les trois rôles LLM : collecteur (web en lecture), rédacteur et critique (sans outil).
 
-Aucun rôle ne peut écrire : seul le code déterministe touche aux fichiers (critère C8).
-Le contenu web est encadré comme une donnée non fiable (critère C7).
+Aucun rôle ne peut écrire : seul le code déterministe touche aux fichiers. Le contenu web est
+encadré comme une donnée non fiable.
 """
 from dataclasses import dataclass
 import datetime as dt
@@ -106,8 +106,6 @@ def writer_feedback(draft: Draft, ctx: WriterContext) -> list[str]:
 def critic(model: Model) -> Agent:
     return make_agent("critique", model, Review)
 
-
-# --- Messages, assemblés par le code ----------------------------------------------------------
 
 def source_facts(page: Page) -> dict:
     """Ce que le code a relevé sur la page : l'unique référence pour le titre, l'éditeur et la date."""

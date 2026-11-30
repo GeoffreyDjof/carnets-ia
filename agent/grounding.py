@@ -1,4 +1,4 @@
-"""Contrôles d'ancrage déterministes : extraits retrouvés tels quels, titres et dates conformes (C4, C5)."""
+"""Contrôles d'ancrage déterministes : extraits retrouvés tels quels, titres et dates conformes."""
 import datetime as dt
 from difflib import SequenceMatcher
 import re

@@ -1,4 +1,4 @@
-"""Export des contrats JSON (critère C3) : profil, sorties des trois rôles et journal de passage."""
+"""Export des contrats JSON : profil, sorties des trois rôles et journal de passage."""
 import json
 
 import carnets

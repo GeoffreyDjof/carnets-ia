@@ -1,4 +1,4 @@
-"""Journal d'un passage (passage.json) : étapes, modèles, tokens, coût et erreurs (critère C12)."""
+"""Journal d'un passage (passage.json) : étapes, modèles, tokens, coût et erreurs."""
 import datetime as dt
 from decimal import Decimal
 from pathlib import Path

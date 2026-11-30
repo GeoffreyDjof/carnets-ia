@@ -1,4 +1,4 @@
-"""Contrat d'entrée : le profil éditorial, validé avant tout appel à un modèle (critère C2)."""
+"""Contrat d'entrée : le profil éditorial, validé avant tout appel à un modèle."""
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError

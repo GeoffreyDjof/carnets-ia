@@ -1,4 +1,4 @@
-"""Fabrique des modèles : OpenAI, Anthropic ou OpenRouter, au choix pour chaque rôle (critère C14).
+"""Fabrique des modèles : OpenAI, Anthropic ou OpenRouter, au choix pour chaque rôle.
 
 Les relances des SDK sont désactivées : une seule politique de backoff, celle de PydanticAI
 (`RetryOnModelErrors`), s'applique à tous les fournisseurs et reste visible dans les traces.

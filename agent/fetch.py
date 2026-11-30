@@ -1,4 +1,4 @@
-"""Vérification déterministe d'une source : GET HTTP, HTTPS public, titre, date et texte (critère C4).
+"""Lecture déterministe d'une source : GET HTTP, HTTPS public, titre, date et texte.
 
 Aucun modèle n'intervient ici. Une page n'est retenue que si elle répond 200 en HTML, sur un
 hôte public, après au plus quelques redirections elles-mêmes contrôlées.
@@ -106,7 +106,7 @@ def retry_wait(response: httpx2.Response | None, attempt: int) -> float:
 
 
 async def get_with_retry(client, url, sleep=asyncio.sleep, before_send=lambda: None) -> tuple[httpx2.Response, bytes, int]:
-    """Backoff exponentiel sur 429, 5xx, timeout et coupure réseau (critère C10).
+    """Backoff exponentiel sur 429, 5xx, timeout et coupure réseau.
 
     `before_send` est appelé avant chaque envoi réel, relances comprises : c'est là que le quota est débité.
     """
@@ -167,8 +167,6 @@ def parse_response(url, response, body, attempts, redirects) -> Page:
         raise FetchError("Page sans titre ou sans texte exploitable")
     return page
 
-
-# --- Extraction HTML, sans dépendance ---------------------------------------------------------
 
 TITLE_META = ("og:title", "twitter:title", "citation_title", "dc.title")
 DATE_META = ("article:published_time", "citation_publication_date", "citation_date", "citation_online_date",

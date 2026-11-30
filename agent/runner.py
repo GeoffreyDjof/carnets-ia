@@ -13,7 +13,7 @@ import httpx2
 import carnets
 
 from . import roles, telemetry
-from .config import ConfigError, Settings, load_settings
+from .config import ROLES, ConfigError, Settings, load_settings
 from .fetch import Resolver, system_resolver
 from .journal import Passage
 from .models import build_model
@@ -34,12 +34,12 @@ class Inputs:
     today: dt.date
 
 
-def preflight(env, roles_needed=("collecteur", "redacteur", "critique")) -> Inputs:
-    """Valide configuration, profil, catalogue et prompts, sans aucun appel réseau (C2)."""
-    settings = load_settings(env, roles_needed)
+def preflight(env) -> Inputs:
+    """Valide configuration, profil, catalogue et prompts, sans aucun appel réseau."""
+    settings = load_settings(env)
     profile = load_profile(PROFILE)
     catalog, projects = carnets.checked_content()
-    for role in ("collecteur", "redacteur", "critique"):
+    for role in ROLES:
         roles.instructions(role)
     today = dt.datetime.now(ZoneInfo(profile.timezone)).date()
     return Inputs(settings, profile, catalog, projects, today)

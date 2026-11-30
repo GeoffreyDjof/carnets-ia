@@ -1,12 +1,10 @@
-"""Intégration d'une édition vérifiée et rédaction du corps de la PR (étape 6).
+"""Intégration d'une édition vérifiée et rédaction du corps de la PR.
 
 Bibliothèque standard uniquement : le job GitHub qui détient le droit d'écrire n'installe aucune
-dépendance et ne voit aucune clé de modèle (critère C8). Seul le merge humain publie (critère C11).
+dépendance et ne voit aucune clé de modèle. Seul le merge humain publie.
 """
-from datetime import datetime
 import os
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import carnets
 
@@ -36,12 +34,9 @@ def publish(folder: Path) -> int:
     (folder / "pr.md").write_text(body, encoding="utf-8")
     with carnets.integration_lock():
         current, catalog = carnets.checked_content()
-        profile = carnets.read(carnets.ROOT / "editorial/profile.json")
-        today = datetime.now(ZoneInfo(profile["timezone"])).date()
+        profile, today = carnets.profile_today()
         return carnets.integrate(edition, current, catalog, profile, today)
 
-
-# --- Corps de la PR ---------------------------------------------------------------------------
 
 def pr_body(passage: dict, edition: dict) -> str:
     articles = edition["articles"]

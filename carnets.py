@@ -209,7 +209,6 @@ def checked_content():
 def build():
     articles, catalog = checked_content()
     dist = ROOT / "dist"
-    # Reconstruct from the allowlist; a previous build may contain stale files.
     if dist.exists():
         shutil.rmtree(dist)
     dist.mkdir()
