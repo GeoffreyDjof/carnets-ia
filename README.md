@@ -21,6 +21,8 @@ Ouvrez [le journal dans votre navigateur](http://127.0.0.1:8000). Vous pouvez ex
 2. Le **rédacteur** prépare chaque fiche. Le code vérifie que les extraits cités figurent dans la source, puis le **critique** relit la fiche et peut la rejeter.
 3. Si des fiches sont retenues, GitHub Actions ouvre une **pull request** avec les sources et les motifs du critique. Vous relisez les fiches avant de les intégrer au journal.
 
+Les choix techniques, le coût mesuré d’un passage réel et les limites sont détaillés dans la page [Conception](docs/conception.md).
+
 Le site est statique. Si vous reliez le dépôt à Vercel, chaque fusion sur `main` reconstruit le journal et publie le contenu de `dist/`. [Configuration Vercel](vercel.json)
 
 ## Lancer votre propre veille

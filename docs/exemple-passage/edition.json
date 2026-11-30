@@ -1,0 +1,84 @@
+{
+  "articles": [
+    {
+      "id": "hf-agentic-eval-shortcut-verifier",
+      "title": "Un agent peut trouver la bonne réponse sans accomplir la tâche évaluée",
+      "originalTitle": "How to build and maintain an agentic evaluation",
+      "source": "Avijit Ghosh, ben burtenshaw et Irene Solaiman • Hugging Face",
+      "date": "2026-11-23",
+      "kind": "news",
+      "category": "Évaluation",
+      "level": "Intermédiaire",
+      "minutes": 18,
+      "summary": "Hugging Face adapte une tâche d’ajustement de spectres pour montrer comment construire une évaluation agentique. Un script qui évite l’ajustement obtient pourtant le bon ratio sur les huit tâches : vérifier seulement ce résultat aurait récompensé un raccourci. Les auteurs ajoutent donc des contrôles sur les pics ajustés et lisent les traces pour distinguer les erreurs de calcul des arrêts prématurés. Ils recommandent aussi de publier les composants nécessaires à l’audit, même lorsque certains éléments de test restent protégés.",
+      "caveat": "L’exemple repose sur huit spectres synthétiques de développement, trop peu pour généraliser les résultats à de nouvelles mesures ou départager les meilleurs modèles. Il n’établit pas qu’un agent peut examiner un rapport de laboratoire complet. Hugging Face présente aussi ses propres outils et services, ce qui constitue un possible conflit d’intérêts. L’expérience proposée ci-dessous n’a pas été réalisée par la source.",
+      "takeaways": [
+        "Un raccourci qui lit les hauteurs des pics sans les ajuster produit le ratio attendu sur les huit tâches. Le vérificateur final le rejette après ajout de contrôles sur chaque pic ajusté.",
+        "Sur trois essais par tâche, gpt-oss-120b réussit au moins une fois sur sept tâches sur huit, mais les trois fois sur une seule. Les traces révèlent notamment des arrêts prématurés et des problèmes de dépendances que le score seul ne distingue pas.",
+        "Trois modèles réussissent les 24 essais de comparaison : ce jeu de développement ne permet donc pas de les classer. Pour faciliter l’audit sans exposer tous les cas actifs, les auteurs proposent notamment de partager méthodes, environnement, vérificateur et traces appropriées."
+      ],
+      "application": {
+        "title": "Tester le vérificateur avant de classer les agents",
+        "description": "Sur une tâche de software factory, définir la capacité réellement attendue, puis créer une solution de référence, un agent qui ne fait rien et un raccourci qui produit un résultat plausible sans effectuer le travail demandé.",
+        "experiment": "Expérience proposée, non réalisée par la source : faire passer ces trois comportements au vérificateur, renforcer les contrôles si le raccourci passe, puis lancer trois essais par tâche avec un agent et examiner les traces des échecs.",
+        "metric": "Taux d’acceptation de la référence, du raccourci et de l’agent inactif ; proportion de tâches réussies au moins une fois et trois fois sur trois ; nombre d’échecs attribués à chaque cause observée dans les traces."
+      },
+      "analogy": {
+        "title": "La bonne réponse sans le raisonnement",
+        "text": "Un élève peut recopier le résultat d’un calcul sans savoir le refaire. Vérifier le nombre final ne suffit pas si l’objectif est de mesurer sa capacité à effectuer le calcul."
+      },
+      "glossary": [
+        {
+          "term": "Vérificateur",
+          "definition": "Composant qui juge le résultat d’un essai, par exemple en contrôlant l’état final de l’environnement."
+        },
+        {
+          "term": "Trace",
+          "definition": "Enregistrement des actions et observations d’un essai, utile pour comprendre comment l’agent est arrivé à son résultat."
+        },
+        {
+          "term": "pass@3 et pass^3",
+          "definition": "Mesures indiquant respectivement si au moins un essai sur trois réussit et si les trois essais réussissent pour une tâche."
+        }
+      ],
+      "related": [
+        "skillsbench-noise-aware-audit",
+        "hf-harness-adapters-production-coupling",
+        "termination-lag-coding-agents"
+      ],
+      "projectApplications": [
+        {
+          "project": "software-factory",
+          "relevance": "Une évaluation de correctifs doit vérifier le travail attendu plutôt que récompenser une sortie superficiellement plausible.",
+          "experiment": "Construire un correctif de référence, un patch vide et un patch qui satisfait un test superficiel sans corriger le défaut ; les soumettre au vérificateur.",
+          "metric": "Proportion de correctifs de référence acceptés et de patchs inadéquats rejetés."
+        },
+        {
+          "project": "agentic",
+          "relevance": "Les essais répétés et leurs traces distinguent une réussite occasionnelle d’un comportement régulier.",
+          "experiment": "Exécuter trois fois chaque tâche d’un petit jeu, puis classer les échecs à partir des traces avant de modifier le harnais.",
+          "metric": "Proportion de tâches réussies au moins une fois et trois fois sur trois ; répartition des causes d’échec observées."
+        }
+      ],
+      "url": "https://huggingface.co/blog/agentic-evals"
+    }
+  ],
+  "report": {
+    "summary": "Recherche dans les publications de recherche, les billets de fournisseurs, l’open source et le recul indépendant, notamment via arXiv, OpenAI, CNCF, vLLM, Hugging Face et METR. Les quatre propositions sont des sources primaires ouvertes, datées dans la fenêtre du 23 au 30 novembre ; aucune source plus ancienne n’est retenue. La recherche n’est pas exhaustive et n’a pas fait émerger de candidat vérifiable des dernières 48 heures aussi pertinent que ceux proposés. 1 fiche(s) retenue(s) sur 4 candidat(s).",
+    "checkedSources": [
+      "https://huggingface.co/blog/cg3849/reflexive-agents-full-story",
+      "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
+      "https://huggingface.co/blog/nvidia/building-on-nemotron-35-parse-open-data-fine-tunin",
+      "https://huggingface.co/blog/agentic-evals"
+    ],
+    "rejected": [
+      "Reflexive Agents: A 32B Agent That Heals Its Own Wrong Actions, from 14.5% to 60% — Les chiffres et limites cités sont étayés, mais le titre généralise abusivement : « un agent ne corrige que les erreurs qu’il peut localiser ». Dans « What we learned », cette limite concerne la boucle d’autocorrection ; l’entraînement prolongé sur des conversations complètes améliore aussi les décisions sans localiser chaque erreur. Le résumé et l’analogie sont clairs, et les métriques proposées sont mesurables. Toutefois, le titre entretient la généralisation signalée ci-dessus. La mention « expérience […] non réalisée par la source » devrait aussi préciser que la comparaison entre deux et quatre époques, avec huit répétitions par tâche de test, a bien été réalisée ; c’est le protocole proposé dans son ensemble qui diffère. Affirmation non étayée : Le titre affirme de façon générale qu’un agent ne corrige que les erreurs qu’il peut localiser. Le document limite ce constat à la boucle d’autocorrection et montre une amélioration obtenue par entraînement prolongé sur des conversations complètes.",
+      "Introducing the llama.cpp benchmark dashboard for AMD Ryzen and Radeon — Les chiffres et le périmètre du tableau de bord correspondent aux sections « What the numbers mean » et « How we run the benchmarks ». En revanche, le document ne permet pas d’affirmer que l’expérience proposée n’a jamais été réalisée par la source : il ne la rapporte pas. Affirmation non étayée : « L’expérience proposée […] n’a pas été réalisée par la source » : le document ne rapporte pas cette expérience précise, mais ne permet pas d’établir qu’elle n’a jamais été réalisée. Préférer « expérience proposée, non rapportée dans le billet ».",
+      "Building on Nemotron 3.5 Parse: Open Data, Fine-Tuning, and Faster Inference — Les chiffres et leurs principales limites sont fidèles aux figures 3, 4 et 7. En revanche, le titre affirme qu’il faut vérifier les sorties avant d’accélérer leur production : le document présente ces travaux en parallèle, sans établir cet ordre de priorité. Les récompenses vérifiables concernent l’entraînement, pas une vérification systématique des sorties en production. Affirmation non étayée : « Un parseur de documents gagne à vérifier ses sorties avant d’accélérer leur production » : la source ne démontre ni cet ordre de priorité ni une vérification systématique des sorties en production.",
+      "La pull request vLLM « [Feature][EPLB] Run async policy computation in a persistent subprocess » est intéressante pour le serving et a été fusionnée le 27 novembre, mais sa discussion initiale est datée du 19 novembre ; elle est écartée au profit de sources publiées dans la fenêtre.",
+      "UndoBench apporte une distinction utile entre réussite nominale et reprise après erreur, mais sa publication date du 4 octobre ; aucune lecture de fond ancienne n’est nécessaire dans cette sélection.",
+      "Le billet Hugging Face sur l’entraînement de groupes d’agents et celui sur l’optimisation d’Inkling 2 Mini figurent déjà au catalogue.",
+      "Les agrégateurs consultés ont servi à découvrir des pistes mais ne sont pas proposés comme sources."
+    ]
+  }
+}
