@@ -2,6 +2,8 @@
 
 Les Carnets IA est un journal de veille sur l’intelligence artificielle que vous pouvez lire ou adapter à vos propres sujets. Chaque fiche part d’une source primaire, explique une idée en français, en précise les limites et propose une expérience à tenter. Un agent prépare les nouvelles éditions pour que vous puissiez les relire avant publication.
 
+[**Conception de l’agent**](docs/conception.md) · [**Voir un passage réel**](docs/conception.md#un-passage-réel)
+
 **Quel parcours choisir ?** Le code de ce dépôt sert d’exemple. Je l’ai éprouvé et il fonctionne, mais chaque passage appelle des modèles facturés à l’usage, ce qui revient assez cher pour une veille. Pour la vôtre, je recommande le [parcours sans code](docs/tache-planifiee.md) : une tâche planifiée dans ChatGPT, sans dépôt ni clé d’API.
 
 ## Lire le journal en local
