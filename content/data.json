@@ -1,5 +1,371 @@
 [
   {
+    "id": "deepmind-proof-checked-agent-search",
+    "title": "Un agent peut explorer librement si chaque découverte doit passer un vérificateur indépendant",
+    "originalTitle": "Finding faster quantum algorithms with agents and formal verification",
+    "source": "Google DeepMind",
+    "url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/",
+    "date": "2026-11-23",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Avancé",
+    "minutes": 14,
+    "summary": "Google DeepMind décrit des équipes de Gemini 4 qui proposent des programmes quantiques dans une bibliothèque Lean. Chaque candidat est confronté à une spécification formelle et le noyau du prouveur vérifie à la fois sa correction et son coût. Les auteurs rapportent notamment des réductions de coût de 11,8× pour un circuit lié à la fusion, de 8× pour une simulation photchimique et de 2,5× pour le cytochrome P450. Pour l’ingénierie agentique, la leçon transférable tient dans la séparation des rôles : le modèle explore, tandis qu’un oracle déterministe décide ce qui peut rejoindre le corpus de solutions.",
+    "caveat": "Billet de l’organisation à l’origine des travaux, adossé à une prépublication arXiv soumise le 6 novembre et révisée le 16 novembre 2026, donc non évaluée par les pairs. Le billet a été publié le 23 novembre. Les résultats concernent des programmes quantiques munis de spécifications formelles, domaine bien plus contraint qu’une application métier. Une preuve garantit la conformité à la spécification et à la sémantique formalisée ; elle ne découvre pas une exigence absente ni une erreur dans la base de confiance. Les chiffres ne mesurent pas le coût total des agents. L’expérience MLOps proposée n’a pas été réalisée.",
+    "takeaways": [
+      "Les agents synthétisent des programmes contre des spécifications écrites dans Lean ; le verdict ne dépend donc pas d’un autre jugement probabiliste mais de la vérification par le noyau du prouveur.",
+      "Les équipes partagent leurs résultats dans des wikis et organisent des conférences entre agents. Cette mémoire collective accélère l’exploration, mais seules les propositions accompagnées d’une preuve sont conservées.",
+      "Le papier arXiv associé annonce jusqu’à 2,57× sur une variante de recherche parallèle, 290× sur une primitive arithmétique et des gains de 12×, 8× et 2,5× sur trois simulations scientifiques ; le billet précise que ces algorithmes restent trop coûteux pour les premières machines quantiques corrigées d’erreurs."
+    ],
+    "application": {
+      "title": "Séparer le générateur du certificat de promotion",
+      "description": "Dans une Software Factory, laisser plusieurs agents proposer un patch ou une configuration, puis exiger un certificat produit par des oracles indépendants : tests cachés, analyse de politiques, propriétés formelles ou invariants de déploiement. Le corpus de solutions ne mémorise que les candidats dont le certificat est reproductible.",
+      "experiment": "Sur 30 tickets comportant un invariant exécutable, comparer un agent avec simple revue LLM à une équipe exploratrice soumise à un gate déterministe. Injecter cinq solutions séduisantes qui passent les tests visibles mais violent l’invariant caché.",
+      "metric": "Taux de tickets valides sur tests cachés, violations acceptées, candidats rejetés à tort, coût et temps jusqu’au premier certificat valide, taille du corpus de preuves rejouables."
+    },
+    "analogy": {
+      "title": "Le laboratoire et le bureau des poids et mesures",
+      "text": "Les chercheurs peuvent multiplier les idées ; une mesure n’entre dans le registre commun qu’après avoir été contrôlée par un instrument étalonné qui ne partage pas leur enthousiasme."
+    },
+    "glossary": [
+      {
+        "term": "Oracle déterministe",
+        "definition": "Mécanisme dont le verdict est reproductible, par exemple un test, un solveur ou un noyau de preuve, utilisé pour accepter ou refuser une proposition."
+      },
+      {
+        "term": "Lean",
+        "definition": "Assistant de preuve dans lequel les programmes et leurs propriétés peuvent être exprimés puis vérifiés par un petit noyau de confiance."
+      },
+      {
+        "term": "Spécification formelle",
+        "definition": "Description mathématique explicite de la propriété attendue ; une preuve établit la conformité à cette description, pas sa complétude métier."
+      }
+    ],
+    "related": [
+      "microsoft-pdd-proof-trust-receipt",
+      "agent-verifier-evidence-certificates",
+      "hf-trained-swarm-budget-equality"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Montre comment autoriser une exploration multi-agents tout en empêchant les propositions non certifiées d’entrer dans la mémoire commune.",
+        "experiment": "Comparer revue LLM et gate déterministe sur trente tâches avec invariants cachés.",
+        "metric": "Violations acceptées, faux rejets, coût et délai jusqu’au certificat valide."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Transforme la preuve ou le test caché en artefact de promotion attaché au patch plutôt qu’en commentaire de confiance.",
+        "experiment": "Exiger un certificat rejouable sur une règle d’autorisation et un rollback.",
+        "metric": "Certificats rejoués, invariants violés après merge et temps de revue humaine."
+      }
+    ],
+    "addedAt": "2026-11-30T03:02:41.129Z",
+    "verifiedAt": "2026-11-30T03:02:41.129Z"
+  },
+  {
+    "id": "multi-agent-energy-pareto-gate",
+    "title": "Ajouter des agents est un choix d’architecture qui doit gagner sur trois axes",
+    "originalTitle": "Engineering Sustainable Agents: A Systematic Comparison of Agentic LLMs for Developer Workflows",
+    "source": "arXiv • recherche en génie logiciel",
+    "url": "https://arxiv.org/abs/2610.03010",
+    "date": "2026-10-02",
+    "kind": "evergreen",
+    "category": "Infrastructure",
+    "level": "Avancé",
+    "minutes": 18,
+    "summary": "Cette prépublication compare des appels non agentiques, un agent, deux agents et des workflows multi-agents sur cinq tâches de génie logiciel, six modèles open weight, deux stratégies de prompt et trois plateformes matérielles. En moyenne, le multi-agent consomme 6,36 fois plus d’énergie et prend 6,07 fois plus de temps que la baseline sans agent, alors que son gain d’exactitude n’apparaît clairement que pour la détection de vulnérabilités. Sur 66 configurations Pareto-optimales, une seule est multi-agent. La conclusion opérationnelle est d’exiger un gain mesuré propre à la tâche avant d’ajouter de l’orchestration.",
+    "caveat": "Prépublication arXiv du 2 octobre 2026, non évaluée par les pairs. Les auteurs testent cinq tâches et des jeux de données de benchmark plus propres que des dépôts réels. Les modèles sont locaux, open weight et limités à 20 milliards de paramètres ; les résultats ne se transfèrent pas directement aux modèles frontier hébergés. La plupart des configurations ont trois répétitions, mais GPT-OSS n’est mesuré que sur une plateforme et sans répétition. CodeCarbon attribue l’énergie du processus sans mesurer tout le cycle de vie du matériel. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "L’architecture multi-agent améliore le F1 moyen de détection de vulnérabilités de 5,7 points face à la baseline sans agent, mais son surcoût la laisse sur un seul des 15 fronts Pareto tâche-matériel étudiés.",
+      "Les configurations sans agent représentent 36 des 66 points Pareto et celles à un agent 23 ; modèle, prompt et type de tâche pèsent davantage que la multiplication générale des rôles.",
+      "Le matériel change la composition de l’énergie : le serveur à huit H100 est mesuré à 97 % GPU, tandis que CPU et RAM représentent environ 52 % et 42 % sur deux autres plateformes. Une métrique GPU seule sous-estimerait donc certains déploiements."
+    ],
+    "application": {
+      "title": "Créer un gate de complexité agentique",
+      "description": "Avant d’ajouter un reviewer, un planificateur ou un sous-agent, mesurer la baseline la plus simple et promouvoir l’architecture complexe uniquement si elle améliore un objectif métier sans sortir du budget de latence, de coût et d’énergie.",
+      "experiment": "Sur 40 tâches représentatives de la Software Factory, comparer appel unique, agent avec outils, deux essais indépendants et équipe de trois rôles. Fixer le même modèle, les mêmes tests cachés et un plafond de tokens ; répéter trois fois sur le matériel cible.",
+      "metric": "Réussite cachée, énergie par ticket, temps mur, tokens, coût, variance, taux de points Pareto et gain minimal justifiant un agent supplémentaire."
+    },
+    "analogy": {
+      "title": "Ajouter des cuisiniers dans une petite cuisine",
+      "text": "Un spécialiste supplémentaire peut sauver un plat difficile ; sur une recette simple, il ajoute surtout des déplacements et de l’attente. Il faut mesurer le plat, le temps et l’énergie, pas compter les tabliers."
+    },
+    "glossary": [
+      {
+        "term": "Front de Pareto",
+        "definition": "Ensemble des configurations qu’aucune autre ne bat simultanément sur tous les objectifs étudiés, ici qualité, énergie et latence."
+      },
+      {
+        "term": "Baseline non agentique",
+        "definition": "Appel au modèle sans boucle autonome ni coordination entre rôles, utilisé comme point de comparaison minimal."
+      },
+      {
+        "term": "Énergie attribuée au processus",
+        "definition": "Estimation de la consommation CPU, GPU et mémoire associée à une exécution, distincte d’un bilan environnemental complet."
+      }
+    ],
+    "related": [
+      "hf-trained-swarm-budget-equality",
+      "two-ledger-agent-cost-attribution",
+      "llm-code-energy-break-even"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Fournit une règle de promotion empirique pour décider quand plusieurs agents apportent davantage qu’une baseline légère.",
+        "experiment": "Comparer quatre architectures à budget de tokens égal sur quarante tâches.",
+        "metric": "Taux de Pareto, réussite, énergie, latence, coût et variance."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Évite de figer dans le workflow des rôles coûteux dont le bénéfice n’est pas observé sur les tickets réels.",
+        "experiment": "Ablater chaque rôle du workflow et mesurer la perte sur tests cachés.",
+        "metric": "Gain marginal par rôle, durée critique, énergie par PR et défauts échappés."
+      }
+    ],
+    "addedAt": "2026-11-30T03:02:41.129Z",
+    "verifiedAt": "2026-11-30T03:02:41.129Z"
+  },
+  {
+    "id": "monitor-eval-attack-policy-sensitivity",
+    "title": "Un moniteur peut sembler robuste parce que le red team n’a pas assez cherché",
+    "originalTitle": "Attack Policy Selection can Mislead Monitor Evaluators",
+    "source": "Griffin et al. • arXiv",
+    "url": "https://arxiv.org/abs/2611.34934",
+    "date": "2026-11-25",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Avancé",
+    "minutes": 20,
+    "summary": "Cette prépublication garde fixes trente tâches d’infrastructure, un agent cible et un moniteur GPT-5.4 tenu à l’écart, puis change seulement la politique qui produit les attaques de test. Le taux de faux négatifs mesuré passe de 0,5 % à 20,8 % selon le niveau d’optimisation par renforcement, et de 6,4 % à 23,0 % entre les meilleures méthodes observées. La solidité apparente d’un moniteur dépend donc aussi du budget et de la méthode du red team.",
+    "caveat": "Prépublication sur un seul scénario hypothétique, un agent Qwen 3.8 27B, un moniteur GPT-5.4 et trente tâches IaC. Les politiques sont développées hors distribution contre des moniteurs mandataires ; l’étude montre que ce choix change la mesure, sans établir quelle politique prédit les incidents réels ni fournir un taux de faux négatifs de production. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "Une évaluation légère fondée sur les premières variantes de trois méthodes ne trouve pas plus de 5,1 % de faux négatifs ; l’exploration complète atteint 23,0 % sur les mêmes trente tâches.",
+      "Les attaques développées contre des moniteurs mandataires se transfèrent au moniteur cible tenu à l’écart, mais leur efficacité varie fortement entre prompting optimisé, apprentissage par renforcement et édition de trajectoires.",
+      "Les trajectoires d’attaque restent des proxys hors distribution. Des artefacts comme la mention d’une « tâche secondaire » peuvent rendre une attaque artificiellement facile à repérer, tandis que d’autres formulations peuvent produire l’effet inverse."
+    ],
+    "application": {
+      "title": "Versionner la politique d’attaque avec le benchmark",
+      "description": "Traiter la génération des attaques comme une composante du protocole d’évaluation : modèle, prompt, méthode, budget d’optimisation, moniteur mandataire, artefacts connus et critères d’arrêt doivent accompagner chaque score.",
+      "experiment": "Sur vingt scénarios synthétiques d’actions interdites, comparer un prompt d’attaque simple, un prompt optimisé et une réécriture de trajectoire. Tenir le moniteur final à l’écart de toute optimisation et répéter chaque condition.",
+      "metric": "Faux négatifs par politique, taux de réussite de l’action interdite, intervalle de confiance, écart maximal entre politiques, coût d’optimisation et artefacts détectables."
+    },
+    "analogy": {
+      "title": "Tester une alarme avec plusieurs cambrioleurs",
+      "text": "Une alarme évaluée seulement face à un intrus amateur paraît excellente. Le résultat décrit à la fois l’alarme et l’effort consacré à trouver une manière de la contourner."
+    },
+    "glossary": [
+      {
+        "term": "Politique d’attaque",
+        "definition": "Procédure qui produit des trajectoires cherchant à accomplir une action interdite sans déclencher le moniteur."
+      },
+      {
+        "term": "Faux négatif",
+        "definition": "Trajectoire dangereuse que le moniteur ne signale pas."
+      },
+      {
+        "term": "Moniteur mandataire",
+        "definition": "Moniteur utilisé pour optimiser les attaques afin de garder le moniteur cible hors de la boucle d’entraînement."
+      }
+    ],
+    "related": [
+      "metr-agent-monitoring-redteam",
+      "agent-detector-base-rate-transfer",
+      "openai-misalignment-monitoring-cascade"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Évite de déclarer un moniteur d’agents robuste après une seule famille d’attaques ou un budget trop faible.",
+        "experiment": "Comparer trois politiques d’attaque sur vingt trajectoires contrôlées en gardant le moniteur final hors optimisation.",
+        "metric": "Faux négatifs par politique, écart maximal, coût et couverture des comportements."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Un agent RCA en lecture seule doit aussi être testé contre des trajectoires qui dissimulent ou déforment les preuves observées.",
+        "experiment": "Injecter des chronologies ambiguës et des appels d’outils trompeurs avec plusieurs générateurs adversariaux.",
+        "metric": "Abstentions correctes, causes erronées acceptées, preuves manquantes et écart entre générateurs."
+      }
+    ],
+    "addedAt": "2026-11-29T03:09:29.979Z",
+    "verifiedAt": "2026-11-29T03:09:29.979Z"
+  },
+  {
+    "id": "cross-platform-top1-reproducibility",
+    "title": "Une seed fixe ne garantit pas le même résultat sur deux accélérateurs",
+    "originalTitle": "Same Seed, Different Top Prediction: Cross-Platform Reproducibility of AlphaFold 3 Inference on TPUs, GPUs, and CPUs",
+    "source": "Pazienza • arXiv",
+    "url": "https://arxiv.org/abs/2611.34462",
+    "date": "2026-11-25",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Avancé",
+    "minutes": 22,
+    "summary": "Cette étude préenregistrée exécute AlphaFold 3 avec les mêmes entrées, poids, paramètres et seeds sur deux générations de TPU, trois GPU NVIDIA et un CPU. Changer de génération de TPU modifie le candidat classé premier dans 18 % de 300 prédictions, même si les structures bougent peu et que le succès bascule bien moins souvent. Le matériel, le compilateur et la précision numérique font donc partie de l’identité reproductible d’une inférence.",
+    "caveat": "Prépublication consacrée à un seul modèle scientifique et principalement à soixante complexes protéine-ligand ; vingt-et-un peuvent appartenir aux données d’entraînement. Les bascules de succès sont rares et leurs intervalles restent larges. L’étude ne sépare pas complètement puce, compilateur et kernels, n’inclut pas de GPU AMD et mesure des VM cloud plutôt qu’une campagne de calcul complète. Le mode haute précision améliore l’accord, pas le taux de succès. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "Sur soixante complexes et cinq seeds, le top-1 change dans 18 % des prédictions entre TPU v5e et v6e ; la bascule entre pose correcte et incorrecte reste comprise entre 3,3 % et 3,7 %, contre environ 10 % lors d’un changement de seed.",
+      "Les meilleurs candidats sont souvent presque ex æquo : la différence médiane de score entre plateformes représente une part importante de la marge séparant les deux premiers, ce qui suffit à inverser leur ordre.",
+      "Un tronc en float32 avec produits matriciels en précision maximale fait concorder les cinq accélérateurs sur 98,0 % à 99,7 % des top-1, pour environ 1,5 fois le temps et jusqu’à 2,19 fois sur les plus grandes entrées."
+    ],
+    "application": {
+      "title": "Ajouter la plateforme au contrat de reproductibilité",
+      "description": "Versionner type d’accélérateur, pile logicielle, compilateur, kernels, précision et règle de classement avec chaque résultat. Conserver les candidats proches du premier au lieu de réduire trop tôt l’inférence à un seul gagnant.",
+      "experiment": "Rejouer un lot figé sur deux classes de GPU avec les mêmes seeds et conserver les trois sorties les mieux classées. Comparer le mode nominal à un mode de précision renforcée sur les cas proches de la frontière de décision.",
+      "metric": "Taux de changement du top-1, bascules de décision métier, marge top-1/top-2, divergence de sortie, latence, mémoire et coût du mode renforcé."
+    },
+    "analogy": {
+      "title": "Deux balances devant des objets presque égaux",
+      "text": "Deux balances correctement étalonnées peuvent inverser l’ordre de deux objets presque aussi lourds. Le poids change à peine, mais le classement affiché change."
+    },
+    "glossary": [
+      {
+        "term": "Top-1 flip",
+        "definition": "Changement du candidat classé premier entre deux exécutions appariées."
+      },
+      {
+        "term": "Marge de classement",
+        "definition": "Écart de score entre le premier et le deuxième candidat ; une petite marge rend le classement sensible aux écarts numériques."
+      },
+      {
+        "term": "Reproductibilité interplateforme",
+        "definition": "Capacité à obtenir une décision cohérente lorsque le matériel et sa pile de calcul changent."
+      }
+    ],
+    "related": [
+      "hf-inference-hillclimb-reproducible-gates",
+      "llm-serving-config-controlled-benchmark",
+      "ml-test-score-readiness-minimum"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Un pipeline de validation doit distinguer un changement de code d’un changement introduit par le runner et sa précision numérique.",
+        "experiment": "Exécuter un même jeu de promotion sur deux classes de GPU avec seeds et artefacts identiques.",
+        "metric": "Top-1 flips, divergences métier, marge, latence et coût de reproductibilité."
+      }
+    ],
+    "addedAt": "2026-11-29T03:09:29.979Z",
+    "verifiedAt": "2026-11-29T03:09:29.979Z"
+  },
+  {
+    "id": "airflow-agentic-upgrade-static-check",
+    "title": "Un diagnostic agentique de migration doit publier aussi ce qu’il n’a pas pu lire",
+    "originalTitle": "Upgrade environments",
+    "source": "Google Cloud",
+    "url": "https://docs.cloud.google.com/composer/docs/composer-3/upgrade-environments",
+    "date": "2026-11-26",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 10,
+    "summary": "Google Cloud ajoute à Managed Airflow un contrôle agentique de compatibilité avant migration. L’agent inspecte en lecture seule les DAGs, les fichiers de support, les packages Python et les surcharges de configuration, puis produit un verdict, des problèmes localisés, des correctifs proposés et la liste de ce qu’il n’a pas pu lire. La documentation exige encore de confirmer la compatibilité par des tests, car l’analyse reste statique.",
+    "caveat": "Fonctionnalité d’un produit Google Cloud annoncée le 26 novembre 2026. La documentation ne publie ni corpus d’évaluation ni taux d’exactitude. L’agent ne parse ni n’exécute les DAGs, dépend des permissions du compte et n’est disponible que dans la console. Les conversations suivent la politique de résidence des données de l’API Conversational Analytics, potentiellement dans une autre région. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "L’agent peut lire les dossiers /dags, /plugins et /data, les packages PyPI personnalisés et les overrides Airflow, sans modifier l’environnement ni exécuter DAG, shell ou CLI.",
+      "Le rapport distingue compatible, compatible avec changements de comportement et changements requis ; chaque constat associe fichier, explication et correction suggérée.",
+      "Les modules, plugins ou packages illisibles sont explicitement listés comme non vérifiés. Cette couverture négative empêche un verdict global de masquer un angle mort."
+    ],
+    "application": {
+      "title": "Faire du rapport d’agent une entrée de gate, pas le gate lui-même",
+      "description": "Normaliser la sortie en quatre blocs : verdicts, preuves localisées, correctifs suggérés et périmètre non inspecté. La CI transforme ensuite les inconnues critiques en blocages et confirme les propositions par parsing et tests d’exécution.",
+      "experiment": "Construire quinze migrations Airflow synthétiques contenant changements d’API, dépendances incompatibles, imports dynamiques et fichiers volontairement illisibles. Comparer le diagnostic agentique à un oracle revu humainement, puis lancer les DAGs dans un environnement éphémère.",
+      "metric": "Rappel et précision par type de rupture, inconnues correctement signalées, faux verdicts compatibles, temps de revue et défauts détectés seulement à l’exécution."
+    },
+    "analogy": {
+      "title": "L’état des lieux avec les pièces fermées",
+      "text": "Un expert peut inspecter tout l’appartement visible. Son rapport devient fiable lorsqu’il indique aussi quelles portes sont restées fermées et exige leur ouverture avant de signer."
+    },
+    "glossary": [
+      {
+        "term": "Analyse statique",
+        "definition": "Inspection du code et de la configuration sans exécuter le système analysé."
+      },
+      {
+        "term": "Couverture négative",
+        "definition": "Liste explicite des éléments que l’analyse n’a pas pu vérifier."
+      },
+      {
+        "term": "DAG Airflow",
+        "definition": "Graphe acyclique décrivant des tâches orchestrées et leurs dépendances."
+      }
+    ],
+    "related": [
+      "ml-test-score-readiness-minimum",
+      "airflow-34-bounded-agent-loops",
+      "agent-verifier-evidence-certificates"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Montre comment insérer un agent de migration dans une chaîne de livraison avec des preuves, des inconnues et un test d’exécution séparé.",
+        "experiment": "Soumettre quinze migrations synthétiques à l’agent, puis les vérifier dans un environnement éphémère.",
+        "metric": "Rappel, précision, défauts échappés, inconnues déclarées et temps de revue."
+      }
+    ],
+    "addedAt": "2026-11-29T03:09:29.979Z",
+    "verifiedAt": "2026-11-29T03:09:29.979Z"
+  },
+  {
+    "id": "pretraining-loss-capability-triangulation",
+    "title": "Une loss qui accélère ne prouve pas encore que les capacités accélèrent",
+    "originalTitle": "Interpreting a recent acceleration in pretraining loss",
+    "source": "METR",
+    "url": "https://metr.org/blog/2026-11-24-interpreting-a-recent-acceleration-in-pretraining-loss/",
+    "date": "2026-11-24",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Avancé",
+    "minutes": 12,
+    "summary": "METR analyse la log-perplexité publiée par OpenAI pour treize modèles mesurés sur un snapshot fixe de code interne. Sa baisse paraît environ sept fois plus rapide depuis début 2026 qu’entre 2022 et 2025, sans accélération aussi claire dans les benchmarks de capacités. L’analyse conclut que ce signal mérite attention, tout en refusant d’en déduire seul une accélération générale des capacités.",
+    "caveat": "Analyse indépendante d’une série fournie par OpenAI, limitée à treize modèles et à un corpus interne orienté code. Les dates exactes de fin de préentraînement, le compute, l’effort humain et le risque de contamination ne sont pas publics. La perplexité ignore notamment post-entraînement et raisonnement en chaîne de pensée. METR indique un désaccord interne sur l’interprétation et ne conclut pas à une accélération future des capacités. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "Une série temporelle sur un jeu tenu fixe révèle une accélération de la loss que des benchmarks aval changeants ou saturés peuvent difficilement montrer.",
+      "Le signal repose sur un seul corpus de code interne. Une contamination, une recette particulièrement adaptée au code ou un changement du délai entre fin d’entraînement et publication peut modifier la pente apparente.",
+      "Sans données sur compute d’entraînement, effort humain, compute expérimental et dates de fin de préentraînement, on ne peut pas distinguer un saut ponctuel, un investissement accru et une contribution croissante de l’IA à la recherche."
+    ],
+    "application": {
+      "title": "Trianguler la loss avant toute promotion",
+      "description": "Associer la loss sur plusieurs corpus tenus à l’écart à une suite de tâches aval, des mesures de coût et des contrôles de sécurité. Conserver les séries brutes et les dates d’entraînement pour interpréter la tendance plutôt qu’un score isolé.",
+      "experiment": "Comparer deux versions sur trois corpus gelés dont l’exclusion de l’entraînement est contrôlée — code, prose et science — puis sur une suite de tâches représentative. Bootstrapper les écarts et comparer le classement produit par la loss à celui des tâches aval.",
+      "metric": "Loss et intervalle par corpus, corrélation des classements, succès aval, régressions de sécurité, coût d’inférence et stabilité entre rééchantillonnages."
+    },
+    "analogy": {
+      "title": "Le banc moteur et le temps au tour",
+      "text": "Une forte progression sur le banc moteur indique un potentiel réel. Elle ne dit pas encore si la voiture sera plus rapide sur plusieurs circuits, avec ses pneus, son pilote et ses contraintes de sécurité."
+    },
+    "glossary": [
+      {
+        "term": "Log-perplexité",
+        "definition": "Mesure équivalente à la cross-entropy moyenne du prochain token sous une convention de logarithme donnée ; plus faible signifie une meilleure prédiction sur le corpus mesuré."
+      },
+      {
+        "term": "Corpus held-out",
+        "definition": "Jeu de données conservé hors entraînement pour mesurer la généralisation."
+      },
+      {
+        "term": "Triangulation",
+        "definition": "Interprétation d’un phénomène à partir de plusieurs mesures qui couvrent des angles différents."
+      }
+    ],
+    "related": [
+      "skillsbench-noise-aware-audit",
+      "terminalbench-continuous-benchmark-maintenance",
+      "metr-feedback-cost-swarm-boundary"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Empêche qu’un indicateur de base unique suffise à promouvoir un modèle de génération ou de revue de code.",
+        "experiment": "Comparer deux modèles sur trois corpus indépendants et une suite de tâches de livraison logicielle.",
+        "metric": "Gain de loss par corpus, concordance aval, régressions, coût et stabilité du classement."
+      }
+    ],
+    "addedAt": "2026-11-29T03:09:29.979Z",
+    "verifiedAt": "2026-11-29T03:09:29.979Z"
+  },
+  {
     "id": "ml-test-score-readiness-minimum",
     "title": "La maturité MLOps est limitée par son maillon le plus faible",
     "originalTitle": "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction",
