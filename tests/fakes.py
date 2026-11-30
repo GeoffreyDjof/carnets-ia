@@ -3,41 +3,55 @@
 Les vrais clients PydanticAI et les vrais SDK sont utilisés ; seul le transport est remplacé.
 Aucun appel réseau, aucune clé réelle.
 """
+
 from collections import defaultdict
 import json
-import re
 from pathlib import Path
+import re
 import shutil
 import tempfile
 from unittest.mock import patch
 
 import httpx2
 
-import carnets
 from agent import roles, runner
+import carnets
 
-ENV = {"OPENAI_API_KEY": "cle-de-test", "ANTHROPIC_API_KEY": "cle-de-test", "OPENROUTER_API_KEY": "cle-de-test",
-       "VEILLE_MODEL_COLLECTEUR": "openai:gpt-6.2-sol", "VEILLE_MODEL_REDACTEUR": "anthropic:claude-sonnet-5-5",
-       "VEILLE_MODEL_CRITIQUE": "openai:gpt-6.2-sol"}
-ROLE_MARKERS = {"collecteur": "Tu es le collecteur", "redacteur": "Tu es le rédacteur",
-                "critique": "Tu es le critique", "juge": "Tu es le juge"}
-DOCUMENT = re.compile(r"<document_web([^>]*)>(.*?)</document_web>", re.S)
+ENV = {
+    "OPENAI_API_KEY": "cle-de-test",
+    "ANTHROPIC_API_KEY": "cle-de-test",
+    "OPENROUTER_API_KEY": "cle-de-test",
+    "VEILLE_MODEL_COLLECTEUR": "openai:gpt-6.2-sol",
+    "VEILLE_MODEL_REDACTEUR": "anthropic:claude-sonnet-5-5",
+    "VEILLE_MODEL_CRITIQUE": "openai:gpt-6.2-sol",
+}
+ROLE_MARKERS = {
+    "collecteur": "Tu es le collecteur",
+    "redacteur": "Tu es le rédacteur",
+    "critique": "Tu es le critique",
+    "juge": "Tu es le juge",
+}
+DOCUMENT = re.compile(r"<document_web([^>]*)>(.*?)</document_web>", re.DOTALL)
 
 
 def page_html(title, text, *, date=None, publisher="Laboratoire public", site="Le Site"):
     meta = f'<meta property="article:published_time" content="{date}T08:00:00Z">' if date else ""
     paragraphs = "".join(f"<p>{p}</p>" for p in text.split("\n"))
-    return (f"<html><head><title>{title} | {site}</title><meta property='og:title' content=\"{title}\">"
-            f"<meta property='og:site_name' content='{publisher}'>{meta}</head>"
-            f"<body><nav>Accueil Blog</nav><article><h1>{title}</h1>{paragraphs}</article></body></html>")
+    return (
+        f"<html><head><title>{title} | {site}</title><meta property='og:title' content=\"{title}\">"
+        f"<meta property='og:site_name' content='{publisher}'>{meta}</head>"
+        f"<body><nav>Accueil Blog</nav><article><h1>{title}</h1>{paragraphs}</article></body></html>"
+    )
 
 
-LONG_TEXT = ("Nous publions le protocole et les résultats de notre banc d'essai sur les reprises d'agents. "
-             "Sur 40 interruptions simulées d'un agent qui crée un ticket, nous observons 8 tickets en double "
-             "sans clé d'idempotence et aucun avec une clé conservée entre les tentatives.\n"
-             "Un seul outil et un seul type de panne ont été testés. Le temps de reprise n'a pas été mesuré, "
-             "et les résultats ne disent rien des agents qui écrivent dans plusieurs systèmes à la fois.\n"
-             "La clé d'idempotence est générée avant le premier appel et conservée dans l'état de l'agent.")
+LONG_TEXT = (
+    "Nous publions le protocole et les résultats de notre banc d'essai sur les reprises d'agents. "
+    "Sur 40 interruptions simulées d'un agent qui crée un ticket, nous observons 8 tickets en double "
+    "sans clé d'idempotence et aucun avec une clé conservée entre les tentatives.\n"
+    "Un seul outil et un seul type de panne ont été testés. Le temps de reprise n'a pas été mesuré, "
+    "et les résultats ne disent rien des agents qui écrivent dans plusieurs systèmes à la fois.\n"
+    "La clé d'idempotence est générée avant le premier appel et conservée dans l'état de l'agent."
+)
 
 
 class FakeWeb:
@@ -147,32 +161,86 @@ def has_web_search(body: dict) -> bool:
 def reply(request, body, data, tokens, searched=0) -> dict:
     url, (tin, tout), text = str(request.url), tokens, json.dumps(data, ensure_ascii=False)
     if "api.openai.com" in url:
-        calls = [{"type": "web_search_call", "id": f"ws_{i}", "status": "completed",
-                  "action": {"type": "search", "query": "veille agents"}} for i in range(searched)]
-        return {"id": "resp_test", "object": "response", "created_at": 1, "model": body["model"] + "-2026-11-01",
-                "status": "completed", "usage": {"input_tokens": tin, "output_tokens": tout, "total_tokens": tin + tout,
-                                                  "input_tokens_details": {"cached_tokens": 0},
-                                                  "output_tokens_details": {"reasoning_tokens": 0}},
-                "output": [*calls, {"type": "message", "id": "msg_test", "role": "assistant", "status": "completed",
-                                    "content": [{"type": "output_text", "text": text, "annotations": []}]}]}
+        calls = [
+            {
+                "type": "web_search_call",
+                "id": f"ws_{i}",
+                "status": "completed",
+                "action": {"type": "search", "query": "veille agents"},
+            }
+            for i in range(searched)
+        ]
+        return {
+            "id": "resp_test",
+            "object": "response",
+            "created_at": 1,
+            "model": body["model"] + "-2026-11-01",
+            "status": "completed",
+            "usage": {
+                "input_tokens": tin,
+                "output_tokens": tout,
+                "total_tokens": tin + tout,
+                "input_tokens_details": {"cached_tokens": 0},
+                "output_tokens_details": {"reasoning_tokens": 0},
+            },
+            "output": [
+                *calls,
+                {
+                    "type": "message",
+                    "id": "msg_test",
+                    "role": "assistant",
+                    "status": "completed",
+                    "content": [{"type": "output_text", "text": text, "annotations": []}],
+                },
+            ],
+        }
     if "anthropic.com" in url:
-        calls = [block for i in range(searched) for block in (
-            {"type": "server_tool_use", "id": f"srvtoolu_{i}", "name": "web_search", "input": {"query": "veille"}},
-            {"type": "web_search_tool_result", "tool_use_id": f"srvtoolu_{i}", "content": []})]
+        calls = [
+            block
+            for i in range(searched)
+            for block in (
+                {"type": "server_tool_use", "id": f"srvtoolu_{i}", "name": "web_search", "input": {"query": "veille"}},
+                {"type": "web_search_tool_result", "tool_use_id": f"srvtoolu_{i}", "content": []},
+            )
+        ]
         usage = {"input_tokens": tin, "output_tokens": tout}
         if searched:
             usage["server_tool_use"] = {"web_search_requests": searched}
-        return {"id": "msg_test", "type": "message", "role": "assistant", "model": body["model"],
-                "stop_reason": "end_turn", "stop_sequence": None, "content": [*calls, {"type": "text", "text": text}],
-                "usage": usage}
+        return {
+            "id": "msg_test",
+            "type": "message",
+            "role": "assistant",
+            "model": body["model"],
+            "stop_reason": "end_turn",
+            "stop_sequence": None,
+            "content": [*calls, {"type": "text", "text": text}],
+            "usage": usage,
+        }
     tool = next((t["function"]["name"] for t in body.get("tools", []) if "response_format" not in body), None)
-    message = ({"role": "assistant", "content": None, "tool_calls": [
-        {"id": "call_test", "type": "function", "function": {"name": tool, "arguments": text}}]}
-               if tool else {"role": "assistant", "content": text})
-    return {"id": "gen-test", "object": "chat.completion", "created": 1, "model": body["model"], "provider": "Simulé",
-            "choices": [{"index": 0, "finish_reason": "tool_calls" if tool else "stop", "message": message}],
-            "usage": {"prompt_tokens": tin, "completion_tokens": tout, "total_tokens": tin + tout, "cost": 0.0042,
-                      **({"server_tool_use_details": {"web_search_requests": searched}} if searched else {})}}
+    message = (
+        {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [{"id": "call_test", "type": "function", "function": {"name": tool, "arguments": text}}],
+        }
+        if tool
+        else {"role": "assistant", "content": text}
+    )
+    return {
+        "id": "gen-test",
+        "object": "chat.completion",
+        "created": 1,
+        "model": body["model"],
+        "provider": "Simulé",
+        "choices": [{"index": 0, "finish_reason": "tool_calls" if tool else "stop", "message": message}],
+        "usage": {
+            "prompt_tokens": tin,
+            "completion_tokens": tout,
+            "total_tokens": tin + tout,
+            "cost": 0.0042,
+            **({"server_tool_use_details": {"web_search_requests": searched}} if searched else {}),
+        },
+    }
 
 
 def collector_from(candidates, coverage="Deux familles explorées."):
@@ -180,8 +248,14 @@ def collector_from(candidates, coverage="Deux familles explorées."):
 
 
 def candidate(url, title, date="2026-11-28"):
-    return {"url": url, "title": title, "publisher": "Laboratoire public", "date": date,
-            "family": "Recherche primaire", "reason": "Résultat mesuré et protocole publié."}
+    return {
+        "url": url,
+        "title": title,
+        "publisher": "Laboratoire public",
+        "date": date,
+        "family": "Recherche primaire",
+        "reason": "Résultat mesuré et protocole publié.",
+    }
 
 
 def sentences(text: str) -> list[str]:
@@ -197,10 +271,19 @@ def draft_for(prompt: str, *, kind="news", excerpt=None, slug=None) -> dict:
     for key in ("url", "addedAt", "verifiedAt"):
         example.pop(key, None)
     slug = slug or re.sub(r"[^a-z0-9]+", "-", meta["url"].split("//")[1].lower()).strip("-")[:60]
-    example.update(id=slug, originalTitle=meta["titres"][0], date=meta["date_verifiee"], kind=kind,
-                   related=[], projectApplications=[], caveat="Date et périmètre : " + example["caveat"],
-                   evidence=[{"claim": "Résultat principal", "excerpt": excerpt or picked[0]},
-                             {"claim": "Limite", "excerpt": picked[1] if len(picked) > 1 else picked[0]}])
+    example.update(
+        id=slug,
+        originalTitle=meta["titres"][0],
+        date=meta["date_verifiee"],
+        kind=kind,
+        related=[],
+        projectApplications=[],
+        caveat="Date et périmètre : " + example["caveat"],
+        evidence=[
+            {"claim": "Résultat principal", "excerpt": excerpt or picked[0]},
+            {"claim": "Limite", "excerpt": picked[1] if len(picked) > 1 else picked[0]},
+        ],
+    )
     return example
 
 
@@ -211,7 +294,8 @@ def writer(prompt, n):
 def approve(prompt, n):
     verdict = {"ok": True, "reason": "Conforme au document, repère au premier paragraphe."}
     return {k: verdict for k in ("attribution", "faithfulness", "pedagogy", "novelty", "privacy")} | {
-        "unsupported_claims": []}
+        "unsupported_claims": []
+    }
 
 
 def refuse(prompt, n):
@@ -226,10 +310,14 @@ class Sandbox:
         root = Path(self.tmp.name)
         for name in ("editorial", "site", "schemas"):
             shutil.copytree(carnets.ROOT / name, root / name)
-        self.patches = [patch.object(carnets, "ROOT", root), patch.object(carnets, "CONTENT", root / "content/data.json"),
-                        patch.object(carnets, "PROJECTS", root / "content/projects.json"),
-                        patch.object(roles, "PROMPTS", root / "editorial"), patch.object(roles, "RETRY_DELAY", 0.01),
-                        patch.object(runner, "PROFILE", root / "editorial/profile.json")]
+        self.patches = [
+            patch.object(carnets, "ROOT", root),
+            patch.object(carnets, "CONTENT", root / "content/data.json"),
+            patch.object(carnets, "PROJECTS", root / "content/projects.json"),
+            patch.object(roles, "PROMPTS", root / "editorial"),
+            patch.object(roles, "RETRY_DELAY", 0.01),
+            patch.object(runner, "PROFILE", root / "editorial/profile.json"),
+        ]
         for p in self.patches:
             p.start()
         carnets.write(carnets.CONTENT, [])

@@ -1,4 +1,5 @@
 """Workflows : permissions minimales, clés limitées à l'étape qui en a besoin, jamais de push sur main."""
+
 import re
 import subprocess
 import sys
@@ -67,6 +68,7 @@ class Workflows(unittest.TestCase):
 
     def test_daily_job_forwards_every_documented_setting(self):
         from agent.config import BUDGET_ENV
+
         env = self.all["veille.yml"]["jobs"]["collecter"]["env"]
         for name in [*BUDGET_ENV.values(), "VEILLE_TRACE_CONTENU", "OTEL_EXPORTER_OTLP_ENDPOINT"]:
             self.assertEqual(env.get(name), f"${{{{ vars.{name} }}}}", name)
@@ -94,6 +96,7 @@ class Workflows(unittest.TestCase):
 
     def test_publish_path_imports_no_third_party_package(self):
         code = "import agent.publish, agent.__main__"
-        done = subprocess.run([sys.executable, "-S", "-c", code], cwd=carnets.ROOT, capture_output=True, text=True,
-                              check=False)
+        done = subprocess.run(
+            [sys.executable, "-S", "-c", code], cwd=carnets.ROOT, capture_output=True, text=True, check=False
+        )
         self.assertEqual(done.returncode, 0, done.stderr)

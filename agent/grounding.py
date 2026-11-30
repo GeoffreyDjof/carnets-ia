@@ -1,4 +1,5 @@
 """Contrôles d'ancrage déterministes : extraits retrouvés tels quels, titres et dates conformes."""
+
 import datetime as dt
 from difflib import SequenceMatcher
 import re
@@ -7,8 +8,9 @@ import unicodedata
 from .contracts import Draft
 from .fetch import Page
 
-TYPOGRAPHY = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "«": '"', "»": '"', "–": "-", "—": "-",
-                            " ": " ", " ": " ", "…": "..."})
+TYPOGRAPHY = str.maketrans(
+    {"’": "'", "‘": "'", "“": '"', "”": '"', "«": '"', "»": '"', "–": "-", "—": "-", " ": " ", " ": " ", "…": "..."}
+)
 SEPARATORS = re.compile(r"\s+[|·•\-–—]\s+")  # entre titre et site ; « : » annonce un sous-titre
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 MIN_EXCERPT_CHARS = 15
@@ -34,8 +36,9 @@ def missing_excerpts(draft: Draft, page: Page) -> list[str]:
 def same_title(claimed: str, page: Page) -> bool:
     """Le titre annoncé est celui de la page : tel quel, ou débarrassé du nom du site, à la typographie près."""
     wanted = normalize(claimed)
-    return any(wanted == normalize(t) or title_matches(wanted, normalize(without_site(t, page.publisher)))
-               for t in page.titles)
+    return any(
+        wanted == normalize(t) or title_matches(wanted, normalize(without_site(t, page.publisher))) for t in page.titles
+    )
 
 
 def without_site(title: str, publisher: str | None) -> str:
@@ -43,10 +46,10 @@ def without_site(title: str, publisher: str | None) -> str:
     cuts = list(SEPARATORS.finditer(title))
     if not cuts:
         return title
-    head, tail, site = title[:cuts[0].start()], title[cuts[-1].end():], normalize(publisher or "")
+    head, tail, site = title[: cuts[0].start()], title[cuts[-1].end() :], normalize(publisher or "")
     if site and normalize(head) == site and normalize(tail) != site:
-        return title[cuts[0].end():]
-    return title[:cuts[-1].start()]
+        return title[cuts[0].end() :]
+    return title[: cuts[-1].start()]
 
 
 def title_matches(wanted: str, title: str) -> bool:

@@ -1,4 +1,5 @@
 """L'édition n'entre dans le catalogue que par du code déterministe, et la PR décrit tout."""
+
 import datetime as dt
 import unittest
 from zoneinfo import ZoneInfo
@@ -18,11 +19,23 @@ class Publication(unittest.IsolatedAsyncioTestCase):
         web = fakes.FakeWeb()
         web.add(URL, fakes.page_html(TITLE, fakes.LONG_TEXT, date=YESTERDAY))
         web.add("https://lab.example.org/absente", status=404, headers={"content-type": "text/html"})
-        llm = fakes.FakeLLM({"collecteur": fakes.collector_from([fakes.candidate(URL, TITLE, YESTERDAY),
-                                                                 fakes.candidate("https://lab.example.org/absente", "X")]),
-                             "redacteur": fakes.writer, "critique": fakes.approve})
-        self.passage, self.folder = await runner.run(fakes.ENV, "pub", llm_http=llm.client(), fetch_http=web.client(),
-                                                     resolve=web.resolve, root=self.sandbox.root / "runs")
+        llm = fakes.FakeLLM(
+            {
+                "collecteur": fakes.collector_from(
+                    [fakes.candidate(URL, TITLE, YESTERDAY), fakes.candidate("https://lab.example.org/absente", "X")]
+                ),
+                "redacteur": fakes.writer,
+                "critique": fakes.approve,
+            }
+        )
+        self.passage, self.folder = await runner.run(
+            fakes.ENV,
+            "pub",
+            llm_http=llm.client(),
+            fetch_http=web.client(),
+            resolve=web.resolve,
+            root=self.sandbox.root / "runs",
+        )
 
     def test_publish_integrates_and_writes_the_pr_body(self):
         self.assertEqual(carnets.read(carnets.CONTENT), [])
@@ -32,8 +45,15 @@ class Publication(unittest.IsolatedAsyncioTestCase):
         self.assertIn("addedAt", catalog[0])
         self.assertNotIn("evidence", catalog[0], "les preuves restent dans le journal")
         body = (self.folder / "pr.md").read_text(encoding="utf-8")
-        for text in ("1 fiche(s) à relire", "Avant de fusionner", "Extraits retrouvés", "Écartées (1)", "HTTP 404",
-                     "anthropic:claude-sonnet-5-5", "critique indépendante : oui"):
+        for text in (
+            "1 fiche(s) à relire",
+            "Avant de fusionner",
+            "Extraits retrouvés",
+            "Écartées (1)",
+            "HTTP 404",
+            "anthropic:claude-sonnet-5-5",
+            "critique indépendante : oui",
+        ):
             self.assertIn(text, body)
 
     def test_failed_pr_body_leaves_the_catalog_untouched_and_retry_works(self):
@@ -49,8 +69,12 @@ class Publication(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(publish.partial({"status": "a_relire", "items": [{"status": "retenue"}]}), "")
 
     def test_pr_evidence_comes_from_the_retained_draft(self):
-        passage = {"items": [{"article_id": "x", "status": "rejetee", "evidence": ["autre source"]},
-                             {"article_id": "x", "status": "retenue", "evidence": ["source retenue"]}]}
+        passage = {
+            "items": [
+                {"article_id": "x", "status": "rejetee", "evidence": ["autre source"]},
+                {"article_id": "x", "status": "retenue", "evidence": ["source retenue"]},
+            ]
+        }
         self.assertEqual(publish.item(passage, "x")["evidence"], ["source retenue"])
 
     def test_edition_edited_after_verification_is_refused(self):

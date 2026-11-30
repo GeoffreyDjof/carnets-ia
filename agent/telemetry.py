@@ -4,6 +4,7 @@ Les spans sont écrits dans traces.jsonl à côté du journal. Si OTEL_EXPORTER_
 défini et que l'extra `otlp` est installé, ils partent aussi vers ce collecteur (Jaeger, Langfuse,
 Phoenix, Logfire...). Le contenu des prompts n'est inclus que si VEILLE_TRACE_CONTENU=1.
 """
+
 import json
 import os
 from pathlib import Path
@@ -44,5 +45,6 @@ def tracer_provider(folder: Path | None) -> TracerProvider:
 
 def instrumentation(provider: TracerProvider, include_content: bool) -> Instrumentation:
     """Capacité PydanticAI qui émet les spans GenAI (modèle, tokens, coût) dans ce fournisseur de traces."""
-    return Instrumentation(InstrumentationSettings(tracer_provider=provider, include_content=include_content,
-                                                   include_binary_content=False))
+    return Instrumentation(
+        InstrumentationSettings(tracer_provider=provider, include_content=include_content, include_binary_content=False)
+    )

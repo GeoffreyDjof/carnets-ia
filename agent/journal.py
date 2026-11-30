@@ -1,4 +1,5 @@
 """Journal d'un passage (passage.json) : étapes, modèles, tokens, coût et erreurs."""
+
 import datetime as dt
 from decimal import Decimal
 from pathlib import Path
@@ -15,7 +16,7 @@ ItemStatus = Literal["retenue", "rejetee", "echec", "non_traitee"]
 
 
 def now() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc)
+    return dt.datetime.now(dt.UTC)
 
 
 def safe_error(error: BaseException) -> str:
@@ -29,18 +30,22 @@ class Usage(BaseModel):
     output_tokens: int = 0
     tool_calls: int = 0
     web_searches: int = 0
-    cost_usd: float | None = Field(default=None, description="Coût estimé en dollars ; null si le modèle n'est pas tarifé.")
+    cost_usd: float | None = Field(
+        default=None, description="Coût estimé en dollars ; null si le modèle n'est pas tarifé."
+    )
 
     @classmethod
     def between(cls, after: RunUsage, before: RunUsage | None = None) -> "Usage":
         before = before or RunUsage()
         cost = None if after.cost is None else float(after.cost - (before.cost or Decimal(0)))
-        return cls(requests=after.requests - before.requests,
-                   input_tokens=after.input_tokens - before.input_tokens,
-                   output_tokens=after.output_tokens - before.output_tokens,
-                   tool_calls=after.tool_calls - before.tool_calls,
-                   web_searches=getattr(after, "web_searches", 0) - getattr(before, "web_searches", 0),
-                   cost_usd=cost)
+        return cls(
+            requests=after.requests - before.requests,
+            input_tokens=after.input_tokens - before.input_tokens,
+            output_tokens=after.output_tokens - before.output_tokens,
+            tool_calls=after.tool_calls - before.tool_calls,
+            web_searches=getattr(after, "web_searches", 0) - getattr(before, "web_searches", 0),
+            cost_usd=cost,
+        )
 
 
 class Step(BaseModel):
@@ -84,7 +89,9 @@ class Passage(BaseModel):
     independent_critic: bool
     budget: dict
     usage: Usage = Field(default_factory=Usage)
-    http_reads: int = Field(default=0, description="Lectures de sources par le code, plafonnées par VEILLE_BUDGET_OUTILS.")
+    http_reads: int = Field(
+        default=0, description="Lectures de sources par le code, plafonnées par VEILLE_BUDGET_OUTILS."
+    )
     steps: list[Step] = Field(default_factory=list)
     items: list[Item] = Field(default_factory=list)
     coverage: str | None = None

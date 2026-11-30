@@ -1,11 +1,12 @@
 """Ligne de commande de l'agent de veille.
 
-    python -m agent config            vérifie configuration, profil et catalogue, sans appel réseau
-    python -m agent run [--id ID]     lance un passage et écrit drafts/veille/ID/
-    python -m agent publish DOSSIER   intègre l'édition vérifiée et écrit le corps de la PR
-    python -m agent schemas [--check] exporte (ou compare) les contrats JSON de schemas/
-    python -m agent eval [--seuil S]  rejoue la suite d'évaluation avec les vrais modèles
+python -m agent config            vérifie configuration, profil et catalogue, sans appel réseau
+python -m agent run [--id ID]     lance un passage et écrit drafts/veille/ID/
+python -m agent publish DOSSIER   intègre l'édition vérifiée et écrit le corps de la PR
+python -m agent schemas [--check] exporte (ou compare) les contrats JSON de schemas/
+python -m agent eval [--seuil S]  rejoue la suite d'évaluation avec les vrais modèles
 """
+
 import argparse
 import asyncio
 import json
@@ -20,12 +21,21 @@ def cmd_config(args) -> int:
     from .runner import preflight
 
     inputs = preflight(os.environ)
-    print(json.dumps({"modeles": {r: str(m) for r, m in inputs.settings.models.items()},
-                      "critique_independante": inputs.settings.independent_critic,
-                      "budget": inputs.settings.budget.model_dump(mode="json"),
-                      "theme": inputs.profile.theme, "fiches_max": inputs.profile.max_articles,
-                      "catalogue": len(inputs.catalog), "date": inputs.today.isoformat()},
-                     ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {
+                "modeles": {r: str(m) for r, m in inputs.settings.models.items()},
+                "critique_independante": inputs.settings.independent_critic,
+                "budget": inputs.settings.budget.model_dump(mode="json"),
+                "theme": inputs.profile.theme,
+                "fiches_max": inputs.profile.max_articles,
+                "catalogue": len(inputs.catalog),
+                "date": inputs.today.isoformat(),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return EXIT_OK
 
 
@@ -73,8 +83,9 @@ def github_output(values: dict) -> None:
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="python -m agent", description=__doc__,
-                                   formatter_class=argparse.RawDescriptionHelpFormatter)
+    root = argparse.ArgumentParser(
+        prog="python -m agent", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = root.add_subparsers(dest="command", required=True)
     sub.add_parser("config").set_defaults(func=cmd_config)
     run = sub.add_parser("run")

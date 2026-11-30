@@ -1,4 +1,5 @@
 """Configuration par variables d'environnement et profil éditorial, validés avant tout appel."""
+
 import asyncio
 import json
 import unittest
@@ -13,8 +14,10 @@ class Settings(unittest.TestCase):
     def test_each_role_picks_its_provider(self):
         env = fakes.ENV | {"VEILLE_MODEL_CRITIQUE": "openrouter:mistralai/mistral-large"}
         models = load_settings(env).models
-        self.assertEqual({r: m.provider for r, m in models.items()},
-                         {"collecteur": "openai", "redacteur": "anthropic", "critique": "openrouter"})
+        self.assertEqual(
+            {r: m.provider for r, m in models.items()},
+            {"collecteur": "openai", "redacteur": "anthropic", "critique": "openrouter"},
+        )
         self.assertEqual(str(models["critique"]), "openrouter:mistralai/mistral-large")
 
     def test_default_model_and_independence_flag(self):

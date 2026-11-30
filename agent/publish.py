@@ -3,6 +3,7 @@
 Bibliothèque standard uniquement : le job GitHub qui détient le droit d'écrire n'installe aucune
 dépendance et ne voit aucune clé de modèle. Seul le merge humain publie.
 """
+
 import os
 from pathlib import Path
 
@@ -40,10 +41,16 @@ def publish(folder: Path) -> int:
 
 def pr_body(passage: dict, edition: dict) -> str:
     articles = edition["articles"]
-    parts = [f"## Édition du {passage['date']} · {len(articles)} fiche(s) à relire", partial(passage),
-             "Proposée par l'agent de veille. **Fusionner cette PR publie les fiches** : Vercel redéploie le site.",
-             articles_table(articles), CHECKLIST, *[details(a, item(passage, a["id"])) for a in articles],
-             rejected(passage), run_table(passage)]
+    parts = [
+        f"## Édition du {passage['date']} · {len(articles)} fiche(s) à relire",
+        partial(passage),
+        "Proposée par l'agent de veille. **Fusionner cette PR publie les fiches** : Vercel redéploie le site.",
+        articles_table(articles),
+        CHECKLIST,
+        *[details(a, item(passage, a["id"])) for a in articles],
+        rejected(passage),
+        run_table(passage),
+    ]
     return "\n\n".join(p for p in parts if p) + "\n"
 
 
@@ -63,20 +70,28 @@ def cell(text) -> str:
 
 
 def articles_table(articles: list[dict]) -> str:
-    rows = [f"| [{cell(a['title'])}]({a['url']}) | {cell(a['source'])} | {a['date'] or 'sans date'} | {a['kind']} |"
-            for a in articles]
+    rows = [
+        f"| [{cell(a['title'])}]({a['url']}) | {cell(a['source'])} | {a['date'] or 'sans date'} | {a['kind']} |"
+        for a in articles
+    ]
     return "\n".join(["| Fiche | Source | Date | Type |", "| --- | --- | --- | --- |", *rows])
 
 
 def details(article: dict, row: dict) -> str:
     proofs = [f"- {cell(e['claim'])}\n  > {cell(e['excerpt'])}" for e in row["evidence"]]
     review = row.get("review") or {}
-    verdicts = [f"- {MARKS[v['ok']]} **{name}** : {v['reason']}" for name, v in review.items()
-                if isinstance(v, dict)]
+    verdicts = [f"- {MARKS[v['ok']]} **{name}** : {v['reason']}" for name, v in review.items() if isinstance(v, dict)]
     critic = next((s.get("response_model") or s.get("model") for s in row["steps"] if s["step"] == "critique"), "?")
-    return "\n".join([f"<details><summary>{cell(article['title'])} : preuves et critique</summary>\n",
-                      "**Extraits retrouvés tels quels dans la source**", *proofs,
-                      f"\n**Critique** ({critic})", *verdicts, "\n</details>"])
+    return "\n".join(
+        [
+            f"<details><summary>{cell(article['title'])} : preuves et critique</summary>\n",
+            "**Extraits retrouvés tels quels dans la source**",
+            *proofs,
+            f"\n**Critique** ({critic})",
+            *verdicts,
+            "\n</details>",
+        ]
+    )
 
 
 def partial(passage: dict) -> str:
@@ -89,8 +104,9 @@ def partial(passage: dict) -> str:
 
 
 def rejected(passage: dict) -> str:
-    rows = [f"- {cell(i['title'])} : {cell(' '.join(i['reasons']))}" for i in passage["items"]
-            if i["status"] != "retenue"]
+    rows = [
+        f"- {cell(i['title'])} : {cell(' '.join(i['reasons']))}" for i in passage["items"] if i["status"] != "retenue"
+    ]
     return "\n".join([f"### Écartées ({len(rows)})", *rows]) if rows else ""
 
 
@@ -103,9 +119,11 @@ def run_table(passage: dict) -> str:
         tokens_out = sum(s["usage"]["output_tokens"] for s in steps if s["usage"])
         costs = [s["usage"]["cost_usd"] for s in steps if s["usage"] and s["usage"]["cost_usd"] is not None]
         lines.append(f"| {role} | {passage['models'][role]} | {tokens_in} / {tokens_out} | {sum(costs):.4f} $ |")
-    lines.append(f"\nStatut `{passage['status']}` · durée {passage['seconds']} s · coût total {cost} · "
-                 f"critique indépendante : {'oui' if passage['independent_critic'] else 'non'} · "
-                 f"trace `{passage['trace_id']}`")
+    lines.append(
+        f"\nStatut `{passage['status']}` · durée {passage['seconds']} s · coût total {cost} · "
+        f"critique indépendante : {'oui' if passage['independent_critic'] else 'non'} · "
+        f"trace `{passage['trace_id']}`"
+    )
     if url := run_url():
         lines.append(f"Journal complet et traces : artefact `passage-{passage['id']}` de [ce passage]({url}).")
     return "\n".join(lines)

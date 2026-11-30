@@ -14,13 +14,26 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS = ("alegreya.woff2", "alegreya-italique.woff2", "alegreya-sans-400.woff2", "alegreya-sans-500.woff2")
 # Attendus écrits à la main, sans lire carnets.py : un oubli du générateur fait échouer le test.
 UPLOADED = {
-    "carnets.py", "vercel.json", "content/data.json", "content/projects.json",
-    "site/index.html", "site/app.js", "site/style.css", *(f"site/fonts/{name}" for name in FONTS),
+    "carnets.py",
+    "vercel.json",
+    "content/data.json",
+    "content/projects.json",
+    "site/index.html",
+    "site/app.js",
+    "site/style.css",
+    *(f"site/fonts/{name}" for name in FONTS),
 }
 SERVED = {"index.html", "app.js", "style.css", "data.json", "projects.json", *(f"fonts/{name}" for name in FONTS)}
 # Fichiers locaux qui ne doivent jamais partir chez Vercel, même rangés à côté des sources du site.
-LOCAL = (".env", ".privacy-local.txt", "drafts/edition.json", "site/.env", "site/notes.md",
-         "site/fonts/brouillon.woff2", "content/edition-en-travail.md")
+LOCAL = (
+    ".env",
+    ".privacy-local.txt",
+    "drafts/edition.json",
+    "site/.env",
+    "site/notes.md",
+    "site/fonts/brouillon.woff2",
+    "content/edition-en-travail.md",
+)
 
 
 def selection(tree):
@@ -28,7 +41,9 @@ def selection(tree):
     subprocess.run(["git", "init", "-q", str(tree)], check=True)
     listed = subprocess.run(
         ["git", "-C", str(tree), "ls-files", "--others", "--exclude-from=.vercelignore"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout
     return set(listed.splitlines())
 

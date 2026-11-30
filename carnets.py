@@ -2,9 +2,10 @@
 
 Ce module est déterministe : il ne fait aucun appel réseau. La veille elle-même est dans agent/.
 """
+
 import argparse
 from contextlib import contextmanager
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from hashlib import sha256
 import json
 import os
@@ -20,11 +21,32 @@ CONTENT = ROOT / "content" / "data.json"
 PROJECTS = ROOT / "content" / "projects.json"
 PUBLIC = ("index.html", "app.js", "style.css")
 FONTS = ("alegreya.woff2", "alegreya-italique.woff2", "alegreya-sans-400.woff2", "alegreya-sans-500.woff2")
-FIELDS = set("id title originalTitle url date source category minutes level summary takeaways application analogy caveat glossary related kind projectApplications".split())
+FIELDS = {
+    "id",
+    "title",
+    "originalTitle",
+    "url",
+    "date",
+    "source",
+    "category",
+    "minutes",
+    "level",
+    "summary",
+    "takeaways",
+    "application",
+    "analogy",
+    "caveat",
+    "glossary",
+    "related",
+    "kind",
+    "projectApplications",
+}
 CATEGORIES = {"Agents", "Évaluation", "Sécurité", "Infrastructure"}
 LEVELS = {"Fondamental", "Intermédiaire", "Avancé"}
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-SECRET = re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|\b(?:sk-(?:proj-)?[a-zA-Z0-9_\-]{24,}|gh[pousr]_[a-zA-Z0-9]{25,}|github_pat_[a-zA-Z0-9_]{25,})\b")
+SECRET = re.compile(
+    r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|\b(?:sk-(?:proj-)?[a-zA-Z0-9_\-]{24,}|gh[pousr]_[a-zA-Z0-9]{25,}|github_pat_[a-zA-Z0-9_]{25,})\b"
+)
 
 
 def read(path):
@@ -61,21 +83,33 @@ def strings(values):
 
 
 def canonical(url):
-    require(isinstance(url, str) and not any(c.isspace() or ord(c) < 32 or c == chr(127) for c in url)
-            and chr(92) not in url, "URL HTTPS publique requise")
+    require(
+        isinstance(url, str)
+        and not any(c.isspace() or ord(c) < 32 or c == chr(127) for c in url)
+        and chr(92) not in url,
+        "URL HTTPS publique requise",
+    )
     u = urlsplit(url)
     host = (u.hostname or "").removesuffix(".")
     labels = host.split(".")
-    require(u.scheme == "https" and re.fullmatch(r"[a-zA-Z0-9.-]+(?::[0-9]+)?", u.netloc)
-            and len(host) <= 253 and len(labels) > 1
-            and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels)
-            and re.fullmatch(r"[a-z]{2,63}|xn--[a-z0-9-]+", labels[-1])
-            and labels[-1] not in {"local", "localhost", "internal", "corp", "test", "invalid", "example",
-                                   "onion", "lan", "home", "arpa"}
-            and u.port != 0, "URL HTTPS publique requise")
+    require(
+        u.scheme == "https"
+        and re.fullmatch(r"[a-zA-Z0-9.-]+(?::[0-9]+)?", u.netloc)
+        and len(host) <= 253
+        and len(labels) > 1
+        and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels)
+        and re.fullmatch(r"[a-z]{2,63}|xn--[a-z0-9-]+", labels[-1])
+        and labels[-1]
+        not in {"local", "localhost", "internal", "corp", "test", "invalid", "example", "onion", "lan", "home", "arpa"}
+        and u.port != 0,
+        "URL HTTPS publique requise",
+    )
     authority = f"{host}:{u.port}" if u.port not in (None, 443) else host
-    query = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True)
-             if not k.lower().startswith("utm_") and k.lower() not in {"fbclid", "gclid", "ref", "ref_src"}]
+    query = [
+        (k, v)
+        for k, v in parse_qsl(u.query, keep_blank_values=True)
+        if not k.lower().startswith("utm_") and k.lower() not in {"fbclid", "gclid", "ref", "ref_src"}
+    ]
     return urlunsplit(("https", authority, u.path.rstrip("/") or "/", urlencode(sorted(query)), ""))
 
 
@@ -106,9 +140,14 @@ def valid_date(value):
 
 
 def check_apps(apps, projects):
-    require(isinstance(apps, list) and all(
-        text_fields(app, {"project", "relevance", "experiment", "metric"}) and app["project"] in projects
-        for app in apps), "Applications projet invalides")
+    require(
+        isinstance(apps, list)
+        and all(
+            text_fields(app, {"project", "relevance", "experiment", "metric"}) and app["project"] in projects
+            for app in apps
+        ),
+        "Applications projet invalides",
+    )
     require(len({app["project"] for app in apps}) == len(apps), "Projet répété")
 
 
@@ -116,8 +155,10 @@ def check_article(a, projects):
     legacy_optional = {"kind", "related", "projectApplications", "addedAt", "verifiedAt"}
     require(fields(a, FIELDS - legacy_optional, legacy_optional), "Champs de fiche invalides")
     require(isinstance(a["id"], str) and ID.fullmatch(a["id"]), "ID de fiche invalide")
-    require(a["category"] in CATEGORIES and a["level"] in LEVELS and a.get("kind", "news") in {"news", "evergreen"},
-            "Catégorie, niveau ou type invalide")
+    require(
+        a["category"] in CATEGORIES and a["level"] in LEVELS and a.get("kind", "news") in {"news", "evergreen"},
+        "Catégorie, niveau ou type invalide",
+    )
     require(type(a["minutes"]) is int and 1 <= a["minutes"] <= 60, "Durée invalide")
     require(strings([a[k] for k in ("title", "originalTitle", "source", "summary", "caveat")]), "Texte manquant")
     require(a["date"] is None or valid_date(a["date"]), "Date invalide")
@@ -125,8 +166,9 @@ def check_article(a, projects):
     for key in ("addedAt", "verifiedAt"):
         if key in a:
             stamp = a[key]
-            require(isinstance(stamp, str) and valid_date(stamp[:10]) and stamp[10:11] in {"", "T"},
-                    "Horodatage invalide")
+            require(
+                isinstance(stamp, str) and valid_date(stamp[:10]) and stamp[10:11] in {"", "T"}, "Horodatage invalide"
+            )
             datetime.fromisoformat(stamp)
     require(strings(a["takeaways"]) and len(a["takeaways"]) == 3, "Trois enseignements requis")
     related = a.get("related", [])
@@ -134,14 +176,18 @@ def check_article(a, projects):
     require(text_fields(a["application"], {"title", "description", "experiment", "metric"}), "Application incomplète")
     require(text_fields(a["analogy"], {"title", "text"}), "Analogie incomplète")
     glossary = a["glossary"]
-    require(isinstance(glossary, list) and glossary and all(text_fields(g, {"term", "definition"}) for g in glossary),
-            "Glossaire invalide")
+    require(
+        isinstance(glossary, list) and glossary and all(text_fields(g, {"term", "definition"}) for g in glossary),
+        "Glossaire invalide",
+    )
     check_apps(a.get("projectApplications", []), projects)
 
 
 def check_catalog(articles, catalog):
-    require(isinstance(articles, list) and fields(catalog, {"projects", "applications"}, {"version", "reviewedAt"}),
-            "Catalogue invalide")
+    require(
+        isinstance(articles, list) and fields(catalog, {"projects", "applications"}, {"version", "reviewedAt"}),
+        "Catalogue invalide",
+    )
     require(isinstance(catalog["projects"], list) and isinstance(catalog["applications"], dict), "Parcours invalides")
     if "version" in catalog:
         require(type(catalog["version"]) is int and catalog["version"] == 1, "Version du catalogue inconnue")
@@ -149,9 +195,13 @@ def check_catalog(articles, catalog):
         require(valid_date(catalog["reviewedAt"]), "Date du catalogue invalide")
     projects = set()
     for project in catalog["projects"]:
-        require(fields(project, {"id", "name", "question", "description", "starters"})
-                and strings([project[k] for k in ("id", "name", "question", "description")])
-                and ID.fullmatch(project["id"]) and project["id"] not in projects, "Parcours invalide ou dupliqué")
+        require(
+            fields(project, {"id", "name", "question", "description", "starters"})
+            and strings([project[k] for k in ("id", "name", "question", "description")])
+            and ID.fullmatch(project["id"])
+            and project["id"] not in projects,
+            "Parcours invalide ou dupliqué",
+        )
         projects.add(project["id"])
     for article in articles:
         check_article(article, projects)
@@ -168,8 +218,10 @@ def check_catalog(articles, catalog):
         starters = project["starters"]
         require(isinstance(starters, list), "Liste de départ invalide")
         for starter in starters:
-            require(text_fields(starter, {"articleId", "reason"}) and starter["articleId"] in ids,
-                    "Lecture de départ absente ou invalide")
+            require(
+                text_fields(starter, {"articleId", "reason"}) and starter["articleId"] in ids,
+                "Lecture de départ absente ou invalide",
+            )
             aid = starter["articleId"]
             apps = by_id[aid].get("projectApplications", catalog["applications"].get(aid, []))
             require(any(app["project"] == project["id"] for app in apps), "Lecture de départ hors parcours")
@@ -181,7 +233,10 @@ def validate_draft(draft, existing, catalog, limit, today):
     items, report = draft["articles"], draft["report"]
     require(isinstance(items, list) and len(items) <= limit, "Trop de fiches")
     require(fields(report, {"summary", "checkedSources", "rejected"}), "Rapport invalide")
-    require(strings([report["summary"]]) and strings(report["checkedSources"]) and strings(report["rejected"]), "Rapport incomplet")
+    require(
+        strings([report["summary"]]) and strings(report["checkedSources"]) and strings(report["rejected"]),
+        "Rapport incomplet",
+    )
     checked = {canonical(u) for u in report["checkedSources"]}
     for a in items:
         require(fields(a, FIELDS), "Champs de fiche invalides")
@@ -194,7 +249,10 @@ def validate_draft(draft, existing, catalog, limit, today):
 
 def profile_today():
     profile = read(ROOT / "editorial/profile.json")
-    require(type(profile["max_articles"]) is int and 0 <= profile["max_articles"] <= 5, "max_articles doit être entre 0 et 5")
+    require(
+        type(profile["max_articles"]) is int and 0 <= profile["max_articles"] <= 5,
+        "max_articles doit être entre 0 et 5",
+    )
     return profile, datetime.now(ZoneInfo(profile["timezone"])).date()
 
 
@@ -239,7 +297,7 @@ def integration_lock():
 
 def integrate(edition, current, catalog, profile, today):
     validate_draft(edition, current, catalog, profile["max_articles"], today)
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     additions = [dict(a, addedAt=now, verifiedAt=now) for a in edition["articles"]]
     if additions:
         write(CONTENT, additions + current)

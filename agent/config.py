@@ -2,6 +2,7 @@
 
 Tout est validé avant le moindre appel à un fournisseur, pour échouer tôt avec un message clair.
 """
+
 from collections.abc import Mapping
 from decimal import Decimal
 from typing import Literal
@@ -58,9 +59,14 @@ class Settings(BaseModel):
         return self.models["critique"] != self.models["redacteur"]
 
 
-BUDGET_ENV = {"cost_usd": "VEILLE_BUDGET_USD", "tokens": "VEILLE_BUDGET_TOKENS",
-              "requests": "VEILLE_BUDGET_REQUETES", "tool_calls": "VEILLE_BUDGET_OUTILS",
-              "seconds": "VEILLE_BUDGET_SECONDES", "web_searches": "VEILLE_BUDGET_RECHERCHES"}
+BUDGET_ENV = {
+    "cost_usd": "VEILLE_BUDGET_USD",
+    "tokens": "VEILLE_BUDGET_TOKENS",
+    "requests": "VEILLE_BUDGET_REQUETES",
+    "tool_calls": "VEILLE_BUDGET_OUTILS",
+    "seconds": "VEILLE_BUDGET_SECONDES",
+    "web_searches": "VEILLE_BUDGET_RECHERCHES",
+}
 
 
 def role_model(role: str, env: Mapping[str, str]) -> ModelSpec:

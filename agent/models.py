@@ -3,10 +3,11 @@
 Les relances des SDK sont désactivées : une seule politique de backoff, celle de PydanticAI
 (`RetryOnModelErrors`), s'applique à tous les fournisseurs et reste visible dans les traces.
 """
+
 from collections.abc import Callable, Mapping
 
-import httpx2
 from anthropic import AsyncAnthropic
+import httpx2
 from openai import AsyncOpenAI
 from pydantic_ai import RunContext
 from pydantic_ai.capabilities import WebSearch
@@ -30,8 +31,11 @@ def build_model(spec: ModelSpec, env: Mapping[str, str], http_client: httpx2.Asy
     key = env[KEYS[spec.provider]]
     common = {"api_key": key, "http_client": http_client, "max_retries": 0, "timeout": REQUEST_TIMEOUT}
     if spec.provider == "openai":  # store=False : sinon OpenAI garde la réponse 30 jours pour la relire par l'API
-        return OpenAIResponsesModel(spec.name, provider=OpenAIProvider(openai_client=AsyncOpenAI(**common)),
-                                    settings=OpenAIResponsesModelSettings(openai_store=False))
+        return OpenAIResponsesModel(
+            spec.name,
+            provider=OpenAIProvider(openai_client=AsyncOpenAI(**common)),
+            settings=OpenAIResponsesModelSettings(openai_store=False),
+        )
     if spec.provider == "anthropic":
         return AnthropicModel(spec.name, provider=AnthropicProvider(anthropic_client=AsyncAnthropic(**common)))
     client = AsyncOpenAI(base_url=OPENROUTER_URL, **common)
@@ -46,6 +50,7 @@ def web_search(spec: ModelSpec, max_uses: int) -> tuple[WebSearch, Callable[[Run
     Via OpenRouter, la recherche native ignore `max_uses` hors modèles Anthropic : `collect` recompte alors
     les recherches déclarées et arrête le passage au-delà du quota.
     """
+
     def left(ctx: RunContext) -> int:
         return max_uses - searches(ctx.messages)
 

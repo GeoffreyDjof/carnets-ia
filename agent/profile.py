@@ -1,4 +1,5 @@
 """Contrat d'entrée : le profil éditorial, validé avant tout appel à un modèle."""
+
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -17,10 +18,12 @@ class Profile(BaseModel):
     locale: str = Field(pattern=r"^[a-z]{2}(-[A-Z]{2})?$", description="Langue des fiches, par exemple fr.")
     max_articles: int = Field(ge=0, le=5, description="Nombre maximal de fiches par édition.")
     timezone: str = Field(description="Fuseau IANA qui fixe la date de l'édition, par exemple Europe/Paris.")
-    source_families: list[str] = Field(min_length=1, max_length=10,
-                                       description="Familles de sources à explorer, de la plus primaire à la plus critique.")
-    freshness_days: int = Field(default=7, ge=1, le=31,
-                                description="Âge maximal, en jours, d'une actualité retenue.")
+    source_families: list[str] = Field(
+        min_length=1,
+        max_length=10,
+        description="Familles de sources à explorer, de la plus primaire à la plus critique.",
+    )
+    freshness_days: int = Field(default=7, ge=1, le=31, description="Âge maximal, en jours, d'une actualité retenue.")
 
     @field_validator("timezone")
     @classmethod

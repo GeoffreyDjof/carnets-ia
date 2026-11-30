@@ -3,6 +3,7 @@
 Aucun modèle n'intervient ici. Une page n'est retenue que si elle répond 200 en HTML, sur un
 hôte public, après au plus quelques redirections elles-mêmes contrôlées.
 """
+
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -48,9 +49,16 @@ class Page:
     redirects: list[str] = field(default_factory=list)
 
     def summary(self) -> dict:
-        return {"url": self.url, "statut_http": self.status, "titres": self.titles[:4],
-                "date": self.date.isoformat() if self.date else None, "editeur": self.publisher,
-                "caracteres": len(self.text), "tentatives": self.attempts, "redirections": self.redirects}
+        return {
+            "url": self.url,
+            "statut_http": self.status,
+            "titres": self.titles[:4],
+            "date": self.date.isoformat() if self.date else None,
+            "editeur": self.publisher,
+            "caracteres": len(self.text),
+            "tentatives": self.attempts,
+            "redirections": self.redirects,
+        }
 
 
 async def system_resolver(host: str) -> list[str]:
@@ -86,8 +94,9 @@ def connected_to_private(response: httpx2.Response) -> bool:
 
 
 async def get_once(client: httpx2.AsyncClient, url: str) -> tuple[httpx2.Response, bytes]:
-    async with client.stream("GET", url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
-                             follow_redirects=False) as response:
+    async with client.stream(
+        "GET", url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"}, follow_redirects=False
+    ) as response:
         if connected_to_private(response):
             raise FetchError(f"Hôte non public : {urlsplit(url).hostname}")
         body = b""
@@ -105,7 +114,9 @@ def retry_wait(response: httpx2.Response | None, attempt: int) -> float:
     return RETRY_DELAYS[attempt] * (1 + random.random() / 4)
 
 
-async def get_with_retry(client, url, sleep=asyncio.sleep, before_send=lambda: None) -> tuple[httpx2.Response, bytes, int]:
+async def get_with_retry(
+    client, url, sleep=asyncio.sleep, before_send=lambda: None
+) -> tuple[httpx2.Response, bytes, int]:
     """Backoff exponentiel sur 429, 5xx, timeout et coupure réseau.
 
     `before_send` est appelé avant chaque envoi réel, relances comprises : c'est là que le quota est débité.
@@ -128,8 +139,13 @@ async def get_with_retry(client, url, sleep=asyncio.sleep, before_send=lambda: N
     raise AssertionError("inaccessible")
 
 
-async def fetch_page(client: httpx2.AsyncClient, url: str, resolve: Resolver = system_resolver,
-                     sleep=asyncio.sleep, before_send=lambda: None) -> Page:
+async def fetch_page(
+    client: httpx2.AsyncClient,
+    url: str,
+    resolve: Resolver = system_resolver,
+    sleep=asyncio.sleep,
+    before_send=lambda: None,
+) -> Page:
     redirects, attempts = [], 0
     current = public_url(url)
     for _ in range(MAX_REDIRECTS + 1):
@@ -161,22 +177,41 @@ def parse_response(url, response, body, attempts, redirects) -> Page:
         raise FetchError(f"Format non pris en charge : {kind or 'inconnu'}")
     parser = PageParser()
     parser.feed(body.decode(response.encoding or "utf-8", errors="replace"))
-    page = Page(url=url, status=200, titles=parser.titles(), date=parser.published(), publisher=parser.publisher(),
-                text=parser.text(), attempts=attempts, redirects=redirects)
+    page = Page(
+        url=url,
+        status=200,
+        titles=parser.titles(),
+        date=parser.published(),
+        publisher=parser.publisher(),
+        text=parser.text(),
+        attempts=attempts,
+        redirects=redirects,
+    )
     if not page.titles or len(page.text) < 200:
         raise FetchError("Page sans titre ou sans texte exploitable")
     return page
 
 
 TITLE_META = ("og:title", "twitter:title", "citation_title", "dc.title")
-DATE_META = ("article:published_time", "citation_publication_date", "citation_date", "citation_online_date",
-             "dc.date", "dc.date.issued", "dcterms.created", "date", "publish-date", "pubdate", "parsely-pub-date")
+DATE_META = (
+    "article:published_time",
+    "citation_publication_date",
+    "citation_date",
+    "citation_online_date",
+    "dc.date",
+    "dc.date.issued",
+    "dcterms.created",
+    "date",
+    "publish-date",
+    "pubdate",
+    "parsely-pub-date",
+)
 PUBLISHER_META = ("og:site_name", "citation_publisher", "citation_journal_title", "citation_conference_title")
 SKIPPED = {"script", "style", "noscript", "svg", "template", "nav", "footer", "form", "iframe"}
 VOID = {"meta", "link", "br", "img", "input", "hr", "source", "wbr", "area", "base", "col", "embed", "track"}
 BLOCKS = {"p", "div", "li", "h1", "h2", "h3", "h4", "br", "section", "article", "tr", "blockquote", "pre", "td"}
 ISO_DATE = re.compile(r"(\d{4})[-/](\d{2})[-/](\d{2})")
-ARTICLE_TYPE = re.compile(r"(article|posting|report)$", re.I)
+ARTICLE_TYPE = re.compile(r"(article|posting|report)$", re.IGNORECASE)
 
 
 class PageParser(HTMLParser):

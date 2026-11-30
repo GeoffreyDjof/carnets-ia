@@ -3,6 +3,7 @@
 Chaque modèle Pydantic est imposé au fournisseur en sortie structurée, et son schéma JSON est
 exporté dans schemas/. Les noms des champs d'une fiche reprennent exactement le format du site.
 """
+
 import datetime as dt
 from typing import Literal
 
@@ -34,8 +35,11 @@ class Collection(Strict):
 
 class Evidence(Strict):
     claim: str = Field(min_length=1, description="Affirmation clé de la fiche, reformulée.")
-    excerpt: str = Field(min_length=20, max_length=400,
-                         description="Passage copié mot pour mot du document source, qui étaye l'affirmation.")
+    excerpt: str = Field(
+        min_length=20,
+        max_length=400,
+        description="Passage copié mot pour mot du document source, qui étaye l'affirmation.",
+    )
 
 
 class Application(Strict):
@@ -82,8 +86,9 @@ class Draft(Strict):
     glossary: list[Term] = Field(min_length=1, max_length=5)
     related: list[str] = Field(max_length=3, description="IDs de fiches du catalogue fourni, ou liste vide.")
     projectApplications: list[ProjectApplication] = Field(max_length=3)
-    evidence: list[Evidence] = Field(min_length=2, max_length=8,
-                                     description="Une preuve par affirmation clé : chiffre, résultat, limite.")
+    evidence: list[Evidence] = Field(
+        min_length=2, max_length=8, description="Une preuve par affirmation clé : chiffre, résultat, limite."
+    )
 
     def article(self, url: str) -> dict:
         """Fiche au format du site, sans les preuves, qui restent dans le journal du passage."""

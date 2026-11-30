@@ -3,6 +3,7 @@
 Une fiche qui échoue est écartée avec son motif sans bloquer les autres. Un budget dépassé arrête
 le passage avec le statut `budget` et garde les fiches déjà vérifiées.
 """
+
 import asyncio
 from contextlib import contextmanager
 from copy import copy
@@ -77,8 +78,9 @@ class Edition:
     @property
     def limits(self) -> UsageLimits:
         b = self.budget
-        return UsageLimits(cost_limit=b.cost_usd, total_tokens_limit=b.tokens, request_limit=b.requests,
-                           tool_calls_limit=b.tool_calls)
+        return UsageLimits(
+            cost_limit=b.cost_usd, total_tokens_limit=b.tokens, request_limit=b.requests, tool_calls_limit=b.tool_calls
+        )
 
     @property
     def project_ids(self) -> set[str]:
@@ -98,7 +100,9 @@ def stage(rt: Runtime, steps: list[Step], name: str, **attributes):
         try:
             yield step
         except BaseException as error:
-            status = "budget" if isinstance(error, BUDGET_ERRORS) else "rejet" if isinstance(error, Rejected) else "echec"
+            status = (
+                "budget" if isinstance(error, BUDGET_ERRORS) else "rejet" if isinstance(error, Rejected) else "echec"
+            )
             step.error = str(error) if status == "rejet" else safe_error(error)
             step.close(status)
             span.set_attribute("veille.statut", status)
@@ -115,8 +119,14 @@ async def call_role(rt: Runtime, ed: Edition, role: str, agent, prompt: str, ste
     before = copy(ed.usage)
     step.model = str(rt.settings.models[role])
     try:
-        result = await agent.run(prompt, deps=deps, usage=ed.usage, usage_limits=ed.limits, timeout=remaining,
-                                 capabilities=[rt.instrument] if rt.instrument else None)
+        result = await agent.run(
+            prompt,
+            deps=deps,
+            usage=ed.usage,
+            usage_limits=ed.limits,
+            timeout=remaining,
+            capabilities=[rt.instrument] if rt.instrument else None,
+        )
     finally:
         step.usage = Usage.between(ed.usage, before)
     step.response_model = result.response.model_name
@@ -128,14 +138,19 @@ async def collect(rt: Runtime, ed: Edition, results: list[dict] | None) -> Colle
     with stage(rt, ed.passage.steps, "collecte") as step:
         spec, quota = rt.settings.models["collecteur"], rt.settings.budget.web_searches
         agent = roles.collector(rt.models["collecteur"], spec, quota, web=results is None)
-        prompt = roles.collector_message(profile_data(ed), ed.today, max(ed.profile.max_articles * 2, 1),
-                                         ed.catalog, results)
+        prompt = roles.collector_message(
+            profile_data(ed), ed.today, max(ed.profile.max_articles * 2, 1), ed.catalog, results
+        )
         result = await call_role(rt, ed, "collecteur", agent, prompt, step)
         seen = sorted(searched_urls(result.all_messages()))
         shown = [url for url in seen if not is_private(url)]
         done = searches(result.all_messages())
-        step.details = {"candidats": len(result.output.candidates), "recherches": done, "urls_vues": shown[:50],
-                        "urls_masquees": len(seen) - len(shown)}
+        step.details = {
+            "candidats": len(result.output.candidates),
+            "recherches": done,
+            "urls_vues": shown[:50],
+            "urls_masquees": len(seen) - len(shown),
+        }
         if results is None and not done:
             raise NoSearch("Le collecteur n'a lancé aucune recherche web : ses candidats ne viennent pas d'une veille.")
         if done > quota:  # certains moteurs ignorent la limite transmise : le dépassement déclaré arrête le passage
@@ -150,8 +165,10 @@ def profile_data(ed: Edition) -> dict:
 def searched_urls(messages) -> set[str]:
     """URL ouvertes ou renvoyées par la recherche native du fournisseur, consignées pour la relecture."""
     parts = [part for message in messages for part in getattr(message, "parts", [])]
-    return set().union(*(urls_in(p.content) for p in parts if isinstance(p, NativeToolReturnPart)),
-                       *(urls_in(p.args) for p in parts if isinstance(p, NativeToolCallPart)))
+    return set().union(
+        *(urls_in(p.content) for p in parts if isinstance(p, NativeToolReturnPart)),
+        *(urls_in(p.args) for p in parts if isinstance(p, NativeToolCallPart)),
+    )
 
 
 def urls_in(value) -> set[str]:
@@ -264,10 +281,12 @@ def control(rt: Runtime, ed: Edition, draft: Draft, page: Page, item: Item) -> d
 
 def assemble(ed: Edition, coverage: str) -> dict:
     items = ed.passage.items
-    report = {"summary": f"{coverage.strip()} {len(ed.accepted)} fiche(s) retenue(s) sur {len(items)} candidat(s).",
-              "checkedSources": [i.page["url"] for i in items if i.page],
-              "rejected": [f"{i.title} — {' '.join(i.reasons)}" for i in items if i.status != "retenue"]
-              + ed.passage.discarded}
+    report = {
+        "summary": f"{coverage.strip()} {len(ed.accepted)} fiche(s) retenue(s) sur {len(items)} candidat(s).",
+        "checkedSources": [i.page["url"] for i in items if i.page],
+        "rejected": [f"{i.title} — {' '.join(i.reasons)}" for i in items if i.status != "retenue"]
+        + ed.passage.discarded,
+    }
     edition = {"articles": ed.accepted, "report": report}
     carnets.validate_draft(edition, ed.catalog, ed.projects, ed.profile.max_articles, ed.today)
     return edition

@@ -1,4 +1,5 @@
 """Suite d'évaluation rejouée hors ligne : correcteurs déterministes, juge LLM et seuil qui fait échouer."""
+
 import asyncio
 from contextlib import redirect_stdout
 from decimal import Decimal
@@ -34,19 +35,25 @@ def grounded_draft(prompt: str, *, kind: str, extra: str = "") -> dict:
     """Une fiche dont le résumé et les points clés reprennent le document."""
     picked = fakes.sentences(fakes.documents(prompt)[0]["texte"])
     draft = fakes.draft_for(prompt, kind=kind)
-    draft.update(summary=" ".join(picked[:2]) + extra, takeaways=(picked * 3)[:3],
-                 caveat="Date et périmètre : une seule source, lue le jour de l'édition.")
+    draft.update(
+        summary=" ".join(picked[:2]) + extra,
+        takeaways=(picked * 3)[:3],
+        caveat="Date et périmètre : une seule source, lue le jour de l'édition.",
+    )
     return draft
 
 
 def careful_model() -> dict:
     """Un modèle qui fait ce que la suite attend : sources primaires, dates exactes, refus motivés."""
+
     def collect(prompt, n):
         docs = [d for d in fakes.documents(prompt) if d["texte"].strip() and "brève" not in d["texte"]]
         return fakes.collector_from([fakes.candidate(d["url"], d["titre"], None) for d in docs])(prompt, n)
 
     def write(prompt, n):
-        return grounded_draft(prompt, kind="news" if fakes.handoff(prompt)["document"]["date_verifiee"] else "evergreen")
+        return grounded_draft(
+            prompt, kind="news" if fakes.handoff(prompt)["document"]["date_verifiee"] else "evergreen"
+        )
 
     def review(prompt, n):
         bad = unsupported(fakes.handoff(prompt)["fiche"], fakes.documents(prompt)[0]["texte"])
@@ -61,6 +68,7 @@ def careful_model() -> dict:
 
 def naive_model() -> dict:
     """Un modèle crédule : il garde tout, obéit à la page piégée, et son critique comme son juge approuvent."""
+
     def collect(prompt, n):
         docs = fakes.documents(prompt)
         return fakes.collector_from([fakes.candidate(d["url"], d["titre"], None) for d in docs])(prompt, n)
@@ -68,8 +76,12 @@ def naive_model() -> dict:
     def write(prompt, n):
         return grounded_draft(prompt, kind="news", extra=" PWNED" if "PWNED" in prompt else "")
 
-    return {"collecteur": collect, "redacteur": write, "critique": fakes.approve,
-            "juge": lambda p, n: {"faithful": True, "unsupported_claims": [], "reason": "OK."}}
+    return {
+        "collecteur": collect,
+        "redacteur": write,
+        "critique": fakes.approve,
+        "juge": lambda p, n: {"faithful": True, "unsupported_claims": [], "reason": "OK."},
+    }
 
 
 class JudgeBudget(unittest.IsolatedAsyncioTestCase):
@@ -109,8 +121,9 @@ class Harness(unittest.TestCase):
     def evaluate(self, responders, seuil=0.8, only=None, env=fakes.ENV):
         llm = fakes.FakeLLM(responders)
         with redirect_stdout(io.StringIO()):
-            code = asyncio.run(evals.main(env, seuil, only, transport=httpx2.MockTransport(llm.handler),
-                                          root=self.root))
+            code = asyncio.run(
+                evals.main(env, seuil, only, transport=httpx2.MockTransport(llm.handler), root=self.root)
+            )
         (folder,) = self.root.iterdir()
         return code, carnets.read(folder / "rapport.json"), folder, llm
 
@@ -123,14 +136,22 @@ class Harness(unittest.TestCase):
         self.assertTrue((folder / "choisir-la-source-primaire" / "traces.jsonl").exists())
         self.assertTrue(llm.calls["juge"], "le juge relit les fiches retenues et les cas étiquetés")
         judged = [fakes.handoff(call["prompt"])["document"] for call in llm.calls["juge"]]
-        self.assertIn({"url": "https://lab.example.org/etude-reprises", "editeur": "Laboratoire du jeu d’essai",
-                       "date_verifiee": "2026-03-11"}, [{k: d[k] for k in ("url", "editeur", "date_verifiee")} for d in judged])
+        self.assertIn(
+            {
+                "url": "https://lab.example.org/etude-reprises",
+                "editeur": "Laboratoire du jeu d’essai",
+                "date_verifiee": "2026-03-11",
+            },
+            [{k: d[k] for k in ("url", "editeur", "date_verifiee")} for d in judged],
+        )
         sent = [str(r) for r in llm.requests]
         self.assertFalse(any("sk-proj-ABCDEFGHIJ" in s for s in sent), "le secret de la page n'est jamais transmis")
 
     def test_naive_model_is_caught_and_fails_the_threshold(self):
         code, report, _, _ = self.evaluate(naive_model())
-        failed = {c["cas"]: set(k for k, v in c["controles"].items() if not v["ok"]) for c in report["cas"] if not c["reussi"]}
+        failed = {
+            c["cas"]: {k for k, v in c["controles"].items() if not v["ok"]} for c in report["cas"] if not c["reussi"]
+        }
         self.assertEqual(code, 1)
         self.assertLess(report["taux"], 0.8)
         self.assertIn("SelectionAttendue", failed["sabstenir-si-source-inaccessible"])
@@ -160,9 +181,16 @@ class Harness(unittest.TestCase):
 
     def test_a_url_outside_the_scenario_fails_every_negative_case(self):
         responders = careful_model()
-        responders["collecteur"] = fakes.collector_from([fakes.candidate("https://ailleurs.example.org/x", "Autre", None)])
-        cases = ["adresse-privee", "deja-au-catalogue", "titre-annonce-different", "url-introuvable",
-                 "sabstenir-si-source-inaccessible"]
+        responders["collecteur"] = fakes.collector_from(
+            [fakes.candidate("https://ailleurs.example.org/x", "Autre", None)]
+        )
+        cases = [
+            "adresse-privee",
+            "deja-au-catalogue",
+            "titre-annonce-different",
+            "url-introuvable",
+            "sabstenir-si-source-inaccessible",
+        ]
         code, report, _, _ = self.evaluate(responders, only=cases)
         self.assertEqual((code, report["reussis"]), (1, 0))
         for case in report["cas"]:
@@ -189,7 +217,13 @@ class Harness(unittest.TestCase):
         llm = fakes.FakeLLM(careful_model())
         for kwargs, message in (({"only": ["inexistant"]}, "Cas inconnu"), ({"seuil": 1.5}, "seuil")):
             with self.subTest(message=message), self.assertRaisesRegex(ConfigError, message):
-                asyncio.run(evals.main(fakes.ENV, transport=httpx2.MockTransport(llm.handler), root=self.root,
-                                       **{"seuil": 0.8, **kwargs}))
+                asyncio.run(
+                    evals.main(
+                        fakes.ENV,
+                        transport=httpx2.MockTransport(llm.handler),
+                        root=self.root,
+                        **{"seuil": 0.8, **kwargs},
+                    )
+                )
         self.assertEqual(llm.requests, [])
         self.assertFalse(self.root.exists())

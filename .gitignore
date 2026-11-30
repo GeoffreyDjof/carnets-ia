@@ -9,3 +9,4 @@ __pycache__/
 .DS_Store
 mon-carnet-ia-*.json
 .vercel/
+.ruff_cache/

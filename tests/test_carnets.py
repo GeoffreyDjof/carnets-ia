@@ -44,13 +44,26 @@ class Catalog(unittest.TestCase):
 
     def test_publication_rejects_unknown_fields_including_nested_data(self):
         article = self.article
-        project = {"id": "cours", "name": "Cours", "question": "Pourquoi ?",
-                   "description": "Un parcours", "starters": [{"articleId": article["id"], "reason": "Introduction"}]}
+        project = {
+            "id": "cours",
+            "name": "Cours",
+            "question": "Pourquoi ?",
+            "description": "Un parcours",
+            "starters": [{"articleId": article["id"], "reason": "Introduction"}],
+        }
         application = {"project": "cours", "relevance": "Exemple", "experiment": "Comparer", "metric": "Durée"}
         catalog = {"projects": [project], "applications": {article["id"]: [application]}}
         carnets.check_catalog([article | {"projectApplications": [application]}], catalog)
-        for obj in (article, article["application"], article["analogy"], article["glossary"][0],
-                    catalog, project, project["starters"][0], application):
+        for obj in (
+            article,
+            article["application"],
+            article["analogy"],
+            article["glossary"][0],
+            catalog,
+            project,
+            project["starters"][0],
+            application,
+        ):
             with self.subTest(keys=sorted(obj)):
                 obj["annotationPrivee"] = "brouillon"
                 with self.assertRaises(ValueError):
@@ -67,11 +80,18 @@ class Catalog(unittest.TestCase):
                 carnets.check_catalog([legacy | {field: value}], self.catalog)
 
     def test_source_authority_and_normalization(self):
-        self.assertEqual(carnets.canonical("https://Example.org.:443/path/?utm_medium=demo#section"),
-                         "https://example.org/path")
-        for url in ("http://docs.example.org", "https://user@www.example.org", "https://docs.internal./",
-                    "https://docs.example.org../guide",
-                    "https://[::ffff:127.0.0.1]/", "https://127.0.0.1/", "https://docs.example.org:99999"):
+        self.assertEqual(
+            carnets.canonical("https://Example.org.:443/path/?utm_medium=demo#section"), "https://example.org/path"
+        )
+        for url in (
+            "http://docs.example.org",
+            "https://user@www.example.org",
+            "https://docs.internal./",
+            "https://docs.example.org../guide",
+            "https://[::ffff:127.0.0.1]/",
+            "https://127.0.0.1/",
+            "https://docs.example.org:99999",
+        ):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 carnets.canonical(url)
 

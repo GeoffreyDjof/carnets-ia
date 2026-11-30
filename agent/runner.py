@@ -3,6 +3,7 @@
 Tout ce qui peut échouer sans coût (configuration, profil, catalogue, prompts) est contrôlé
 avant le premier appel à un modèle.
 """
+
 from dataclasses import dataclass
 import datetime as dt
 from pathlib import Path
@@ -47,8 +48,13 @@ def preflight(env) -> Inputs:
 
 def new_passage(passage_id: str, inputs: Inputs) -> Passage:
     s = inputs.settings
-    return Passage(id=passage_id, date=inputs.today, models={r: str(m) for r, m in s.models.items()},
-                   independent_critic=s.independent_critic, budget=s.budget.model_dump(mode="json"))
+    return Passage(
+        id=passage_id,
+        date=inputs.today,
+        models={r: str(m) for r, m in s.models.items()},
+        independent_critic=s.independent_critic,
+        budget=s.budget.model_dump(mode="json"),
+    )
 
 
 def run_folder(passage_id: str | None, today: dt.date, root: Path = RUNS) -> tuple[str, Path]:
@@ -62,17 +68,37 @@ def run_folder(passage_id: str | None, today: dt.date, root: Path = RUNS) -> tup
     return passage_id, folder
 
 
-async def run(env, passage_id: str | None = None, *, llm_http=None, fetch_http=None,
-              resolve: Resolver = system_resolver, root: Path = RUNS, results=None) -> tuple[Passage, Path]:
+async def run(
+    env,
+    passage_id: str | None = None,
+    *,
+    llm_http=None,
+    fetch_http=None,
+    resolve: Resolver = system_resolver,
+    root: Path = RUNS,
+    results=None,
+) -> tuple[Passage, Path]:
     inputs = preflight(env)
     passage_id, folder = run_folder(passage_id, inputs.today, root)
     provider = telemetry.tracer_provider(folder)
     models = {role: build_model(spec, env, llm_http) for role, spec in inputs.settings.models.items()}
     async with httpx2.AsyncClient(timeout=FETCH_TIMEOUT) if fetch_http is None else fetch_http as http:
-        rt = Runtime(settings=inputs.settings, models=models, http=http, tracer=provider.get_tracer("carnets.veille"),
-                     instrument=telemetry.instrumentation(provider, inputs.settings.trace_content), resolve=resolve)
-        ed = Edition(profile=inputs.profile, today=inputs.today, catalog=inputs.catalog, projects=inputs.projects,
-                     budget=inputs.settings.budget, passage=new_passage(passage_id, inputs))
+        rt = Runtime(
+            settings=inputs.settings,
+            models=models,
+            http=http,
+            tracer=provider.get_tracer("carnets.veille"),
+            instrument=telemetry.instrumentation(provider, inputs.settings.trace_content),
+            resolve=resolve,
+        )
+        ed = Edition(
+            profile=inputs.profile,
+            today=inputs.today,
+            catalog=inputs.catalog,
+            projects=inputs.projects,
+            budget=inputs.settings.budget,
+            passage=new_passage(passage_id, inputs),
+        )
         passage = await run_passage(rt, ed, folder, results)
     provider.shutdown()
     return passage, folder
