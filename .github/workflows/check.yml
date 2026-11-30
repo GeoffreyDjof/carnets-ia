@@ -19,7 +19,12 @@ jobs:
         with:
           python-version: '3.11'
       - name: Installer les dépendances verrouillées
-        run: python -m pip install --require-hashes --no-deps -r requirements.txt
+        run: python -m pip install --require-hashes --no-deps -r requirements-dev.txt
+      - name: Lint, format et typage
+        run: |
+          ruff check --output-format=github .
+          ruff format --check .
+          pyright
       - name: Tests de l'agent (modèles et Web simulés), contrats JSON à jour
         run: |
           python -m unittest discover -s tests
