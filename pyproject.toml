@@ -29,3 +29,8 @@ extend-select = ["I", "B", "UP", "BLE"]
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
 known-first-party = ["agent", "carnets", "tests"]
+
+[tool.pyright]
+include = ["agent", "carnets.py"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"

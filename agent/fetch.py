@@ -63,7 +63,7 @@ class Page:
 
 async def system_resolver(host: str) -> list[str]:
     infos = await asyncio.get_running_loop().getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-    return sorted({info[4][0] for info in infos})
+    return sorted({str(info[4][0]) for info in infos})
 
 
 async def ensure_public(url: str, resolve: Resolver) -> None:

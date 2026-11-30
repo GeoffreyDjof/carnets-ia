@@ -4,15 +4,18 @@ Aucun rôle ne peut écrire : seul le code déterministe touche aux fichiers. Le
 encadré comme une donnée non fiable.
 """
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 import datetime as dt
 import json
+from typing import Any
 
 import pydantic_ai
 from pydantic_ai import Agent, ModelRetry, NativeOutput, RunContext, ToolOutput
 from pydantic_ai.capabilities import RetryOnModelErrors
 from pydantic_ai.framing import register_tag, wrap
 from pydantic_ai.models import Model
+from pydantic_ai.settings import ModelSettings
 
 import carnets
 
@@ -55,7 +58,15 @@ def output_spec(model: Model, schema: type):
     return ToolOutput(schema)
 
 
-def make_agent(role: str, model: Model, schema: type, *, deps_type=NO_DEPS, capabilities=(), settings=None):
+def make_agent(
+    role: str,
+    model: Model,
+    schema: type,
+    *,
+    deps_type: type = NO_DEPS,
+    capabilities: Sequence[Any] = (),
+    settings: Callable[[RunContext], ModelSettings] | None = None,
+) -> Agent[Any, Any]:
     return Agent(
         model,
         name=role,
@@ -68,13 +79,17 @@ def make_agent(role: str, model: Model, schema: type, *, deps_type=NO_DEPS, capa
     )
 
 
-def model_settings(role: str, extra=None):
-    """Réglages du rôle ; `extra` peut dépendre de l'étape (recherche web du collecteur)."""
-    base = {"max_tokens": MAX_TOKENS[role]}
-    return (lambda ctx: base | extra(ctx)) if callable(extra) else base | (extra or {})
+def model_settings(
+    role: str, extra: Callable[[RunContext], ModelSettings] | None = None
+) -> ModelSettings | Callable[[RunContext], ModelSettings]:
+    """Réglages du rôle ; `extra` dépend de l'étape (recherche web du collecteur)."""
+    base = ModelSettings(max_tokens=MAX_TOKENS[role])
+    if extra is None:
+        return base
+    return lambda ctx: base | extra(ctx)
 
 
-def collector(model: Model, spec: ModelSpec, max_searches: int, *, web: bool = True) -> Agent:
+def collector(model: Model, spec: ModelSpec, max_searches: int, *, web: bool = True) -> Agent[None, Collection]:
     if not web:
         return make_agent("collecteur", model, Collection)
     search, settings = web_search(spec, max_searches)
@@ -88,7 +103,7 @@ class WriterContext:
     project_ids: set[str]
 
 
-def writer(model: Model) -> Agent:
+def writer(model: Model) -> Agent[WriterContext, Draft]:
     agent = make_agent("redacteur", model, Draft, deps_type=WriterContext)
 
     @agent.output_validator
@@ -119,7 +134,7 @@ def writer_feedback(draft: Draft, ctx: WriterContext) -> list[str]:
     return problems
 
 
-def critic(model: Model) -> Agent:
+def critic(model: Model) -> Agent[None, Review]:
     return make_agent("critique", model, Review)
 
 

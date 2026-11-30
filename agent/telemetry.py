@@ -35,7 +35,9 @@ def tracer_provider(folder: Path | None) -> TracerProvider:
         provider.add_span_processor(SimpleSpanProcessor(JsonlExporter(folder / "traces.jsonl")))
     if os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"):
         try:
-            from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+            from opentelemetry.exporter.otlp.proto.http.trace_exporter import (  # pyright: ignore[reportMissingImports]
+                OTLPSpanExporter,
+            )
         except ImportError:
             print("OTEL_EXPORTER_OTLP_ENDPOINT ignoré : installer l'extra otlp.")
         else:

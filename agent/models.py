@@ -20,6 +20,7 @@ from pydantic_ai.native_tools import WebSearchTool
 from pydantic_ai.providers.anthropic import AnthropicProvider
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
+from pydantic_ai.settings import ModelSettings
 
 from .config import KEYS, ModelSpec
 
@@ -42,7 +43,7 @@ def build_model(spec: ModelSpec, env: Mapping[str, str], http_client: httpx2.Asy
     return OpenRouterModel(spec.name, provider=OpenRouterProvider(openai_client=client))
 
 
-def web_search(spec: ModelSpec, max_uses: int) -> tuple[WebSearch, Callable[[RunContext], dict]]:
+def web_search(spec: ModelSpec, max_uses: int) -> tuple[WebSearch, Callable[[RunContext], ModelSettings]]:
     """Recherche web native, plafonnée sur toute l'exécution du collecteur.
 
     Les fournisseurs bornent une seule requête (`max_uses`, `max_tool_calls`). Une relance qui corrige le
@@ -59,11 +60,13 @@ def web_search(spec: ModelSpec, max_uses: int) -> tuple[WebSearch, Callable[[Run
             return None
         return WebSearchTool() if spec.provider == "openai" else WebSearchTool(max_uses=left(ctx))
 
-    def settings(ctx: RunContext) -> dict:
+    def settings(ctx: RunContext) -> ModelSettings:
         if spec.provider != "openai" or left(ctx) <= 0:
             return {}
         # max_tool_calls borne la requête ; les sources servent à consigner les URL vues dans le journal
-        return {"extra_body": {"max_tool_calls": left(ctx)}, "openai_include_web_search_sources": True}
+        return OpenAIResponsesModelSettings(
+            extra_body={"max_tool_calls": left(ctx)}, openai_include_web_search_sources=True
+        )
 
     return WebSearch(native=tool), settings
 

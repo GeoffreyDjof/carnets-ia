@@ -30,7 +30,7 @@ class ModelSpec(BaseModel):
         provider, _, name = text.strip().partition(":")
         if provider not in KEYS or not name:
             raise ConfigError(f"Modèle « {text} » invalide : écrire fournisseur:modèle avec {', '.join(KEYS)}.")
-        return cls(provider=provider, name=name)
+        return cls.model_validate({"provider": provider, "name": name})
 
     def __str__(self) -> str:
         return f"{self.provider}:{self.name}"
@@ -79,7 +79,7 @@ def role_model(role: str, env: Mapping[str, str]) -> ModelSpec:
 def load_budget(env: Mapping[str, str]) -> Budget:
     values = {field: env[name] for field, name in BUDGET_ENV.items() if env.get(name)}
     try:
-        return Budget(**values)
+        return Budget.model_validate(values)
     except ValidationError as error:
         raise ConfigError(f"Budget invalide : {readable(error)}") from None
 

@@ -15,6 +15,7 @@ import html
 import json
 import os
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 import httpx2
@@ -219,7 +220,7 @@ def passage_output(case: dict, passage, folder: Path, sent: list[str]) -> dict:
     }
 
 
-def expected(ctx: EvaluatorContext, key: str):
+def expected(ctx: EvaluatorContext, key: str) -> Any:
     return (ctx.expected_output or {}).get(key)
 
 
@@ -360,7 +361,7 @@ class DecisionCritique(Evaluator):
 
 @dataclass
 class Judge:
-    agent: Agent
+    agent: Agent[None, Judgment]
     usage: RunUsage
     limits: UsageLimits
 

@@ -28,7 +28,7 @@ from .config import Budget, Settings
 from .contracts import Candidate, Collection, Draft, Review
 from .fetch import FetchError, Page, Resolver, fetch_page, system_resolver
 from .grounding import draft_problems, same_title
-from .journal import Item, Passage, Step, Usage, safe_error
+from .journal import Item, Passage, Status, Step, Usage, safe_error
 from .models import searches
 from .profile import Profile
 
@@ -321,7 +321,7 @@ async def run_passage(rt: Runtime, ed: Edition, folder: Path, results: list[dict
     ed.deadline = clock() + ed.budget.seconds
     ed.seen |= {carnets.canonical(a["url"]) for a in ed.catalog}
     passage.save(folder)
-    status = "echec"
+    status: Status = "echec"
     with rt.tracer.start_as_current_span("veille.passage", attributes={"veille.passage": passage.id}) as span:
         passage.trace_id = format(span.get_span_context().trace_id, "032x")
         try:
@@ -338,7 +338,7 @@ async def run_passage(rt: Runtime, ed: Edition, folder: Path, results: list[dict
     return passage
 
 
-async def candidates_loop(rt: Runtime, ed: Edition, folder: Path, results) -> str:
+async def candidates_loop(rt: Runtime, ed: Edition, folder: Path, results) -> Status:
     collection = await collect(rt, ed, results)
     ed.passage.coverage, ed.passage.discarded = collection.coverage, collection.discarded
     limit = ed.profile.max_articles
@@ -352,7 +352,7 @@ async def candidates_loop(rt: Runtime, ed: Edition, folder: Path, results) -> st
     return finish_edition(ed, folder, collection.coverage, outcome(ed.passage))
 
 
-def outcome(passage: Passage) -> str:
+def outcome(passage: Passage) -> Status:
     """Statut d'un passage terminé : une panne technique n'est jamais une abstention éditoriale."""
     failed = [i for i in passage.items if i.status == "echec"]
     if any(i.status == "retenue" for i in passage.items):
@@ -363,7 +363,7 @@ def outcome(passage: Passage) -> str:
     return "sans_ajout"
 
 
-def salvage(ed: Edition, folder: Path) -> str:
+def salvage(ed: Edition, folder: Path) -> Status:
     """Après un dépassement de budget, garde les fiches déjà vérifiées de bout en bout."""
     try:
         return finish_edition(ed, folder, ed.passage.coverage or "Passage interrompu par le budget.", "budget")
@@ -372,7 +372,7 @@ def salvage(ed: Edition, folder: Path) -> str:
         return "echec"
 
 
-def finish_edition(ed: Edition, folder: Path, coverage: str, status: str) -> str:
+def finish_edition(ed: Edition, folder: Path, coverage: str, status: Status) -> Status:
     edition = assemble(ed, coverage)
     carnets.write(folder / "edition.json", edition)
     ed.passage.edition_sha256 = carnets.digest(edition)
