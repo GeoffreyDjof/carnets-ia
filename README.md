@@ -4,7 +4,7 @@ Les Carnets IA est un journal de veille sur l’intelligence artificielle que vo
 
 [**Conception de l’agent**](docs/conception.md) · [**Voir un passage réel**](docs/conception.md#un-passage-réel)
 
-**Quel parcours choisir ?** Le code de ce dépôt sert d’exemple. Je l’ai éprouvé et il fonctionne, mais avec un modèle hébergé chaque passage est facturé à l’usage, ce qui revient assez cher pour une veille. Un [modèle local](#sans-facturation-avec-un-modèle-local) supprime cette facture, au prix de la vitesse et de la fiabilité. Pour la vôtre, je recommande le [parcours sans code](docs/tache-planifiee.md) : une tâche planifiée dans ChatGPT, sans dépôt ni clé d’API.
+**Quel parcours choisir ?** Le code de ce dépôt sert d’exemple. Je l’ai éprouvé et il fonctionne, mais chaque passage appelle des modèles facturés à l’usage, ce qui revient assez cher pour une veille. Pour la vôtre, je recommande le [parcours sans code](docs/tache-planifiee.md) : une tâche planifiée dans ChatGPT, sans dépôt ni clé d’API.
 
 ## Lire le journal en local
 
@@ -35,20 +35,6 @@ Le site est statique. Si vous reliez le dépôt à Vercel, chaque fusion sur `ma
 4. Dans **Actions → Veille quotidienne → Run workflow**, lancez un premier passage sur `main`. Les appels au fournisseur sont payants. Consultez le résultat du passage et, si une édition est proposée, relisez sa pull request.
 
 Pour automatiser la suite, ajoutez la variable `VEILLE_ACTIVE=true`. Elle active la veille quotidienne et l’évaluation hebdomadaire.
-
-### Sans facturation, avec un modèle local
-
-L’agent fonctionne aussi avec un modèle servi sur votre machine par [Ollama](https://ollama.com). Aucune clé d’API n’est nécessaire, et le collecteur cherche alors sur DuckDuckGo.
-
-```sh
-OLLAMA_CONTEXT_LENGTH=32768 ollama serve   # dans un premier terminal
-ollama pull qwen3:14b                      # puis dans un second
-python3 -m venv .venv && . .venv/bin/activate
-pip install --require-hashes -r requirements.txt
-VEILLE_MODEL=ollama:qwen3:14b VEILLE_BUDGET_SECONDES=3600 python -m agent run
-```
-
-Choisissez un modèle qui sait appeler des outils. Sans GPU, Ollama limite le contexte à 4 096 tokens par défaut et tronquerait les pages, d’où `OLLAMA_CONTEXT_LENGTH`. Le passage écrit son journal et l’édition proposée dans `drafts/veille/<date>/`. Après relecture, `python -m agent publish drafts/veille/<date>` intègre les fiches au journal. Un petit modèle est plus lent et se trompe plus souvent : les contrôles du code et le critique écartent alors davantage de fiches.
 
 ## Licences
 

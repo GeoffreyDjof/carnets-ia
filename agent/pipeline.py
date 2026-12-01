@@ -29,7 +29,7 @@ from .contracts import Candidate, Collection, Draft, Review
 from .fetch import FetchError, Page, Resolver, fetch_page, system_resolver
 from .grounding import draft_problems, same_title
 from .journal import Item, Passage, Status, Step, Usage, safe_error
-from .models import is_local_result, searches
+from .models import searches
 from .profile import Profile
 
 
@@ -163,10 +163,10 @@ def profile_data(ed: Edition) -> dict:
 
 
 def searched_urls(messages) -> set[str]:
-    """URL ouvertes ou renvoyées par la recherche web, consignées pour la relecture."""
+    """URL ouvertes ou renvoyées par la recherche native du fournisseur, consignées pour la relecture."""
     parts = [part for message in messages for part in getattr(message, "parts", [])]
     return set().union(
-        *(urls_in(p.content) for p in parts if isinstance(p, NativeToolReturnPart) or is_local_result(p)),
+        *(urls_in(p.content) for p in parts if isinstance(p, NativeToolReturnPart)),
         *(urls_in(p.args) for p in parts if isinstance(p, NativeToolCallPart)),
     )
 

@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 import httpx2
 
-from agent import roles, runner, search
+from agent import roles, runner
 import carnets
 
 ENV = {
@@ -154,13 +154,8 @@ def content_text(content) -> str:
     return "\n".join(c.get("text", "") for c in content if isinstance(c, dict))
 
 
-def functions(body: dict) -> list[str]:
-    return [t["function"]["name"] for t in body.get("tools", []) if t.get("type") == "function"]
-
-
 def has_web_search(body: dict) -> bool:
-    native = any("web_search" in str(t.get("type", "")) for t in body.get("tools", []))
-    return native or search.TOOL in functions(body)
+    return any("web_search" in str(t.get("type", "")) for t in body.get("tools", []))
 
 
 def reply(request, body, data, tokens, searched=0) -> dict:
@@ -221,35 +216,29 @@ def reply(request, body, data, tokens, searched=0) -> dict:
             "content": [*calls, {"type": "text", "text": text}],
             "usage": usage,
         }
-    local = search.TOOL in functions(body)
-    if (
-        local and searched and not any(m["role"] == "tool" for m in body["messages"])
-    ):  # modèle local : il cherche d'abord
-        query = json.dumps({"requete": "veille agents"})
-        calls = [{"name": search.TOOL, "arguments": query} for _ in range(searched)]
-    elif "response_format" in body:
-        calls = []
-    else:
-        calls = [{"name": f, "arguments": text} for f in functions(body) if f != search.TOOL][:1]
-    message = {
-        "role": "assistant",
-        "content": None if calls else text,
-        "tool_calls": [{"id": f"call_{i}", "type": "function", "function": c} for i, c in enumerate(calls)] or None,
-    }
-    native = 0 if local else searched
+    tool = next((t["function"]["name"] for t in body.get("tools", []) if "response_format" not in body), None)
+    message = (
+        {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [{"id": "call_test", "type": "function", "function": {"name": tool, "arguments": text}}],
+        }
+        if tool
+        else {"role": "assistant", "content": text}
+    )
     return {
         "id": "gen-test",
         "object": "chat.completion",
         "created": 1,
         "model": body["model"],
         "provider": "Simulé",
-        "choices": [{"index": 0, "finish_reason": "tool_calls" if calls else "stop", "message": message}],
+        "choices": [{"index": 0, "finish_reason": "tool_calls" if tool else "stop", "message": message}],
         "usage": {
             "prompt_tokens": tin,
             "completion_tokens": tout,
             "total_tokens": tin + tout,
             "cost": 0.0042,
-            **({"server_tool_use_details": {"web_search_requests": native}} if native else {}),
+            **({"server_tool_use_details": {"web_search_requests": searched}} if searched else {}),
         },
     }
 

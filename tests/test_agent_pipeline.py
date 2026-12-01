@@ -3,7 +3,6 @@
 import asyncio
 import datetime as dt
 import json
-import re
 import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -13,7 +12,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic_ai.messages import ModelResponse, NativeToolCallPart, NativeToolReturnPart
 
-from agent import fetch, grounding, pipeline, runner, search, telemetry
+from agent import fetch, grounding, pipeline, runner, telemetry
 import carnets
 from tests import fakes
 
@@ -25,10 +24,6 @@ TITLES = [
     "Reprendre un agent sans dupliquer ses effets",
 ]
 URLS = [f"https://lab{i}.example.org/etude" for i in range(3)]
-
-
-async def duckduckgo(query: str) -> list[dict]:
-    return [{"href": u, "title": t, "body": f"{t}. Protocole et résultats."} for u, t in zip(URLS, TITLES, strict=True)]
 
 
 class Workflow(unittest.IsolatedAsyncioTestCase):
@@ -92,43 +87,14 @@ class Workflow(unittest.IsolatedAsyncioTestCase):
             ("anthropic", "claude-sonnet-5-5"),
             ("openrouter", "anthropic/claude-sonnet-5-5"),
             ("openrouter", "mistralai/mistral-large"),
-            ("ollama", "qwen3:14b"),
         ]:
-            with self.subTest(provider=provider, model=model), patch.object(search, "duckduckgo", duckduckgo):
+            with self.subTest(provider=provider, model=model):
                 self.env = {k: v for k, v in fakes.ENV.items() if not k.startswith("VEILLE_")}
                 self.env["VEILLE_MODEL"] = f"{provider}:{model}"
-                passage = await self.run_passage(re.sub(r"[^a-z0-9]+", "-", f"{provider}-{model}"))
+                passage = await self.run_passage(f"{provider}-{model.split('/')[-1].replace('.', '-')}")
                 self.assertEqual(passage.status, "a_relire", passage.error)
                 self.assertEqual(len(passage.items), 3)
                 self.assertFalse(passage.independent_critic)
-
-    async def test_local_model_needs_no_key_and_keeps_its_search_quota(self):
-        self.env = {"VEILLE_MODEL": "ollama:qwen3:14b", "VEILLE_BUDGET_RECHERCHES": "2"}
-        queries = []
-
-        async def engine(query):
-            queries.append(query)
-            return await duckduckgo(query)
-
-        with patch.object(search, "duckduckgo", engine):
-            passage = await self.run_passage(setup=lambda llm: setattr(llm, "searches", 3))  # 3 en parallèle
-        self.assertEqual(passage.status, "a_relire", passage.error)
-        self.assertEqual(len(queries), 2, "la troisième recherche est refusée")
-        details = passage.steps[0].details
-        self.assertEqual((details["recherches"], sorted(details["urls_vues"])), (2, URLS))
-        sent = [m["content"] for m in self.llm.calls["collecteur"][1]["body"]["messages"] if m["role"] == "tool"]
-        self.assertIn("<document_web", sent[0], "les extraits de recherche sont encadrés comme une donnée")
-        self.assertIn("Quota de recherches atteint", sent[2])
-
-    async def test_local_search_outage_is_a_failure(self):
-        async def down(query):
-            raise RuntimeError("202 Ratelimit")
-
-        self.env = {"VEILLE_MODEL": "ollama:qwen3:14b"}
-        with patch.object(search, "duckduckgo", down):
-            passage = await self.run_passage()
-        self.assertEqual(passage.status, "echec")
-        self.assertIn("aucune recherche web", passage.error)
 
     async def test_native_structured_output_is_requested(self):
         await self.run_passage()
