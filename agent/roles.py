@@ -13,7 +13,7 @@ from typing import Any
 import pydantic_ai
 from pydantic_ai import Agent, ModelRetry, NativeOutput, RunContext, ToolOutput
 from pydantic_ai.capabilities import RetryOnModelErrors
-from pydantic_ai.framing import register_tag, wrap
+from pydantic_ai.framing import wrap
 from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 
@@ -24,10 +24,10 @@ from .contracts import Collection, Draft, Review
 from .fetch import Page
 from .grounding import missing_excerpts, same_title
 from .models import web_search
+from .search import DOCUMENT
 
 pydantic_ai.BANNER_ENABLED = False
 PROMPTS = carnets.ROOT / "editorial"
-DOCUMENT = register_tag("document_web")
 MAX_TOKENS = {"collecteur": 6_000, "redacteur": 8_000, "critique": 3_000, "juge": 2_000}
 RETRY_DELAY = 2.0
 NO_DEPS = type(None)
