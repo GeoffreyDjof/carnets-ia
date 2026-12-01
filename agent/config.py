@@ -11,7 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 ROLES = ("collecteur", "redacteur", "critique")
 KEYS = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
-Provider = Literal["openai", "anthropic", "openrouter"]
+PROVIDERS = (*KEYS, "ollama")
+Provider = Literal["openai", "anthropic", "openrouter", "ollama"]
 
 
 class ConfigError(ValueError):
@@ -28,8 +29,8 @@ class ModelSpec(BaseModel):
     @classmethod
     def parse(cls, text: str) -> "ModelSpec":
         provider, _, name = text.strip().partition(":")
-        if provider not in KEYS or not name:
-            raise ConfigError(f"Modèle « {text} » invalide : écrire fournisseur:modèle avec {', '.join(KEYS)}.")
+        if provider not in PROVIDERS or not name:
+            raise ConfigError(f"Modèle « {text} » invalide : écrire fournisseur:modèle avec {', '.join(PROVIDERS)}.")
         return cls.model_validate({"provider": provider, "name": name})
 
     def __str__(self) -> str:
@@ -85,7 +86,8 @@ def load_budget(env: Mapping[str, str]) -> Budget:
 
 
 def require_keys(models: Mapping[str, ModelSpec], env: Mapping[str, str]) -> None:
-    missing = sorted({KEYS[spec.provider] for spec in models.values() if not env.get(KEYS[spec.provider])})
+    needed = {KEYS[spec.provider] for spec in models.values() if spec.provider in KEYS}
+    missing = sorted(key for key in needed if not env.get(key))
     if missing:
         raise ConfigError(f"Clé absente : {', '.join(missing)}. La fournir en secret, jamais dans Git.")
 

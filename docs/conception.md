@@ -25,7 +25,7 @@ Chaque fiche écartée garde son motif et l’étape qui l’a rejetée dans `pa
 - **Une panne n’est pas une abstention.** Une fiche en erreur est isolée des autres. Les 429, 5xx et timeouts sont relancés avec backoff, selon une seule politique : les relances des SDK sont désactivées. Un passage sans fiche à cause d’une panne finit en `echec`, pas en `sans_ajout`.
 - **Moindre privilège dans GitHub Actions.** Le job qui appelle les modèles n’a aucun droit d’écriture. Le job qui écrit n’a ni clé d’API ni dépendance tierce. L’édition est scellée par une empreinte SHA-256 au moment de la vérification, et seule la fusion humaine de la pull request publie.
 - **Traçabilité.** Le journal d’un passage consigne étapes, modèles, tokens, coût, URL consultées et motifs. Les traces OpenTelemetry couvrent les étapes, les lectures HTTP et les appels de modèles. Elles peuvent partir vers un collecteur OTLP. Les prompts n’y figurent que sur demande (`VEILLE_TRACE_CONTENU=1`).
-- **Fournisseur au choix pour chaque rôle** : OpenAI, Anthropic ou OpenRouter, par variable d’environnement.
+- **Fournisseur au choix pour chaque rôle** : OpenAI, Anthropic, OpenRouter ou un modèle local servi par Ollama, par variable d’environnement. Un modèle local n’a pas de recherche native : son collecteur cherche sur DuckDuckGo, avec le même quota, tenu par l’outil.
 
 ## Évaluation
 
@@ -57,7 +57,7 @@ Les contrôles du code avaient validé les extraits, les titres et les dates des
 
 ## Limites
 
-- **Recherche.** Elle dépend de l’outil natif du fournisseur. Elle n’est ni reproductible ni exhaustive, et le collecteur décrit lui-même sa couverture.
+- **Recherche.** Elle dépend de l’outil natif du fournisseur, ou de DuckDuckGo avec un modèle local. Elle n’est ni reproductible ni exhaustive, et le collecteur décrit lui-même sa couverture. DuckDuckGo peut refuser des requêtes trop nombreuses ou venues d’un serveur : la collecte échoue alors comme une panne.
 - **Pages lisibles.** Seul le HTML servi par le site est lu. Un PDF, ou une page dont le texte n’apparaît qu’après exécution de JavaScript, est rejeté. Le rédacteur ne reçoit que les 24 000 premiers caractères de la page.
 - **Titres.** La comparaison est heuristique (mêmes nombres, similarité d’au moins 0,85). Un titre légitimement reformulé peut être rejeté.
 - **Ancrage.** Le code prouve que les extraits existent, pas que le résumé en découle. Cette fidélité repose sur le critique et le juge, qui sont eux-mêmes des modèles.

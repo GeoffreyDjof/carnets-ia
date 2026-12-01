@@ -24,6 +24,8 @@ class Settings(unittest.TestCase):
         settings = load_settings({"VEILLE_MODEL": "anthropic:claude-sonnet-5-5", "ANTHROPIC_API_KEY": "k"})
         self.assertFalse(settings.independent_critic)
         self.assertTrue(load_settings(fakes.ENV).independent_critic)
+        local = load_settings({"VEILLE_MODEL": "ollama:qwen3:14b"}).models["critique"]
+        self.assertEqual((local.provider, local.name), ("ollama", "qwen3:14b"), "aucune clé pour un modèle local")
 
     def test_missing_key_or_model_fails_before_any_call(self):
         with self.assertRaisesRegex(ConfigError, "VEILLE_MODEL"):
