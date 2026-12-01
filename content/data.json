@@ -1,5 +1,260 @@
 [
   {
+    "id": "metr-autonomy-cost-human-time-frontier",
+    "title": "L’autonomie d’un agent se choisit sur une courbe qualité-coût-temps humain",
+    "originalTitle": "Measuring AI Uplift on a Fixed Research Task",
+    "source": "METR",
+    "url": "https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/",
+    "date": "2026-11-30",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Avancé",
+    "minutes": 14,
+    "summary": "METR compare, sur une même tâche d’optimisation de fine-tuning, des développeurs assistés par agent et des agents autonomes. Quatorze participants analysés ont travaillé huit heures avec l’un de deux modèles. Les estimations centrales donnent au modèle le plus récent environ 2,01× d’amélioration de runtime et 1,81× de vitesse pour atteindre la performance à huit heures de l’autre modèle, mais les deux intervalles de confiance à 95 % incluent l’absence d’effet. Le résultat transférable au MLOps tient surtout à la méthode : comparer une organisation humain-agent selon la qualité obtenue, le coût de calcul et le temps humain, puis chercher le budget où l’intervention humaine recommence à apporter de la valeur.",
+    "caveat": "Il s’agit d’une note pilote de METR, moins relue qu’un rapport formel. Les 14 participants analysés n’étaient pas des experts ML, la tâche se prêtait à des essais répétés, les agents autonomes et les participants n’utilisaient pas exactement le même harnais, et personne n’était incité à minimiser les dépenses. Les estimations de 2,01× et 1,81× ne sont pas statistiquement significatives. Elles ne démontrent pas qu’un modèle ou l’autonomie gagneraient sur d’autres tâches. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "L’étude a recruté 17 développeurs, en a exclu trois selon des critères décrits, puis a analysé sept participants par modèle sur une tâche fixe de huit heures ; ce petit échantillon impose de lire les chiffres comme des estimations pilotes.",
+      "À dépense de calcul comparable, les deux modèles sont proches ; l’avantage estimé du plus récent apparaît davantage quand le temps humain est valorisé, car il consomme plus de calcul pendant la même fenêtre active.",
+      "Sur les seuls frais de calcul, les agents autonomes progressent mieux aux faibles budgets : l’hybride dépasse l’autonome vers 350 dollars avec Opus 4.6, tandis qu’aucun croisement n’est observé avec Fable 5 jusqu’à 1 000 dollars. Salaires compris, l’hybride rejoint la performance finale de l’autonome vers 1 100 et 2 100 dollars respectivement."
+    ],
+    "application": {
+      "title": "Tracer une frontière d’escalade plutôt qu’imposer un mode unique",
+      "description": "Pour une factory agentique, traiter autonomie, assistance humaine et revue humaine comme trois configurations déployables. La promotion dépend d’une frontière combinant réussite, dépense de calcul, minutes humaines et conformité aux exigences, au lieu d’un score final isolé.",
+      "experiment": "Sélectionner 24 tickets comparables et les répartir aléatoirement entre agent autonome et agent avec deux créneaux d’intervention humaine. Mesurer chaque configuration à quatre plafonds de coût, rejouer chaque ticket trois fois et faire évaluer les livrables par des tests cachés et une revue aveugle.",
+      "metric": "Taux de réussite conforme, coût par ticket conforme, minutes humaines, temps calendaire, dispersion entre répétitions et budget auquel la configuration hybride dépasse durablement l’autonome."
+    },
+    "analogy": {
+      "title": "La boîte automatique et le pilote",
+      "text": "Sur une route simple, l’automatisme économise immédiatement de l’attention ; quand les décisions deviennent rares et coûteuses, le pilote reprend de la valeur. Il faut mesurer le point de bascule, pas choisir un conducteur par principe."
+    },
+    "glossary": [
+      {
+        "term": "Uplift",
+        "definition": "Gain de performance ou de productivité attribué à une assistance, estimé par comparaison avec une condition de référence."
+      },
+      {
+        "term": "Horizon de dépense",
+        "definition": "Budget maximal jusqu’auquel un agent autonome égale ou dépasse encore une configuration humain-agent."
+      },
+      {
+        "term": "Intervalle de confiance",
+        "definition": "Plage d’estimations compatibles avec les données selon un modèle statistique ; lorsqu’elle inclut l’absence d’effet, le gain observé reste incertain."
+      }
+    ],
+    "related": [
+      "metr-feedback-cost-swarm-boundary",
+      "hf-trained-swarm-budget-equality",
+      "two-ledger-agent-cost-attribution"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Fournit un protocole pour décider quand laisser l’agent poursuivre seul et quand acheter du jugement humain.",
+        "experiment": "Comparer autonomie et deux fenêtres d’intervention sur vingt-quatre tâches, trois répétitions et quatre plafonds de coût.",
+        "metric": "Réussite conforme, coût, minutes humaines et budget du point de croisement."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Permet de choisir le niveau de supervision par type de ticket à partir de mesures économiques et techniques.",
+        "experiment": "Établir une frontière de promotion par classe de changement et niveau de risque.",
+        "metric": "Coût par changement validé, temps de revue, retours arrière et dispersion des résultats."
+      }
+    ],
+    "addedAt": "2026-12-01T03:12:10.658Z",
+    "verifiedAt": "2026-12-01T03:12:10.658Z"
+  },
+  {
+    "id": "autofa-executable-failure-mode-library",
+    "title": "Un score d’évaluation n’indique pas quel composant réparer",
+    "originalTitle": "AutoFA: Towards Targeted AI Improvement",
+    "source": "NVIDIA",
+    "url": "https://huggingface.co/blog/nvidia/autofa",
+    "date": "2026-11-30",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 13,
+    "summary": "NVIDIA présente AutoFA, un outil open source qui analyse des trajectoires d’évaluation selon deux angles. Une classification descendante attribue à chaque échec une cause primaire liée au modèle, au harnais ou à la tâche et son grader. Une recherche ascendante propose puis code des détecteurs de mécanismes récurrents encore absents de la taxonomie. Sur 4 110 tentatives échouées de benchmarks visuels, les auteurs rapportent 31 modes d’échec jugés bons contre un pour un agent qui écrit ses détecteurs en un passage. Pour un système agentique, l’intérêt est opérationnel : transformer une campagne d’évaluation en bibliothèque versionnée de détecteurs rejouables, afin de suivre les causes plutôt que le seul taux d’échec.",
+    "caveat": "Le billet et l’outil viennent de NVIDIA. L’évaluation détaillée porte surtout sur quelques modèles et benchmarks, dont 4 110 échecs visuels ; elle ne prouve pas qu’une taxonomie ou un détecteur se transfère à un autre domaine. Une partie de l’adhérence repose sur un juge LLM échantillonné et les attributions causales restent des hypothèses à valider. Sur l’analyse groupée des quatre benchmarks, AutoFA et la baseline obtiennent le même score géométrique global de 0,75, avec des compromis différents. L’expérience MLOps proposée n’a pas été réalisée.",
+    "takeaways": [
+      "Chaque attribution descendante doit citer les événements de trace et les sorties du grader, s’abstenir si les preuves manquent, puis passer par une seconde revue qui peut la confirmer, la corriger ou la retirer.",
+      "Les détecteurs ascendants sont évalués par couverture, précision et adhérence : cette dernière vérifie que les trajectoires signalées manifestent réellement le mécanisme annoncé, pas seulement une corrélation avec l’échec.",
+      "Deux exemples montrent l’actionnabilité recherchée : un biais de convention explique 21 % des échecs CharXiv, tandis qu’une règle inventée absente de la spécification apparaît dans 9 à 10 échecs de chacun de trois modèles sur DeepSWE."
+    ],
+    "application": {
+      "title": "Faire du post-mortem d’évaluation un actif exécutable",
+      "description": "Après chaque campagne d’un agent RCA/SRE, relier les verdicts aux traces, attribuer la première erreur non récupérée, puis conserver les modes récurrents sous forme de détecteurs versionnés. Une nouvelle version du modèle ou du harnais doit rejouer cette bibliothèque avant promotion.",
+      "experiment": "Prendre 200 trajectoires synthétiques dont 80 échecs, faire annoter un échantillon par deux humains, puis comparer une taxonomie fixe à une boucle qui propose des détecteurs exécutables. Rejouer les détecteurs après une modification du harnais.",
+      "metric": "Précision, couverture, accord inter-annotateurs, adhérence des explications, part d’abstentions, stabilité entre versions et modes d’échec disparus, persistants ou nouveaux."
+    },
+    "analogy": {
+      "title": "Le voyant et la valise de diagnostic",
+      "text": "Le voyant moteur confirme qu’un trajet a mal fini ; la valise relie le symptôme à des événements précis et conserve des tests que le prochain modèle devra repasser."
+    },
+    "glossary": [
+      {
+        "term": "Mode d’échec",
+        "definition": "Mécanisme récurrent expliquant plusieurs trajectoires défaillantes et suggérant une intervention ciblée."
+      },
+      {
+        "term": "Adhérence",
+        "definition": "Part des exemples signalés qui présentent réellement le comportement décrit par le détecteur."
+      },
+      {
+        "term": "Taxonomie ascendante",
+        "definition": "Classification construite à partir de motifs observés dans les données plutôt qu’imposée entièrement avant l’analyse."
+      }
+    ],
+    "related": [
+      "trajectory-rca-origin-propagation-response",
+      "agent-detector-base-rate-transfer",
+      "mlflow-eval-lineage-digests"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Distingue une faiblesse du modèle d’un défaut de harnais, de tâche ou de grader et rend les causes rejouables.",
+        "experiment": "Comparer taxonomie fixe et découverte de détecteurs sur deux cents trajectoires annotées.",
+        "metric": "Précision, couverture, adhérence, abstentions et stabilité entre versions."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Transforme les échecs de tickets agentiques en tests de non-régression rattachés à une cause présumée.",
+        "experiment": "Rejouer les détecteurs avant et après une modification du harnais de livraison.",
+        "metric": "Modes persistants, nouveaux ou disparus et taux de régression après promotion."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Applique une discipline de RCA à la trajectoire elle-même en cherchant la première erreur dont le système ne récupère pas.",
+        "experiment": "Faire annoter à l’aveugle des trajectoires d’incidents synthétiques par deux humains et par AutoFA.",
+        "metric": "Accord sur l’origine, preuves citées, fausses attributions et taux d’abstention justifié."
+      }
+    ],
+    "addedAt": "2026-12-01T03:12:10.658Z",
+    "verifiedAt": "2026-12-01T03:12:10.658Z"
+  },
+  {
+    "id": "jams-decision-middleware-pareto-search",
+    "title": "Optimiser le middleware de décision peut compter autant que changer de modèle",
+    "originalTitle": "JAMS: Optimizing Training-Free Decision Models with Judge-Gated Agentic Middleware Search",
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2611.37474",
+    "date": "2026-11-27",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Avancé",
+    "minutes": 15,
+    "summary": "JAMS confie à un coding agent la recherche du programme qui transforme un petit modèle de langage en modèle de décision bornée. Un juge séparé rejette les programmes qui contournent le modèle, codent des règles propres aux tâches ou mémorisent des cas ; les candidats admis rejoignent une archive qualité-temps amorti. Une procédure découverte sur Qwen3.5-9B est ensuite gelée et appliquée à cinq modèles ouverts et six tâches inédites. Les auteurs rapportent un score moyen de 60,0 %, contre 51,9 % pour LLM2Jev, avec un temps amorti par question 5,3× inférieur à cette baseline sous 64 requêtes concurrentes. La leçon MLOps est de versionner et évaluer la procédure de décision comme un composant distinct du modèle et du prompt.",
+    "caveat": "Prépublication arXiv soumise le 27 novembre 2026 et non évaluée par les pairs. Les expériences portent sur des modèles ouverts de 4 à 9 milliards de paramètres, une recherche principale par modèle et douze tâches au total. Le juge a rejeté les 26 raccourcis du pilote, mais les auteurs précisent qu’il réduit sans éliminer le surapprentissage. Les résultats ne couvrent ni les décisions multi-tours, ni le multimodal, ni des modèles plus grands, et une procédure peut changer de comportement sur une nouvelle population. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "À modèle fixé, les sept procédures comparées font varier le score moyen de 13,9 à 34 points selon le modèle, et le temps par requête d’un facteur 10 à 18 : le middleware n’est donc pas un détail neutre.",
+      "Le juge reçoit le code, le contrat d’interface et les résultats de tests de perturbation, mais ni les données, ni les scores, ni le raisonnement du coding agent ; il cherche dix familles de raccourcis interdites.",
+      "La procédure retenue utilise entre un et sept appels, filtre de grands ensembles d’options avant de noter à nouveau une liste courte et atteint 60,0 % en moyenne sur les tâches inédites. Les 20,3 ms par question sous 64 requêtes concurrentes mesurent l’inverse du débit, pas la latence individuelle."
+    ],
+    "application": {
+      "title": "Compiler un routeur borné sous double gate",
+      "description": "Pour le routage d’outils ou la classification d’hypothèses RCA, autoriser un agent à proposer le middleware de décision. Un gate statique interdit les raccourcis et fuites, puis un gate empirique conserve uniquement les variantes sur la frontière qualité-latence-coût.",
+      "experiment": "Construire 300 cas de routage, séparer les familles d’incidents entre recherche et test, puis comparer une procédure fixe, un LLM génératif et une recherche agentique bornée sur deux petits modèles ouverts. Inclure des noms et ordres d’options perturbés.",
+      "metric": "Exactitude et calibration sur familles inédites, P95 de latence, appels modèle, coût, taux de raccourcis détectés, stabilité aux permutations et dérive après changement de modèle."
+    },
+    "analogy": {
+      "title": "Le moteur et la boîte de vitesses",
+      "text": "Deux véhicules peuvent partager le même moteur et pourtant accélérer, consommer et réagir différemment ; la transmission qui transforme la puissance en décision mérite son propre banc d’essai."
+    },
+    "glossary": [
+      {
+        "term": "Modèle de décision",
+        "definition": "Composant qui produit une distribution de probabilité sur un ensemble fini d’options plutôt qu’un texte libre."
+      },
+      {
+        "term": "Training-free",
+        "definition": "Méthode qui adapte l’usage d’un modèle sans modifier ses poids ni collecter un jeu d’entraînement dédié."
+      },
+      {
+        "term": "Frontière de Pareto",
+        "definition": "Ensemble des variantes pour lesquelles aucune autre n’améliore un objectif, comme la qualité, sans dégrader un autre, comme le temps amorti par question."
+      }
+    ],
+    "related": [
+      "hf-decision-model-contract",
+      "system1-schema-compiled-tool-calls",
+      "multi-agent-energy-pareto-gate"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Traite le routage et la vérification comme des décisions bornées dont le programme, le coût et la calibration sont versionnés.",
+        "experiment": "Comparer trois procédures de routage sur des familles inédites avec permutation des options.",
+        "metric": "Exactitude, calibration, P95, appels modèle et stabilité aux permutations."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Fournit une méthode pour rechercher automatiquement un gate rapide tout en interdisant les règles spécifiques aux tickets vus.",
+        "experiment": "Optimiser un classifieur de risque de changement puis le geler avant une évaluation cachée.",
+        "metric": "Faux négatifs critiques, latence, coût et raccourcis détectés."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de classer outils, hypothèses ou preuves dans un espace borné avec probabilités exploitables par le contrôleur.",
+        "experiment": "Évaluer un routeur d’outils sur des familles d’incidents absentes de la recherche.",
+        "metric": "Top-1, calibration, appels inutiles et erreurs de routage par famille."
+      }
+    ],
+    "addedAt": "2026-12-01T03:12:10.658Z",
+    "verifiedAt": "2026-12-01T03:12:10.658Z"
+  },
+  {
+    "id": "training-pipeline-stagewise-bottleneck-profile",
+    "title": "Le stockage n’est pas forcément le goulot d’étranglement d’un pipeline d’entraînement",
+    "originalTitle": "Anatomy of a Data Pipeline in Deep Learning Training",
+    "source": "arXiv",
+    "url": "https://arxiv.org/abs/2611.37532",
+    "date": "2026-11-27",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 13,
+    "summary": "Cette étude instrumente le chemin des données entre stockage et accélérateur pour 11 modèles ouverts couvrant NLP, vision, imagerie médicale et parole, avec PyTorch, GPU H100 et SSD NVMe. Dans ce banc, le stockage représente au plus 7 % de la latence par batch ; hors NLP, son débit brut dépasse le débit utile d’entraînement de 30 à 203×. Les goulots changent selon le domaine : le NLP est lié au calcul, tandis que le décodage atteint 83 % de la latence en imagerie médicale. L’apport MLOps tient à la méthode de diagnostic : mesurer chaque étage, les frontières d’époque, la mémoire hôte et les checkpoints avant de financer le composant le plus visible.",
+    "caveat": "Prépublication arXiv soumise le 27 novembre 2026 et non évaluée par les pairs. Les résultats viennent d’une plateforme centrée sur PyTorch, H100 et NVMe local ; ils ne couvrent pas directement le stockage objet, les systèmes de fichiers réseau, d’autres accélérateurs ni tous les formats de données. Les valeurs chiffrées décrivent les onze modèles et configurations testés et ne prouvent pas que le stockage est secondaire dans chaque environnement. L’expérience proposée n’a pas été réalisée.",
+    "takeaways": [
+      "Llama-3.2-3B lit moins de 50 KiB/s depuis le disque tout en occupant un H100, ce qui illustre qu’un modèle compute-bound peut rendre le débit de stockage presque hors sujet.",
+      "Augmenter le nombre de workers n’est pas gratuit : 48 processus de chargement ajoutent jusqu’à 137 GiB de mémoire hôte, tandis que certaines frontières d’époque bloquent l’entraînement jusqu’à 65 secondes.",
+      "Pour un checkpoint de 18 GiB toutes les 100 étapes, l’écriture asynchrone conserve 89 % du débit de référence, contre 70 % en synchrone ; le coût dépend donc du mode d’écriture autant que de la taille."
+    ],
+    "application": {
+      "title": "Imposer un profil de preuve avant tout changement de capacité",
+      "description": "Ajouter au pipeline d’entraînement un profil borné qui attribue la latence à la lecture, au décodage, aux transformations, à l’attente d’accélérateur, aux frontières d’époque et aux checkpoints. Une demande de stockage, de CPU ou de workers doit joindre ce profil et un contrefactuel mesuré.",
+      "experiment": "Sur un entraînement représentatif, exécuter une matrice courte avec 4, 8, 16 et 32 workers, cache froid puis chaud, checkpoint synchrone puis asynchrone. Limiter chaque cellule à 200 batches après échauffement et répéter trois fois.",
+      "metric": "Débit échantillons/s, temps GPU inactif, P50/P95 par étage, RAM hôte, durée des frontières d’époque, pause de checkpoint, coût par million d’échantillons et variance entre répétitions."
+    },
+    "analogy": {
+      "title": "Le quai, la cuisine et la salle",
+      "text": "Accélérer les camions n’aide pas un restaurant si les ingrédients attendent déjà en réserve et que le vrai retard vient de la préparation ou du changement de service."
+    },
+    "glossary": [
+      {
+        "term": "Pipeline de données",
+        "definition": "Chaîne qui lit, décode, transforme, regroupe et livre les exemples à l’accélérateur."
+      },
+      {
+        "term": "Frontière d’époque",
+        "definition": "Transition entre deux passages complets sur le jeu de données, susceptible d’introduire une synchronisation ou un rechargement."
+      },
+      {
+        "term": "Checkpoint asynchrone",
+        "definition": "Sauvegarde d’état effectuée en chevauchement avec l’entraînement afin de réduire la durée pendant laquelle le calcul attend l’écriture."
+      }
+    ],
+    "related": [
+      "pytorch-215-distributed-flight-recorder",
+      "nvidia-recovery-training-control-loop",
+      "modelless-tiered-preemption-state-contracts"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-01T03:12:10.658Z",
+    "verifiedAt": "2026-12-01T03:12:10.658Z"
+  },
+  {
     "id": "deepmind-proof-checked-agent-search",
     "title": "Un agent peut explorer librement si chaque découverte doit passer un vérificateur indépendant",
     "originalTitle": "Finding faster quantum algorithms with agents and formal verification",
