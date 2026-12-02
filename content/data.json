@@ -1,5 +1,176 @@
 [
   {
+    "id": "adk-sql-equivalence-counterfactual-fixtures",
+    "title": "Deux requêtes peuvent donner la même réponse par hasard",
+    "originalTitle": "Designing Custom Evaluation Metrics in ADK for NL2SQL Data Agents",
+    "source": "Google Cloud",
+    "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-custom-evaluation-metrics-in-adk-for-nl2sql-data-agents",
+    "date": "2026-12-01",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Google Cloud propose d’évaluer un agent qui génère du SQL en distinguant la séquence des appels d’outils, le résultat de la requête et la fidélité de la réponse rédigée. Pour comparer les résultats, le tutoriel apparie les colonnes sur leurs valeurs normalisées et compare des multisets de lignes. Il accepte ainsi certains écarts de présentation tout en conservant la multiplicité des lignes. En exploitation, la difficulté est de savoir quels écarts tolérer et de construire des jeux de données sur lesquels les erreurs de requête deviennent visibles.",
+    "caveat": "Tutoriel du fournisseur, sans gain mesuré sur un benchmark indépendant. L’égalité sur un nombre fini d’instantanés ne démontre pas l’équivalence de deux requêtes. Arrondir les nombres, projeter des colonnes ou ignorer le tri peut masquer un écart métier si le contrat le rend significatif. L’expérience proposée reste à réaliser.",
+    "takeaways": [
+      "Une comparaison textuelle brute pénalise des alias ou des formulations SQL équivalentes. L’évaluation gagne à comparer les sorties après exécution sur des données de test.",
+      "L’ordre des lignes mérite un contrôle lorsqu’un classement fait partie de la demande. Pour un résultat sans ordre attendu, comparer les fréquences conserve les doublons utiles.",
+      "La réponse rédigée peut contredire une table correcte. Le tutoriel propose un contrôle séparé de cette restitution, en complément du contrôle déterministe du résultat."
+    ],
+    "application": {
+      "title": "Évaluer une requête sur plusieurs instantanés synthétiques",
+      "description": "Dans un agent RCA en lecture seule, déclarer pour chaque requête les colonnes obligatoires, l’ordre attendu, les tolérances numériques et les colonnes supplémentaires autorisées. Produire ensuite un second jeu de données qui distingue des requêtes donnant la même réponse par coïncidence.",
+      "experiment": "Préparer 30 paires de requêtes et deux instantanés par paire. Mélanger variations valides et erreurs de jointure, de fenêtre temporelle ou de classement. Comparer égalité textuelle, verdict sur un instantané et verdict sur deux instantanés, avec des labels revus à l’aveugle.",
+      "metric": "Faux rejets de variantes valides, fausses acceptations de requêtes erronées, taux de coïncidences révélées par le second instantané et durée par évaluation."
+    },
+    "analogy": {
+      "title": "La caisse et le panier",
+      "text": "Deux achats peuvent afficher le même total quand les articles ont le même prix. Changer les prix des articles permet de vérifier que la caisse a enregistré le bon panier."
+    },
+    "glossary": [
+      {
+        "term": "Multiset",
+        "definition": "Collection qui conserve le nombre d’occurrences de chaque valeur sans imposer leur ordre."
+      },
+      {
+        "term": "Instantané de test",
+        "definition": "État figé et versionné des données utilisé pour rejouer une requête."
+      }
+    ],
+    "related": [
+      "agent-verifier-evidence-certificates",
+      "trace2eval-real-trace-benchmarks",
+      "aws-live-replay-evidence-drift"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Vérifie que les recherches de preuves respectent le périmètre et les fenêtres temporelles attendus sur plusieurs états plausibles.",
+        "experiment": "Ajouter des événements presque identiques de part et d’autre d’une frontière de temps.",
+        "metric": "Taux de filtres temporels erronés acceptés et événements utiles omis."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Transforme les règles d’égalité métier en tests rejouables en CI.",
+        "experiment": "Comparer trois évaluateurs sur un jeu versionné de requêtes valides et mutées.",
+        "metric": "Faux rejets, fausses acceptations et temps CI."
+      }
+    ],
+    "addedAt": "2026-12-02T03:00:47.964Z",
+    "verifiedAt": "2026-12-02T03:00:47.964Z"
+  },
+  {
+    "id": "dr-tulu-offline-search-distractor-transfer",
+    "title": "Un moteur de recherche simulé doit aussi savoir distraire l’agent",
+    "originalTitle": "Introducing DR Tulu 2: An open deep research agent trained in diverse simulated environments",
+    "source": "Ai2",
+    "url": "https://huggingface.co/blog/allenai/dr-tulu2",
+    "date": "2026-12-01",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "Ai2 entraîne DR Tulu 2 avec DR-Anything, une infrastructure qui prépare des questions, des critères de notation et un index de recherche local. L’index mélange documents utiles et pages récupérées pour des requêtes plausibles. Les auteurs comparent ensuite des entraînements sur les mêmes questions avec recherche locale ou web. Après 200 mises à jour, les scores moyens sur trois évaluations en ligne atteignent 38,2 et 35,4 respectivement. L’intérêt est de tester la fidélité du terrain d’entraînement jusque dans les résultats inutiles qu’un agent doit apprendre à écarter.",
+    "caveat": "Rapport technique et résultats produits par Ai2. La comparaison de transfert porte sur les tâches, les outils et les budgets testés. Les coûts de recherche seuls ne représentent pas le coût total du calcul ou de préparation des données. Les preuves accessibles dans un corpus d’incidents ont des propriétés différentes du web. L’expérience proposée reste à réaliser.",
+    "takeaways": [
+      "Le simulateur sert les documents localement via BM25. Les requêtes web nécessaires à la préparation du corpus font partie des coûts de constitution de cet environnement.",
+      "L’ablation sur BrowseComp favorise le corpus réaliste par rapport à des variantes fondées sur Wikipédia ou les seuls documents utiles. La sélection des distracteurs est donc une variable à instrumenter.",
+      "Ai2 rapporte que le modèle à quatre milliards de paramètres devance les systèmes ouverts comparés sur neuf des dix benchmarks. Neuf tests utilisent le web vivant et BrowseComp-Plus utilise un corpus figé."
+    ],
+    "application": {
+      "title": "Rejouer les investigations sur une archive avec des faux indices plausibles",
+      "description": "Préparer un environnement de recherche hors ligne constitué de runbooks versionnés et de faux voisins sémantiques, par exemple un ancien incident au symptôme similaire. Mesurer ce que le système gagne à apprendre à écarter ces pistes avant d’aller vers un corpus plus proche de la production.",
+      "experiment": "Construire 60 incidents de réglage et 40 incidents de test de familles distinctes. À partir du même modèle, ajuster deux stratégies de recherche sur les 60 cas, l’une avec seulement les preuves attendues et l’autre avec des documents concurrents et des versions périmées. Geler les stratégies et les comparer sur les 40 cas dans un corpus commun, avec budgets d’outils égaux et trois répétitions.",
+      "metric": "Exactitude de la cause, rappel des preuves attendues, part des citations périmées, nombre d’appels et coût par investigation étayée."
+    },
+    "analogy": {
+      "title": "Apprendre à chercher dans une vraie bibliothèque",
+      "text": "Avec les bons livres déjà posés sur la table, on apprend à lire. Avec un rayon contenant plusieurs ouvrages proches et d’anciennes éditions, on apprend aussi à chercher et à vérifier."
+    },
+    "glossary": [
+      {
+        "term": "BM25",
+        "definition": "Méthode de recherche lexicale qui pondère les mots de la requête selon leur fréquence et la longueur des documents."
+      },
+      {
+        "term": "Distracteur",
+        "definition": "Résultat apparemment pertinent qui ne fournit pas la preuve nécessaire pour résoudre le cas."
+      }
+    ],
+    "related": [
+      "synthapi-environment-diversity",
+      "trace2eval-real-trace-benchmarks",
+      "aws-live-replay-evidence-drift"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Ajoute la qualité et la difficulté du moteur de recherche aux variables du harnais à versionner.",
+        "experiment": "Faire varier la part et la ressemblance des distracteurs, à questions et budget constants.",
+        "metric": "Taux de réussite, rappel de citation exacte et appels jusqu’à la première preuve utile."
+      },
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de vérifier que l’agent sait différencier une preuve actuelle d’un incident ancien à symptôme similaire.",
+        "experiment": "Insérer un runbook périmé très proche de chaque preuve attendue dans un corpus de test.",
+        "metric": "Fréquence de citations périmées et exactitude du diagnostic."
+      }
+    ],
+    "addedAt": "2026-12-02T03:00:47.964Z",
+    "verifiedAt": "2026-12-02T03:00:47.964Z"
+  },
+  {
+    "id": "desktop-serving-replicas-vs-tensor-parallelism",
+    "title": "Avec deux machines d’inférence, répartir le modèle et répliquer le service répondent à deux charges différentes",
+    "originalTitle": "Benchmarking LLM Inference on Desktop-Scale NVIDIA Grace Blackwell Clusters",
+    "source": "Bhimani et al. · arXiv",
+    "url": "https://arxiv.org/abs/2611.20289",
+    "date": "2026-11-15",
+    "kind": "evergreen",
+    "category": "Infrastructure",
+    "level": "Avancé",
+    "minutes": 15,
+    "summary": "Cette prépublication compare l’inférence vLLM sur un ou deux DGX Spark connectés en RDMA. Elle couvre 17 checkpoints et distingue le parallélisme tensoriel, qui partage les calculs des couches, du parallélisme en pipeline, qui distribue les couches, et d’une paire théorique de répliques indépendantes. À faible concurrence, le parallélisme tensoriel favorise souvent le débit et le délai entre tokens. À forte concurrence, lorsque le modèle tient sur une machine, la réplication estimée offre souvent davantage de débit. La topologie se choisit sur un profil de charge et des objectifs de service mesurés.",
+    "caveat": "Prépublication non évaluée par les pairs. Résultats propres à vLLM, aux checkpoints et à l’interconnexion testés. La paire de répliques est déduite des mesures sur un nœud et suppose un équilibrage idéal, sans coût du routeur. Les différences de qualité liées à la précision doivent être évaluées séparément. L’expérience proposée reste à réaliser.",
+    "takeaways": [
+      "Comparé à une machine, le débit maximal médian est multiplié par 1,59 avec le parallélisme tensoriel sur deux machines, contre 1,39 pour le pipeline.",
+      "À 64 requêtes concurrentes, la paire de répliques estimée dépasse le débit du parallélisme tensoriel pour 11 des 13 checkpoints de la comparaison complète.",
+      "À concurrence identique, la configuration à une machine consomme moins d’énergie GPU par token que les configurations distribuées mesurées. L’étude ne mesure pas la consommation électrique du système entier."
+    ],
+    "application": {
+      "title": "Choisir la topologie sur du trafic interactif et des rafales",
+      "description": "Comparer deux répliques réellement équilibrées à un modèle partagé sur les mêmes machines. Utiliser une charge interactive et une charge par rafales, en fixant modèle, précision, versions du moteur et distributions de longueurs.",
+      "experiment": "Pour un modèle tenant sur chaque nœud, rejouer les deux charges avec un nœud, deux répliques et un modèle partitionné. Balayer les concurrences 1, 8 et 32 sur trois démarrages indépendants. Inclure une panne simulée de réplique et consigner le temps de retour au niveau de service attendu.",
+      "metric": "P95 du délai au premier token et entre tokens, requêtes conformes aux SLO par seconde, énergie système par réponse conforme si mesurable, et durée de dégradation après perte d’un nœud."
+    },
+    "analogy": {
+      "title": "Deux ateliers et une grande table",
+      "text": "Une commande trop grande exige parfois deux personnes autour de la même table. S’il arrive beaucoup de petites commandes, deux ateliers complets peuvent traiter davantage de clients en parallèle."
+    },
+    "glossary": [
+      {
+        "term": "Parallélisme tensoriel",
+        "definition": "Répartition des calculs et des paramètres d’une couche entre plusieurs accélérateurs."
+      },
+      {
+        "term": "Parallélisme en pipeline",
+        "definition": "Répartition des couches du modèle entre des étapes exécutées sur des accélérateurs différents."
+      },
+      {
+        "term": "Goodput",
+        "definition": "Débit utile qui ne compte que les requêtes satisfaisant les objectifs de service retenus."
+      }
+    ],
+    "related": [
+      "multi-agent-energy-pareto-gate",
+      "vllm-glm53-pcp-dcp",
+      "cross-platform-top1-reproducibility"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-02T03:00:47.964Z",
+    "verifiedAt": "2026-12-02T03:00:47.964Z"
+  },
+  {
     "id": "metr-autonomy-cost-human-time-frontier",
     "title": "L’autonomie d’un agent se choisit sur une courbe qualité-coût-temps humain",
     "originalTitle": "Measuring AI Uplift on a Fixed Research Task",
