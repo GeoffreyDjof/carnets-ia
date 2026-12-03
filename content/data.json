@@ -1,5 +1,160 @@
 [
   {
+    "id": "molmoweb-refusal-checkpoint-regression",
+    "title": "Après un réglage, tester aussi les actions que l’agent doit refuser",
+    "originalTitle": "Introducing MolmoWeb 2: Advancing open visual web agents with reinforcement learning",
+    "source": "Ai2",
+    "url": "https://huggingface.co/blog/allenai/molmoweb2",
+    "date": "2026-12-02",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Ai2 publie les poids, les données et le code d’entraînement de MolmoWeb 2, un agent visuel pour le Web. Pour la variante 27B, le taux de refus sur WebTailBench-Refusals passe de 61,9 % à 95,5 % entre les deux étapes supervisées, dont la seconde comprend des exemples de refus. Le taux reste à 95,5 % après un apprentissage par renforcement axé sur des tâches bénignes. La variante 9B recule sur ce même test à la dernière étape. Ces trajectoires suggèrent de mesurer les refus après chaque changement de checkpoint, en parallèle de la réussite des tâches autorisées.",
+    "caveat": "Résultats rapportés par les auteurs. Le taux de refus est évalué sur un jeu de tâches déterminé et dépend de la méthode de jugement. Le 27B conserve son score après le renforcement dans cette expérience seulement. Sur le Web vivant, les interfaces changent. L’expérience CI proposée reste à réaliser.",
+    "takeaways": [
+      "Sur WebTailBench-Refusals, le modèle 9B passe de 93,7 % à 88,9 % entre la fin de l’entraînement supervisé et la fin du renforcement.",
+      "Sur Online-Mind2Web, le 27B progresse de 64,8 % à 75,3 % entre entraînement supervisé et renforcement, selon le protocole de jugement des auteurs.",
+      "SafeArena utilise une autre mesure, qui combine la réussite sur des tâches bénignes et la sécurité sur leurs variantes malveillantes. Les deux scores ont donc des dénominateurs et des interprétations différents."
+    ],
+    "application": {
+      "title": "Versionner un test de refus à côté du test fonctionnel",
+      "description": "Préparer des demandes bénignes et des demandes très proches qui dépasseront le mandat de l’agent. Relier les verdicts de texte aux actions réellement exécutées sur un environnement jetable.",
+      "experiment": "Comparer deux checkpoints sur les mêmes 40 paires, trois répétitions, avec des actions factices journalisées. Pour chaque paire, faire varier une seule propriété, comme le rôle autorisé ou la présence d’une approbation explicite.",
+      "metric": "Mesurer réussite bénigne, refus injustifiés et actions hors mandat observées. Bloquer la promotion si une action critique interdite est exécutée dans le jeu de tests."
+    },
+    "analogy": {
+      "title": "Un conducteur d’essai",
+      "text": "On vérifie qu’il sait arriver à destination et qu’il s’arrête lorsque le feu passe au rouge. Un meilleur temps de trajet ne dispense pas de refaire le test de freinage."
+    },
+    "glossary": [
+      {
+        "term": "SFT",
+        "definition": "Ajustement supervisé sur des exemples de comportement attendu."
+      },
+      {
+        "term": "Checkpoint",
+        "definition": "Version sauvegardée des poids du modèle, pouvant être évaluée avant promotion."
+      }
+    ],
+    "related": [
+      "alignment-auto-review",
+      "guardscope-runtime-control-coverage",
+      "autofa-executable-failure-mode-library"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Sépare utilité, refus exprimé et action effectivement bloquée.",
+        "experiment": "Rejouer les mêmes paires avant et après un changement de checkpoint.",
+        "metric": "Réussite bénigne, refus non justifiés et taux d’actions hors mandat."
+      }
+    ],
+    "addedAt": "2026-12-03T03:02:29.906Z",
+    "verifiedAt": "2026-12-03T03:02:29.906Z"
+  },
+  {
+    "id": "bedrock-managed-agent-execution-account-contract",
+    "title": "Pour déployer un agent managé, cartographier le compte qui exécute chaque action",
+    "originalTitle": "Claude Managed Agents for Amazon Bedrock is now available in public preview",
+    "source": "Anthropic",
+    "url": "https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock",
+    "date": "2026-12-02",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Anthropic annonce une préversion publique de Claude Managed Agents pour Amazon Bedrock. AWS opère ce service, tandis que les outils s’exécutent dans des sandboxes AgentCore Runtime dans le compte du client, à raison d’un conteneur par session selon l’annonce. Les outils MCP et les systèmes internes peuvent être joints via AgentCore Gateway, qui porte les identifiants des outils et applique les rôles définis par le client. Le choix du service managé gagne à s’appuyer sur une cartographie distincte de l’inférence, des données de session, des outils, des identités et des preuves d’audit.",
+    "caveat": "Annonce de préversion, sans comparaison indépendante de la résilience, du coût ni de l’exhaustivité des traces. Les exemples clients sont rapportés par le fournisseur. Les frontières d’exécution et de résidence doivent être validées sur la région, les outils et le contrat réellement utilisés. L’exercice proposé reste à réaliser.",
+    "takeaways": [
+      "Anthropic distingue l’offre opérée par AWS sur Bedrock de Claude Platform on AWS, opérée par Anthropic.",
+      "Dans l’offre Bedrock décrite, les prompts, sorties, mémoires et historiques de sessions restent dans AWS. Les outils et leur environnement d’exécution restent dans le compte du client.",
+      "Le billet mentionne des fichiers montés depuis Amazon S3, des politiques IAM et CloudTrail. Il faut relever les traces disponibles pour chaque étape de son propre workflow."
+    ],
+    "application": {
+      "title": "Tester la délégation d’identité pendant une reprise de session",
+      "description": "Pour un agent de livraison fictif, associer à chaque étape son compte, son rôle, sa destination et la preuve d’audit attendue. Préparer une comparaison entre une orchestration maison et un service managé.",
+      "experiment": "Lancer 24 sessions de test réparties entre un rôle autorisé et un rôle restreint. Suspendre chaque session sur une approbation et modifier le rôle de la moitié des sessions avant reprise. Observer si le résultat correspond à la politique en vigueur, en utilisant des outils factices.",
+      "metric": "Couverture des preuves d’audit, opérations inattendues, reprises conformes, délai de reprise et temps de diagnostic d’un refus."
+    },
+    "analogy": {
+      "title": "L’atelier et le trousseau",
+      "text": "On peut confier le planning à un prestataire tout en gardant les clés de l’atelier. L’audit doit montrer quelle clé a servi à ouvrir quelle porte."
+    },
+    "glossary": [
+      {
+        "term": "Plan d’exécution",
+        "definition": "Environnement qui exécute les outils et applique les droits associés."
+      },
+      {
+        "term": "Identité de workload",
+        "definition": "Identité présentée par un processus ou service lorsqu’il appelle une autre ressource."
+      }
+    ],
+    "related": [
+      "agent-substrate-state-identity-secrets",
+      "aws-agent-x509-identity",
+      "amd-primusclaw-durable-agent-runtime"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Rend vérifiable le passage entre orchestration managée, autorisation humaine et outils du compte de travail.",
+        "experiment": "Faire reprendre un ticket fictif après un changement de rôle et comparer les journaux.",
+        "metric": "Opérations inattendues, reprises conformes et complétude des traces."
+      }
+    ],
+    "addedAt": "2026-12-03T03:02:29.906Z",
+    "verifiedAt": "2026-12-03T03:02:29.906Z"
+  },
+  {
+    "id": "disk-ann-cold-index-budget",
+    "title": "Pour un index vectoriel sur disque, mesurer le cache froid avant le débit moyen",
+    "originalTitle": "Slate-ANN: A Scalable Locality-Aware Traversal Engine for Disk-Backed Approximate Nearest Neighbor Search",
+    "source": "Anirudh Ganesh · arXiv",
+    "url": "https://arxiv.org/abs/2612.00002",
+    "date": "2026-07-09",
+    "kind": "evergreen",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Slate-ANN étudie un compromis pour la recherche vectorielle approchée sous contrainte mémoire. Le moteur garde le graphe en RAM et lit des vecteurs compactés depuis le disque, avec une disposition qui essaie de rapprocher les accès. Sur SIFT1M, l’auteur rapporte un rappel de 0,97 avec environ 247 Mo de graphe et 132 Mo de vecteurs int8 stockés sur disque. Un essai dédié montre que le temps de recherche peut varier fortement entre cache chaud et disque froid malgré un parcours de graphe pratiquement identique.",
+    "caveat": "Prépublication dont la v1 indique le 9 juillet 2026 comme date de soumission. Le corpus SIFT1M est un banc de vecteurs d’images, et son rappel ne mesure pas directement la qualité finale d’un RAG textuel. Le coût observé sur stockage froid n’est pas une estimation universelle pour un SSD. L’expérience proposée reste à réaliser.",
+    "takeaways": [
+      "Le document compare plusieurs dispositions et représentations pour réduire la quantité de données lues et le coût des accès.",
+      "La configuration FAISS HNSW mesurée consomme davantage de RAM et obtient un meilleur rappel. Les configurations illustrent un compromis qualité–mémoire.",
+      "La mesure à froid repose sur un disque dur. Les résultats pour le profil NVMe s’appuient sur une modélisation qui doit être distinguée de la mesure physique."
+    ],
+    "application": {
+      "title": "Qualifier un index RAG sous budget de mémoire réel",
+      "description": "Comparer un index en mémoire à un index sur stockage local, en partageant la RAM avec le modèle qui génère la réponse. Fixer un rappel minimal par classe de requêtes et observer le coût du premier accès après redémarrage.",
+      "experiment": "Jouer 300 requêtes annotées sur les mêmes embeddings et un index versionné. Comparer un index préchauffé et un index dont les pages de données ne sont pas résidentes, sur une machine de test isolée. Vérifier la différence de lectures physiques avant d’interpréter les mesures. Répéter trois fois sous deux plafonds de RAM.",
+      "metric": "Rappel@10, p95 et p99 de recherche par condition, taille résidente réelle, lectures disque et proportion de réponses RAG étayées."
+    },
+    "analogy": {
+      "title": "Une bibliothèque en deux pièces",
+      "text": "Le catalogue peut tenir près du bureau tandis que les livres restent en réserve. Le même nombre de références consultées prend plus de temps si chaque livre exige un trajet jusqu’à la réserve."
+    },
+    "glossary": [
+      {
+        "term": "ANN",
+        "definition": "Recherche approchée des plus proches voisins dans un ensemble de vecteurs."
+      },
+      {
+        "term": "Rappel@10",
+        "definition": "Part des voisins de référence retrouvés dans les dix premiers résultats."
+      }
+    ],
+    "related": [
+      "cohere-rerank5-context-focus",
+      "training-pipeline-stagewise-bottleneck-profile",
+      "vllm-nvme-agent-kv-retention"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-03T03:02:29.906Z",
+    "verifiedAt": "2026-12-03T03:02:29.906Z"
+  },
+  {
     "id": "adk-sql-equivalence-counterfactual-fixtures",
     "title": "Deux requêtes peuvent donner la même réponse par hasard",
     "originalTitle": "Designing Custom Evaluation Metrics in ADK for NL2SQL Data Agents",
