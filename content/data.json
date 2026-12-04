@@ -1,5 +1,112 @@
 [
   {
+    "id": "hatchery-event-log-query-time-memory",
+    "title": "Garder les traces pour répondre à la question qu’on n’avait pas prévue",
+    "originalTitle": "The bitter lesson for agent memory",
+    "source": "Hatchery",
+    "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+    "date": "2026-12-02",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "Hatchery compare une mémoire consultée à la demande à des systèmes qui extraient ou résument les faits en amont. L’agent interroge un journal d’événements en lecture seule avec SQL et la recherche textuelle FTS5. Cette approche obtient 79,8 % sur LongMemEval V2, contre 81,2 % pour AgentRunbook-C, qui recherche lui aussi dans des transcriptions. Sur les 40 épisodes de la suite d’exploration SQL de Continual Learning Bench, ajouter un wiki de consolidation aide plusieurs modèles, avec peu ou pas de gain observé sur les modèles les plus forts testés. Pour un agent RCA, le choix à évaluer est le moment où l’on résume une preuve et la possibilité de remonter à l’événement dont elle est issue.",
+    "caveat": "Billet de l’équipe qui développe l’approche et comparaisons dont certaines références sont autodéclarées. Les auteurs ont réglé leurs consignes sur 20 questions de BEAM-100K. L’expérience sur la consolidation porte sur une seule suite de 40 épisodes SQL et peu de répétitions par configuration. Un journal de production demande une politique de rétention, de filtrage et d’accès. L’expérience proposée reste à réaliser.",
+    "takeaways": [
+      "Le journal est la référence consultable. Une vue dérivée peut accélérer une recherche fréquente si elle conserve la référence aux événements sources.",
+      "Évaluer séparément le rappel d’un fait et le transfert d’une procédure vers une nouvelle situation. Une mémoire peut bien retrouver un détail et mal appliquer sa leçon après une migration.",
+      "Le gain marginal des notes consolidées dépend ici du modèle et du jeu d’évaluation. Tester d’abord un journal interrogeable donne une référence avant d’investir dans la consolidation."
+    ],
+    "application": {
+      "title": "Mesurer quand le journal doit reprendre la main",
+      "description": "Pour un agent RCA en lecture seule, conserver des événements d’incidents synthétiques avec date, type et identifiant de preuve. Comparer les résumés seuls, la recherche dans le journal seul et un index de résumés pointant vers le journal.",
+      "experiment": "Préparer 40 questions de test après avoir figé les résumés initiaux. Inclure des changements de version, des événements contradictoires et des détails peu saillants. Rejouer les trois configurations avec le même modèle et le même budget maximal d’outils, sur trois répétitions.",
+      "metric": "Taux de réponse correcte avec citation exacte, rappel des événements rares, références périmées, coût par réponse étayée et p95 de bout en bout."
+    },
+    "analogy": {
+      "title": "Le dossier et ses pièces",
+      "text": "Le sommaire conduit vite au bon chapitre. Si la question porte sur une heure précise ou sur deux témoignages qui se contredisent, les pièces datées permettent de reprendre l’enquête."
+    },
+    "glossary": [
+      {
+        "term": "FTS5",
+        "definition": "Module SQLite de recherche plein texte permettant de trouver et classer des passages."
+      },
+      {
+        "term": "Vue dérivée",
+        "definition": "Représentation construite à partir d’événements sources, par exemple un index ou un résumé relié aux preuves."
+      }
+    ],
+    "related": [
+      "wikitrace-evidence-linked-agent-memory",
+      "anthropic-agent-memory-hierarchy",
+      "aws-live-replay-evidence-drift"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de vérifier un fait ancien ou contredit dans un journal d’incidents daté.",
+        "experiment": "Poser des questions rétrospectives sur des faits omis des résumés initiaux.",
+        "metric": "Réponses correctes étayées et citations de preuves périmées."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Donne une base pour mesurer la valeur d’un wiki ou d’un index au-dessus des événements.",
+        "experiment": "Comparer journal et journal plus index avec un budget identique.",
+        "metric": "Rappel, délai p95 et coût par réponse étayée."
+      }
+    ],
+    "addedAt": "2026-12-04T03:08:18.335Z",
+    "verifiedAt": "2026-12-04T03:08:18.335Z"
+  },
+  {
+    "id": "gke-control-plane-burst-batch-readiness",
+    "title": "Une rafale de jobs ML se mesure jusqu’au premier batch utile",
+    "originalTitle": "Announcing GKE self-service scaling to 5,000 nodes, in five minutes or less",
+    "source": "Google Cloud",
+    "url": "https://cloud.google.com/blog/products/containers-kubernetes/fast-self-service-gke-scaling-to-5000-nodes",
+    "date": "2026-12-03",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 11,
+    "summary": "Google Cloud décrit les changements qui permettent à GKE d’augmenter rapidement la taille d’un cluster. Le dimensionnement du plan de contrôle tient compte des huit derniers jours, une configuration à haut débit de Pods s’active au-delà de 1 000 nœuds, et des changements réduisent le délai de mise à disposition des nœuds. Pour des jobs ML par vagues, ce cas montre pourquoi il faut mesurer séparément l’attente de capacité, le placement des Pods et la disponibilité réelle des données et des accélérateurs.",
+    "caveat": "Annonce fournisseur. Les cinq minutes décrivent une capacité annoncée pour GKE et ne garantissent pas la disponibilité de GPU, les quotas, le démarrage de jobs sur toute topologie ni le délai jusqu’au traitement utile. L’expérience proposée reste à réaliser.",
+    "takeaways": [
+      "Une pointe hebdomadaire peut nécessiter un plan de contrôle dimensionné même quand le cluster de travail a rétréci entre deux exécutions.",
+      "Google relève que l’anti-affinité entre Pods peut ralentir la planification et l’autoscaler à grande échelle. Tester le coût des contraintes sur les manifests réellement déployés.",
+      "La durée annoncée concerne la montée en capacité du cluster. Le temps jusqu’au premier batch s’observe en aval et inclut le démarrage du conteneur et la préparation des données."
+    ],
+    "application": {
+      "title": "Budgéter chaque étape d’une montée en charge ML",
+      "description": "Tracer chaque job depuis sa soumission jusqu’au premier batch traité. Séparer attente du nœud, placement du Pod, téléchargement d’image, chargement des données et initialisation du modèle.",
+      "experiment": "Dans un cluster de test avec quota connu, soumettre trois rafales identiques de jobs de traitement batch avec une capacité de départ minimale et trois avec une petite réserve préchauffée. Garder les mêmes images, contraintes et données. Prolonger la mesure jusqu’à la fin des jobs.",
+      "metric": "P50 et p95 jusqu’au premier batch utile, temps dans chaque étape, taux de jobs démarrés avant l’échéance et coût total par job terminé."
+    },
+    "analogy": {
+      "title": "De l’ouverture à la première commande",
+      "text": "Un restaurant peut ouvrir une nouvelle salle rapidement. Le temps jusqu’au premier plat dépend aussi de l’accueil, de la cuisine et de la disponibilité des ingrédients."
+    },
+    "glossary": [
+      {
+        "term": "Plan de contrôle",
+        "definition": "Services Kubernetes qui enregistrent l’état du cluster, prennent les décisions de placement et pilotent les contrôleurs."
+      },
+      {
+        "term": "Premier batch utile",
+        "definition": "Premier lot effectivement traité par le job, mesuré après son initialisation."
+      }
+    ],
+    "related": [
+      "cncf-ai-kubernetes-autoscaling",
+      "training-pipeline-stagewise-bottleneck-profile",
+      "sagemaker-autoscaling-update-order"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-04T03:08:18.335Z",
+    "verifiedAt": "2026-12-04T03:08:18.335Z"
+  },
+  {
     "id": "molmoweb-refusal-checkpoint-regression",
     "title": "Après un réglage, tester aussi les actions que l’agent doit refuser",
     "originalTitle": "Introducing MolmoWeb 2: Advancing open visual web agents with reinforcement learning",
