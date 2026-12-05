@@ -1,5 +1,109 @@
 [
   {
+    "id": "serving-trace-dependencies-deployment-ranking",
+    "title": "Un benchmark de requêtes peut choisir le mauvais déploiement",
+    "originalTitle": "When Does a Cheaper LLM Serving Benchmark Pick the Wrong Deployment? A Preregistered Test Across Models and Engines",
+    "source": "Prashant Kumar Pathak · arXiv",
+    "url": "https://arxiv.org/abs/2612.04608",
+    "date": "2026-12-02",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Pathak compare trois façons de classer des configurations de serving : tester le workflow réel, rejouer les appels avec leurs dépendances ou rejouer chaque requête indépendamment. Sur des chaînes de raisonnement évaluées avec GSM8K, aplatir les appels raccourcit artificiellement le délai de certaines tâches et peut mettre à égalité des configurations qui divergent en exécution réelle. Pour Qwen, le pire choix parmi ces ex æquo coûte jusqu’à 23,8 points sur vLLM et 30,8 points sur SGLang à une échéance précise de 45,4 secondes. L’hypothèse préenregistrée d’une perte moyenne supérieure à cinq points aux échéances signalées n’est établie sur aucun des deux moteurs. Rejouer les dépendances a coûté 5 % de temps GPU supplémentaire par rapport au rejeu aplati dans ce protocole.",
+    "caveat": "Prépublication avec deux modèles de 7 milliards de paramètres, trois couples modèle-moteur et un seul type de GPU. Le pic dépend du délai retenu et du départage le plus défavorable. L’analyse après coup par départage aléatoire ou favorable à la configuration par défaut donne 1,9 à 2,4 points de perte moyenne pour Qwen aux échéances signalées. Aucun excès positif n’est observé pour Mistral dans l’analyse principale. La référence en exécution réelle reste une estimation propre aux tâches et charges testées.",
+    "takeaways": [
+      "Mesurer la proportion de tâches correctes rendues avant l’échéance. Le débit par appel peut rester fidèle alors que le temps de bout en bout devient trompeur.",
+      "Fixer le délai de service et la règle de départage avant le test. Le maximum observé parmi les ex æquo décrit une situation plus défavorable que les moyennes obtenues avec les règles de départage testées après coup.",
+      "Vérifier sur des tâches tenues à l’écart si le benchmark sélectionne une bonne configuration. Rejouer l’ordre des appels et leurs dépendances peut suffire à retrouver des écarts de temps que le rejeu indépendant efface."
+    ],
+    "application": {
+      "title": "Évaluer le banc d’essai qui choisit la configuration",
+      "description": "Sur un workflow synthétique de revue de code en trois appels dépendants, comparer six configurations de serving. Figer les échéances et une règle de départage par coût avant de mesurer.",
+      "experiment": "Enregistrer un lot de calibration, puis classer les configurations avec les mêmes traces en deux modes, requêtes indépendantes et rejeu avec dépendances. Exécuter le workflow réel pour chaque configuration sur un autre lot, à charge nominale puis proche de la saturation. Répéter trois fois avec les mêmes arrivées.",
+      "metric": "Écart en points de réussite dans les délais entre la configuration choisie et la meilleure candidate mesurée en exécution réelle, à chaque charge. Relever aussi le coût GPU du banc et la proportion de départages. Déclencher une revue au-delà de cinq points de perte sur un lot de confirmation."
+    },
+    "analogy": {
+      "title": "Le temps d’une correspondance",
+      "text": "Chronométrer les deux trajets d’un voyage comme s’ils pouvaient démarrer en même temps fait disparaître la correspondance. Pour choisir un itinéraire, l’ordre des départs et le délai d’arrivée comptent autant que la vitesse de chaque trajet."
+    },
+    "glossary": [
+      {
+        "term": "Trace aplatie",
+        "definition": "Trace rejouée sous forme de requêtes indépendantes, sans reproduire leurs relations de précédence et attentes."
+      },
+      {
+        "term": "Préenregistrement",
+        "definition": "Fixation préalable d’hypothèses et de règles de mesure avant l’analyse du jeu de confirmation."
+      }
+    ],
+    "related": [
+      "llm-serving-config-controlled-benchmark",
+      "aws-live-replay-evidence-drift",
+      "desktop-serving-replicas-vs-tensor-parallelism"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Une CI qui évalue des appels isolés peut promouvoir une configuration qui dégrade la revue complète, où plusieurs appels se succèdent.",
+        "experiment": "Ajouter un contrôle sur les tâches de revue terminées correctement avant l’échéance, à partir de traces synthétiques de plusieurs étapes.",
+        "metric": "Perte de réussite dans les délais du choix issu du banc simplifié, mesurée sur un lot indépendant."
+      }
+    ],
+    "addedAt": "2026-12-05T03:01:59.221Z",
+    "verifiedAt": "2026-12-05T03:01:59.221Z"
+  },
+  {
+    "id": "cadence-speculative-decoding-shared-batch",
+    "title": "Décodage spéculatif : mesurer qui ralentit dans le lot",
+    "originalTitle": "Cadence: Regulating the Speculation Externality in LLM Serving",
+    "source": "Swapnil Gandhi et Christos Kozyrakis · arXiv",
+    "url": "https://arxiv.org/abs/2612.04294",
+    "date": "2026-12-02",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 13,
+    "summary": "Le décodage spéculatif propose plusieurs jetons que le modèle cible vérifie ensemble. Dans un lot partagé, cette vérification peut allonger l’itération pour toutes les requêtes. Le gain profite surtout à celles dont les propositions sont acceptées. Cadence borne la durée de l’itération en fonction de la requête la plus contrainte, puis répartit les jetons proposés dans le budget restant. Sur Qwen3-32B pendant la phase de forte charge du scénario publié, les auteurs obtiennent 1,30 fois le débit du décodage autorégressif et 1,26 fois celui du décodage spéculatif SGLang de référence. La part de requêtes dont le temps de décodage se dégrade par rapport à la référence autorégressive calculée dans l’étude passe de 31,4 % avec cette politique SGLang à 0,53 % avec Cadence.",
+    "caveat": "Prépublication. Les chiffres cités concernent la phase de forte charge d’un scénario donné. La référence par requête estime un temps de décodage autorégressif aux tailles de lots observées dans le scénario. Elle diffère d’un objectif utilisateur mesuré du premier au dernier octet, attente comprise. Il faut recalibrer les conditions de vérification si le matériel, le modèle, le moteur ou le mélange de requêtes évolue.",
+    "takeaways": [
+      "Suivre le débit et la latence des différentes cohortes. Un gain agrégé peut venir de requêtes faciles à accélérer pendant que les autres attendent la vérification.",
+      "Mesurer le coût de vérification à plusieurs tailles de lots. Le budget disponible pour proposer des jetons dépend de la charge et du temps d’itération.",
+      "Distinguer le temps de décodage après admission, l’attente dans la file et le délai de bout en bout. L’expérience mesure ces effets à des niveaux différents."
+    ],
+    "application": {
+      "title": "Tester le décodage sur un mélange de charges",
+      "description": "Construire deux cohortes de prompts synthétiques dont les taux d’acceptation sont différents, mesurés sur une trace de calibration. Définir un objectif de latence par cohorte avant de modifier la politique.",
+      "experiment": "Rejouer les mêmes arrivées et limites de génération, avec 0 %, 25 % puis 75 % de requêtes à faible taux d’acceptation. Comparer le décodage autorégressif, une profondeur spéculative fixe et une politique à budget variable si le moteur le permet. Faire cinq répétitions pour chaque mélange en incluant une rafale.",
+      "metric": "Débit de jetons des requêtes qui respectent leur objectif de service, p95 de l’intervalle entre jetons par cohorte, p95 du délai complet et coût GPU par requête dans les délais. Retenir une politique seulement si le débit utile augmente et si aucun p95 par cohorte ne dépasse de plus de 5 % la référence autorégressive."
+    },
+    "analogy": {
+      "title": "Une file d’embarquement",
+      "text": "Contrôler plusieurs pièces à la fois accélère le passage des voyageurs qui ont tout préparé. Si la porte attend la fin de chaque contrôle du groupe, un contrôle long retarde aussi les autres. Le budget fixe le temps que le groupe peut y consacrer."
+    },
+    "glossary": [
+      {
+        "term": "Décodage spéculatif",
+        "definition": "Technique qui propose une suite de jetons et demande au modèle cible d’en vérifier plusieurs en une seule passe."
+      },
+      {
+        "term": "Itération de décodage",
+        "definition": "Étape du moteur qui fait progresser les requêtes présentes dans un lot partagé."
+      },
+      {
+        "term": "Débit utile",
+        "definition": "Débit comptant seulement les jetons issus de requêtes qui satisfont le seuil de service retenu."
+      }
+    ],
+    "related": [
+      "desktop-serving-replicas-vs-tensor-parallelism",
+      "vllm-glm53-pcp-dcp"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-05T03:01:59.221Z",
+    "verifiedAt": "2026-12-05T03:01:59.221Z"
+  },
+  {
     "id": "hatchery-event-log-query-time-memory",
     "title": "Garder les traces pour répondre à la question qu’on n’avait pas prévue",
     "originalTitle": "The bitter lesson for agent memory",
