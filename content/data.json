@@ -1,5 +1,116 @@
 [
   {
+    "id": "langgraph-execution-control-deployment-boundaries",
+    "title": "Dans un système multi-agent, qui choisit la suite et où s’exécute-t-elle ?",
+    "originalTitle": "Are They Really Multi-Agent? Architectures, Claims, and Containers in LangGraph Systems",
+    "source": "Meriem Mastouri, Emna Ksontini et Amine Barrak · arXiv",
+    "url": "https://arxiv.org/abs/2612.05071",
+    "date": "2026-12-03",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Les auteurs analysent 443 projets LangGraph publics dotés d’artefacts de déploiement. Ils comptent les unités dont le modèle choisit la prochaine action et suivent les sous-graphes, nœuds et outils appelés. Avec cette définition, 67,3 % des projets sont des workflows fixes ou des applications à agent unique. Parmi les 359 projets qui annoncent une architecture pour leur propre système, 40,7 % revendiquent davantage d’agents que les auteurs n’en identifient. Seulement trois des 443 projets livrent une configuration où un rôle d’agent dispose de son propre conteneur. L’étude distingue ainsi la décision, les appels imbriqués et les frontières de déploiement.",
+    "caveat": "Prépublication fondée sur une lecture principalement statique de dépôts Python LangGraph publics, avec au moins six étoiles et des fichiers de déploiement. Les composants effectivement lancés en production et leurs permissions ne sont pas observés. Le comptage dépend de la définition retenue et du classement de cas ambigus.",
+    "takeaways": [
+      "Inventorier les décisions confiées au modèle. Une étape qui produit du texte et une étape qui choisit l’action suivante ont des rôles opérationnels différents.",
+      "Regarder au-delà du graphe principal. Un nœud peut lancer un sous-graphe ou un outil dont le comportement agentique n’apparaît pas dans la vue d’ensemble.",
+      "Vérifier sur le déploiement de test quels composants redémarrent ensemble. Le nombre de rôles décrits dans le code ne renseigne pas sur leur rayon de panne."
+    ],
+    "application": {
+      "title": "Tester le plan d’exécution d’une Software Factory",
+      "description": "Sur une CI de démonstration, documenter pour chaque étape qui choisit l’action suivante, où elle s’exécute et quelles sorties sont persistées avant le passage de relais.",
+      "experiment": "Instrumenter dix scénarios synthétiques, avec des outils simulés, dont des branches rarement prises et des appels imbriqués. Comparer les traces à la carte d’architecture. Interrompre ensuite le processus de revue après production d’un artefact et observer ce que la reprise relance ou duplique.",
+      "metric": "Proportion de décisions observées couvertes par la carte, nombre de branches ou processus inattendus, délai de reprise et nombre d’artefacts dupliqués. Exiger zéro décision hors de la carte sur les chemins de test déclarés."
+    },
+    "analogy": {
+      "title": "L’organigramme et le tableau électrique",
+      "text": "L’organigramme montre qui est censé décider. Le plan du bâtiment indique où se trouvent les équipes. Le tableau électrique indique quelles pièces s’arrêtent ensemble quand un disjoncteur saute."
+    },
+    "glossary": [
+      {
+        "term": "Contrôle d’exécution",
+        "definition": "Choix de la prochaine action, déterminé par le code ou délégué à une unité pilotée par le modèle."
+      },
+      {
+        "term": "Frontière de déploiement",
+        "definition": "Périmètre d’un processus, conteneur ou service qui peut partager des ressources et un cycle de vie."
+      }
+    ],
+    "related": [
+      "langchain-async-subagents-task-control",
+      "agent-substrate-state-identity-secrets",
+      "otel-weaver-agent-harness-contract"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Rend visibles les décisions déléguées dans les sous-graphes et lors des appels d’outils.",
+        "experiment": "Comparer la carte des décisions aux traces de dix scénarios dont des appels imbriqués.",
+        "metric": "Couverture des décisions observées et nombre de décisions inattendues."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Relie un rôle de revue logique à sa frontière de relance et à la persistance de ses artefacts.",
+        "experiment": "Interrompre la revue juste après l’écriture d’un artefact sur une branche de test.",
+        "metric": "Étapes rejouées, artefacts dupliqués et temps de reprise."
+      }
+    ],
+    "addedAt": "2026-12-06T03:06:30.872Z",
+    "verifiedAt": "2026-12-06T03:06:30.872Z"
+  },
+  {
+    "id": "minimax-forge-rollout-critical-path-scheduling",
+    "title": "Entraînement d’agents : accélérer la trajectoire qui bloque le prochain lot",
+    "originalTitle": "Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4",
+    "source": "MiniMax Research",
+    "url": "https://www.minimax.io/blog/forge-v2",
+    "date": "2026-12-04",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Avancé",
+    "minutes": 14,
+    "summary": "MiniMax décrit comment Forge V2.0 répartit les accélérateurs entre génération de trajectoires et entraînement. Les sessions alternent génération et appels d’outils, ce qui fait varier la demande de préremplissage et de décodage. Le système estime la durée restante des appels et la longueur de leurs réponses, puis compare le gain prévu au coût du changement de rôle. Il réserve aussi de la capacité pour certaines trajectoires lentes, notamment celle dont l’achèvement débloque un groupe entier. MiniMax rapporte un débit de trajectoires achevées supérieur de 51 % à une répartition préremplissage/décodage fixe et de 13 % à une répartition réactive dans son évaluation.",
+    "caveat": "Retour d’expérience de l’équipe qui exploite Forge. Les gains sont déclarés dans son environnement, avec un moteur spécialisé et des transferts dimensionnés pour ce cluster. Le taux de requêtes et l’état des sessions sont pilotés par l’entraînement. Une charge de serving externe est moins prévisible. Le simulateur sert à comparer des politiques de planification, sans estimer les gains de Forge sur un autre matériel.",
+    "takeaways": [
+      "Identifier ce qui bloque la prochaine mise à jour. La trajectoire la plus longue et celle qui retarde le prochain lot peuvent être différentes.",
+      "Comparer le gain anticipé au prix de la reconfiguration. Un changement de rôle qui déplace des poids ou remplit à nouveau les caches peut consommer son propre bénéfice.",
+      "Suivre l’âge des données lorsqu’une génération chevauche l’entraînement. Gagner en occupation des accélérateurs peut augmenter le décalage entre la politique qui a généré les données et le modèle mis à jour."
+    ],
+    "application": {
+      "title": "Simuler le coût d’une voie rapide pour les trajectoires bloquantes",
+      "description": "Construire un simulateur à événements avec des groupes de trajectoires, des outils à délai variable et un coût explicite de transfert de capacité. Un lot entre en entraînement dès que son groupe est complet et admissible.",
+      "experiment": "Rejouer les mêmes arrivées sur cinq graines avec une répartition fixe, une bascule déclenchée par la file et une bascule anticipée qui privilégie la dernière trajectoire d’un groupe. Balayer les coûts de transfert et ajouter une erreur de prévision systématique sur les appels les plus longs.",
+      "metric": "Mesurer la durée p95 avant disponibilité du lot, les trajectoires admissibles par heure, la part du temps passée en transfert et le nombre de versions de retard de la politique. Chercher le point à partir duquel la prévision cesse de battre la stratégie réactive."
+    },
+    "analogy": {
+      "title": "L’unique pièce manquante",
+      "text": "Dans un atelier, finir rapidement une pièce isolée augmente le nombre de pièces produites. Fabriquer la dernière pièce d’un ensemble permet à toute la commande de partir."
+    },
+    "glossary": [
+      {
+        "term": "Rollout",
+        "definition": "Production d’une trajectoire d’actions et d’observations avec une politique donnée, avant son utilisation pour l’entraînement."
+      },
+      {
+        "term": "Préremplissage",
+        "definition": "Calcul initial sur le contexte d’entrée, avant la génération des nouveaux jetons."
+      },
+      {
+        "term": "Âge de la politique",
+        "definition": "Nombre de mises à jour séparant la politique qui a généré une trajectoire de celle que l’on entraîne au moment de la consommer."
+      }
+    ],
+    "related": [
+      "sandman-agent-rl-sandbox-lifecycle",
+      "training-pipeline-stagewise-bottleneck-profile",
+      "serving-trace-dependencies-deployment-ranking"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-06T03:06:30.872Z",
+    "verifiedAt": "2026-12-06T03:06:30.872Z"
+  },
+  {
     "id": "serving-trace-dependencies-deployment-ranking",
     "title": "Un benchmark de requêtes peut choisir le mauvais déploiement",
     "originalTitle": "When Does a Cheaper LLM Serving Benchmark Pick the Wrong Deployment? A Preregistered Test Across Models and Engines",
