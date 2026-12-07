@@ -1,5 +1,119 @@
 [
   {
+    "id": "freehand-harness-model-capability-interaction",
+    "title": "Le même guidage peut aider un modèle et en freiner un autre",
+    "originalTitle": "Freehand: The Bitter Lesson Comes to Agent Harnesses",
+    "source": "Zezi Zeng et al. · Microsoft Research et partenaires · arXiv",
+    "url": "https://arxiv.org/abs/2612.02442",
+    "date": "2026-12-01",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Freehand teste un environnement d’exécution qui laisse au modèle davantage de décisions sur la conduite de la tâche et la gestion du contexte. Sur les onze configurations évaluées avec des modèles de pointe, le score dépasse en moyenne de 5,1 points celui des environnements fournis par leurs éditeurs et le coût moyen agrégé par tâche baisse de 49 %. Sur Terminal-Bench 4, les environnements des éditeurs obtiennent au contraire un meilleur score avec chacun des trois modèles moins puissants testés. Ce résultat invite à mesurer le couple modèle-environnement sur un ensemble de tâches comparable avant de standardiser les consignes.",
+    "caveat": "Prépublication. L’inversion avec des modèles moins puissants est testée sur une seule suite, et les effets par modèle restent incertains. Les variantes diffèrent sur plusieurs dimensions et les sessions de l’étude s’exécutent dans des environnements isolés avec accès limités. Le résultat ne mesure ni la sûreté opérationnelle ni la qualité de revue dans une équipe réelle.",
+    "takeaways": [
+      "Comparer le guidage à modèle constant. Un classement de modèles peut aussi refléter les consignes et les outils de leur environnement d’exécution.",
+      "Tester chaque consigne séparément lorsque le but est de comprendre son effet. La comparaison principale change plusieurs éléments à la fois, dont le prompt, les outils et la gestion du contexte.",
+      "Fixer les permissions et budgets au niveau de l’environnement pendant toute la comparaison. Les variantes peuvent alors différer sur la stratégie de résolution sans modifier le périmètre autorisé."
+    ],
+    "application": {
+      "title": "Mesurer la valeur d’un plan imposé en revue de code",
+      "description": "Constituer vingt petits dépôts synthétiques avec des tâches de revue de code axées sur la logique métier et des défauts étiquetés. Comparer un plan de revue obligatoire à une formulation centrée sur le livrable, à outils et limites identiques.",
+      "experiment": "Rejouer les vingt tâches trois fois pour chaque combinaison de deux modèles et deux formulations. Équilibrer l’ordre des essais, repartir d’un état propre, désactiver le réseau et n’utiliser que des fichiers synthétiques en lecture seule. Scorer les constats sur des annotations gelées avant les essais.",
+      "metric": "Rappel et précision des constats, proportion de conclusions accompagnées d’une référence correcte au code, coût par revue valide et durée p95. Calculer par tâche l’écart entre formulations et vérifier si cet écart change selon le modèle."
+    },
+    "analogy": {
+      "title": "Le mode opératoire de l’atelier",
+      "text": "Une fiche pas à pas évite à une personne qui débute d’oublier une vérification. Pour une personne expérimentée, la même fiche peut multiplier les détours. Le périmètre des machines autorisées reste fixé pour les deux."
+    },
+    "glossary": [
+      {
+        "term": "Harness",
+        "definition": "Environnement qui relie le modèle aux outils, conserve l’état d’exécution et applique des contraintes."
+      },
+      {
+        "term": "Ablation",
+        "definition": "Comparaison qui retire ou modifie un élément pour estimer sa contribution."
+      }
+    ],
+    "related": [
+      "langgraph-execution-control-deployment-boundaries",
+      "agency-harness-cost-interposition",
+      "ahe-beta-requirement-centered-harness-evolution"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Permet de vérifier si une procédure de résolution améliore la qualité pour le modèle choisi.",
+        "experiment": "Comparer deux formulations de la même tâche avec accès et budget constants.",
+        "metric": "Écart apparié de réussite et de coût pour chaque modèle."
+      },
+      {
+        "project": "software-factory",
+        "relevance": "Aide à choisir le guidage du rôle de revue avant de le généraliser en CI.",
+        "experiment": "Confronter les constats aux annotations gelées sur vingt dépôts synthétiques.",
+        "metric": "Rappel, précision et coût par revue aux constats étayés."
+      }
+    ],
+    "addedAt": "2026-12-07T03:06:17.854Z",
+    "verifiedAt": "2026-12-07T03:06:17.854Z"
+  },
+  {
+    "id": "ascendinfrabench-semantic-performance-gates",
+    "title": "Vérifier le calcul avant de créditer une accélération",
+    "originalTitle": "AscendInfraBench: Benchmarking Coding Agents for Full-Lifecycle LLM Infrastructure Engineering on Ascend NPUs",
+    "source": "Zechao Chen et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.03065",
+    "date": "2026-12-02",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 13,
+    "summary": "AscendInfraBench soumet neuf configurations d’agents à 24 tâches sur accélérateurs Ascend couvrant préentraînement, apprentissage par renforcement et inférence. Les tâches fixent le calcul attendu et les transitions d’état, tout en laissant libres les choix d’implémentation. Après reconstruction, contrôles et revue du code, 178 livrables sur 216 sont jugés valides, dont cinq qui reprennent la référence sans accélération. Le volet apprentissage par renforcement a le taux de validité le plus bas, 27 sur 45, contre 48 sur 54 en préentraînement et 103 sur 117 en inférence dans cet échantillon.",
+    "caveat": "Prépublication sur une pile Ascend précise avec deux heures allouées au développement par tâche. Les répétitions de mesure après soumission ne remplacent pas des répétitions indépendantes du développement par l’agent. Les écarts entre familles de tâches dépendent de leur difficulté et de leurs vérificateurs. Les taux publiés ne prédisent donc pas un résultat sur une autre infrastructure.",
+    "takeaways": [
+      "Écrire les invariants avant d’ouvrir une tâche d’optimisation. Une accélération peut changer les transitions du système même si une sortie isolée paraît plausible.",
+      "Distinguer validation, performance et capacité à mesurer. Le papier comptabilise séparément les échecs de calcul, de mesure et de revue du code.",
+      "Alterner les mesures de la référence et du candidat sur la même allocation. Une comparaison appariée atténue les écarts introduits par une variation de charge ou de température entre deux séries."
+    ],
+    "application": {
+      "title": "Faire passer une optimisation de pipeline par deux contrôles",
+      "description": "Créer un petit pipeline d’inférence par lots qui publie un résultat par entrée avec l’identifiant du modèle chargé. Ouvrir à un agent une tâche d’optimisation du débit. Garder les signatures de sortie, l’ordre attendu et les règles de reprise constants.",
+      "experiment": "Repartir d’un instantané propre pour chaque candidat. Exécuter un jeu tenu à l’écart incluant des tailles de lots irrégulières et un redémarrage entre deux lots. Vérifier la couverture des entrées, l’absence de duplications et le respect de la tolérance numérique. Pour les candidats conformes, alterner référence et candidat sur cinq paires de mesures après échauffement.",
+      "metric": "Taux de conformité, débit en sorties valides par seconde, latence p95 et ratio apparié candidat/référence. Créditer un gain seulement si tous les invariants sont satisfaits et si l’amélioration médiane du débit atteint 10 % sans dégrader le p95."
+    },
+    "analogy": {
+      "title": "Chronométrer les commandes livrées",
+      "text": "Une ligne d’emballage semble plus rapide si elle saute des colis. Compter les commandes complètes, puis chronométrer la ligne, permet de savoir si les clients sont réellement servis plus vite."
+    },
+    "glossary": [
+      {
+        "term": "Invariant",
+        "definition": "Propriété du calcul ou de l’état qui doit rester vraie malgré une optimisation."
+      },
+      {
+        "term": "Mesure appariée",
+        "definition": "Comparaison d’une référence et d’un candidat soumis au même lot et aux mêmes conditions de mesure."
+      }
+    ],
+    "related": [
+      "mlops-bench-production-agents",
+      "llm-serving-config-controlled-benchmark",
+      "minimax-forge-rollout-critical-path-scheduling"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Donne une règle de validation des PR d’optimisation qui distingue le calcul effectué et sa vitesse.",
+        "experiment": "Exécuter des contrôles de reprise et de conservation des sorties avant un benchmark apparié.",
+        "metric": "Invariants respectés, débit de sorties valides et p95 comparé à la référence."
+      }
+    ],
+    "addedAt": "2026-12-07T03:06:17.854Z",
+    "verifiedAt": "2026-12-07T03:06:17.854Z"
+  },
+  {
     "id": "langgraph-execution-control-deployment-boundaries",
     "title": "Dans un système multi-agent, qui choisit la suite et où s’exécute-t-elle ?",
     "originalTitle": "Are They Really Multi-Agent? Architectures, Claims, and Containers in LangGraph Systems",
