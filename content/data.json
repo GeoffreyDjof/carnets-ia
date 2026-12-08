@@ -1,5 +1,112 @@
 [
   {
+    "id": "curve-agent-stop-state-budget-evaluation",
+    "title": "Quand le budget s’arrête, quel correctif reste sur disque ?",
+    "originalTitle": "Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent",
+    "source": "Amit Singh Bhatti et Vishal Vaddina · arXiv",
+    "url": "https://arxiv.org/abs/2612.06816",
+    "date": "2026-12-04",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Les auteurs arrêtent deux modèles après 30 étapes sur 150 tâches SWE-bench Verified tenues à l’écart, dans deux environnements d’agents. En comptant seulement les soumissions qui passent les tests, GPT-5.4-mini mène de 22 et 32 points selon l’environnement. En testant le code présent au moment de l’arrêt, MiniMax-M3 mène de 13 et 20 points sur les mêmes essais. CURVE construit aussi une courbe à partir d’instantanés d’un essai long. À 30 étapes, cette approximation correspond aux essais réellement plafonnés dans trois des quatre couples modèle-environnement. Les deux scores renseignent des usages différents : livrer dans les délais et laisser un correctif récupérable.",
+    "caveat": "Le résultat préenregistré concerne une paire de modèles, deux environnements et des tâches de correction sur un benchmark public. Une analyse a posteriori conserve l’inversion après retrait des tâches où un modèle a consulté des copies externes du code. Le rejeu d’essais longs doit être étalonné sur de vrais arrêts. Le passage des tests ne mesure ni la qualité du handoff ni la maintenabilité.",
+    "takeaways": [
+      "Mesurer la soumission et l’état du code au plafond. Un agent peut avoir corrigé le problème et être encore en train de vérifier son travail.",
+      "Préciser l’unité du budget. Un plafond d’appels, un délai et un coût maximal mesurent des contraintes différentes.",
+      "Qualifier la récupération à part. Un instantané qui passe les tests reste un candidat à relire avant intégration."
+    ],
+    "application": {
+      "title": "Évaluer une file de reprise pour revues interrompues",
+      "description": "Dans une Software Factory de démonstration, séparer les changements soumis dans le délai des changements qui restent exploitables par une personne après expiration du budget.",
+      "experiment": "Sur 30 tâches synthétiques de logique métier, comparer deux configurations et deux plafonds appliqués réellement. À l’arrêt, figer le dépôt et le rapport de l’agent. Faire tourner la validation indépendante sur l’instantané, puis faire relire les changements en aveugle avec une checklist de reprise.",
+      "metric": "Taux de soumission conforme, taux d’instantanés conformes parmi les interruptions, temps médian de reprise et proportion d’instantanés conformes rejetés à la revue. Fixer le budget avant de comparer."
+    },
+    "analogy": {
+      "title": "La copie remise et le travail sur la table",
+      "text": "À la fin d’un examen pratique, un candidat peut avoir terminé l’exercice sans avoir remis sa feuille. On peut noter la remise à l’heure et contrôler ce qui est utilisable sur la table."
+    },
+    "glossary": [
+      {
+        "term": "État à l’arrêt",
+        "definition": "Contenu du dépôt au moment où le contrôleur interrompt l’exécution."
+      },
+      {
+        "term": "Plafond d’étapes",
+        "definition": "Nombre maximal d’itérations ou d’appels comptés par un environnement selon une règle explicite."
+      }
+    ],
+    "related": [
+      "infrathon-long-horizon-ranking",
+      "ascendinfrabench-semantic-performance-gates",
+      "freehand-harness-model-capability-interaction"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Aide à décider si les changements laissés après un timeout méritent une reprise humaine.",
+        "experiment": "Figer la copie du dépôt à l’arrêt et la faire tester puis relire hors du processus de production.",
+        "metric": "Taux de reprise utile, temps humain par reprise et taux de rejet en revue."
+      }
+    ],
+    "addedAt": "2026-12-08T02:58:35.975Z",
+    "verifiedAt": "2026-12-08T02:58:35.975Z"
+  },
+  {
+    "id": "scalene-refresh-profiles-iterative-code-optimization",
+    "title": "Profilage Python : remesurer après que le code a changé",
+    "originalTitle": "Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models",
+    "source": "Nafis Tahmid, Mohammad Sadat Hossain et Rifat Shahriyar · arXiv",
+    "url": "https://arxiv.org/abs/2612.06881",
+    "date": "2026-12-04",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 11,
+    "summary": "Les auteurs étudient six modèles à poids ouverts sur vingt fonctions Python, avec ou sans profil Scalene et avec des réécritures indépendantes ou une boucle de révision. Donner le profil initial aux réécritures indépendantes n’améliore pas les résultats de façon mesurable. Dans la boucle de révision, le groupe recevant des profils à jour obtient une accélération relative de 1,20 fois pour les goulots difficiles à déduire du code, avec un intervalle de confiance à 95 % de 1,08 à 1,33. Le retour d’exécution augmente d’environ 11 points le taux de réécritures correctes à budget d’appels égal, sans amélioration mesurable de la vitesse dans cette comparaison.",
+    "caveat": "Prépublication sur vingt fonctions isolées et six modèles de 20 à 30 milliards de paramètres quantifiés sur quatre bits. Le contraste entre goulots visibles et cachés peut refléter la familiarité des modèles avec certaines fonctions classiques. La boucle avec profil à jour n’est pas comparée à une boucle équipée d’un profil initial figé. Les résultats ne mesurent pas les gains sur un pipeline distribué.",
+    "takeaways": [
+      "Utiliser un profil pour choisir la prochaine mesure. Une première optimisation peut déplacer le goulot vers une autre étape.",
+      "Distinguer ce que le modèle apprend des tests, des temps et du profil. La validité du code et les gains de vitesse sont deux résultats séparés.",
+      "Tester un profil figé dans la boucle de révision. Le protocole publié ne mesure pas à lui seul la valeur du rafraîchissement par rapport à cette alternative."
+    ],
+    "application": {
+      "title": "Comparer trois boucles d’optimisation d’un prétraitement",
+      "description": "Choisir dix fonctions CPU synthétiques de préparation de données avec des distributions d’entrée variées. Le même agent reçoit les tests publics et le temps mesuré après chaque révision.",
+      "experiment": "Comparer six appels avec retour d’exécution seul, avec le profil initial réutilisé et avec un profil recalculé après chaque tentative exécutable. Choisir le candidat sur un lot de calibration, puis mesurer sur un lot indépendant qui couvre également les cas limites. Alterner référence et candidat sur la même machine.",
+      "metric": "Proportion de fonctions conformes aux tests cachés, ratio de temps médian pour les candidats conformes et secondes totales de profilage par gain retenu. Rapporter séparément les fonctions où le goulot se déplace entre deux révisions."
+    },
+    "analogy": {
+      "title": "La carte des bouchons",
+      "text": "Une carte de circulation explique où la route bloque avant les travaux. Après avoir élargi un carrefour, une nouvelle mesure indique si l’attente s’est déplacée au feu suivant."
+    },
+    "glossary": [
+      {
+        "term": "Profil d’exécution",
+        "definition": "Mesure qui attribue une partie du temps ou des ressources à des lignes ou étapes du programme."
+      },
+      {
+        "term": "Goulot",
+        "definition": "Opération dont le coût limite le débit ou le délai observé sur une charge donnée."
+      }
+    ],
+    "related": [
+      "training-pipeline-stagewise-bottleneck-profile",
+      "ascendinfrabench-semantic-performance-gates"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Évalue quand un profileur intégré à la boucle mérite son coût plutôt que d’être exécuté systématiquement.",
+        "experiment": "Comparer les versions sans profil, à profil figé et à profil rafraîchi avec les mêmes budgets d’appels.",
+        "metric": "Gain de temps des correctifs conformes et coût de mesure par gain validé."
+      }
+    ],
+    "addedAt": "2026-12-08T02:58:35.975Z",
+    "verifiedAt": "2026-12-08T02:58:35.975Z"
+  },
+  {
     "id": "freehand-harness-model-capability-interaction",
     "title": "Le même guidage peut aider un modèle et en freiner un autre",
     "originalTitle": "Freehand: The Bitter Lesson Comes to Agent Harnesses",
