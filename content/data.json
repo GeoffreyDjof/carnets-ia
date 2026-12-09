@@ -1,5 +1,166 @@
 [
   {
+    "id": "longitudinal-agent-evals-virtual-clock-rca",
+    "title": "Tester plusieurs semaines de vie d’un agent avec une horloge virtuelle",
+    "originalTitle": "Longitudinal simulations for evaluating AI health agents",
+    "source": "Google Developers Blog",
+    "url": "https://developers.googleblog.com/evaluating-personal-ai-agents-with-longitudinal-simulation/",
+    "date": "2026-12-07",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 10,
+    "summary": "Google décrit un banc de simulation qui conserve le code de l’agent évalué et remplace l’horloge système et la base de production par une horloge virtuelle et une base isolée. L’horloge saute d’un événement au suivant et le banc sauvegarde un instantané après chaque étape. Un juge consulte la chronologie et les traces pertinentes jusqu’à l’instant qu’il évalue. Les exemples montrent des erreurs qui n’apparaissent qu’à distance, comme l’oubli d’un fait ou la conservation trop longue d’un état temporaire.",
+    "caveat": "Retour d’expérience d’une équipe produit sur des cas synthétiques. Les auteurs décrivent des erreurs observées et signalent que les utilisateurs simulés peuvent être incohérents. La simulation ne mesure pas la généralisation à des situations réelles, et le juge reste à calibrer sur des cas annotés.",
+    "takeaways": [
+      "Fixer la visibilité des preuves à chaque instant. Une information révélée plus tard peut expliquer l’incident sans être disponible pour le diagnostic initial.",
+      "Capturer ensemble l’état de l’agent, les événements futurs programmés et l’état du monde simulé pour pouvoir reprendre un scénario.",
+      "Noter la cohérence de la simulation séparément de la qualité de l’agent. Un événement incohérent peut fausser le diagnostic."
+    ],
+    "application": {
+      "title": "Rejouer les incidents qui se ressemblent après un changement de topologie",
+      "description": "Construire un service fictif dont une dépendance change à mi-parcours. Rejouer des incidents aux symptômes proches, des arrivées tardives de journaux et une période sans panne. L’agent consulte des sources synthétiques en lecture seule et reçoit uniquement les observations disponibles à la date du diagnostic.",
+      "experiment": "Exécuter dix scénarios de quatre semaines sur trois graines. Comparer les tests par incident isolé au rejeu chronologique avec mémoire. Injecter une preuve datée après l’alerte et vérifier qu’elle ne peut éclairer que le diagnostic suivant. Reprendre un scénario depuis l’instantané précédant une erreur.",
+      "metric": "Taux de diagnostics corrects et étayés, citations de preuves indisponibles ou périmées, taux de réouvertures inutiles et temps de reproduction d’une erreur."
+    },
+    "analogy": {
+      "title": "Le dossier d’enquête avec pages datées",
+      "text": "On peut avancer directement au prochain événement, tout en gardant les pages scellées jusqu’à leur date. Un enquêteur relit alors exactement ce que son collègue pouvait savoir au moment de décider."
+    },
+    "glossary": [
+      {
+        "term": "Horloge virtuelle",
+        "definition": "Source de temps contrôlée par le banc de test qui avance sans attendre le délai réel."
+      },
+      {
+        "term": "Instantané",
+        "definition": "Copie des états nécessaires pour redémarrer à un point précis du scénario."
+      }
+    ],
+    "related": [
+      "aws-live-replay-evidence-drift",
+      "hatchery-event-log-query-time-memory",
+      "curve-agent-stop-state-budget-evaluation"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Évalue la tenue des diagnostics quand une topologie ou la disponibilité des preuves change dans le temps.",
+        "experiment": "Rejouer des alertes similaires avant et après un changement de dépendance.",
+        "metric": "Exactitude, références périmées et citations postérieures au diagnostic."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Fait apparaître les oublis ou les décisions trop longtemps reconduites d’une exécution à l’autre.",
+        "experiment": "Comparer les mêmes scénarios avec mémoire isolée puis persistante.",
+        "metric": "Taux de réutilisation correcte et taux de faits obsolètes réemployés."
+      }
+    ],
+    "addedAt": "2026-12-09T03:02:21.159Z",
+    "verifiedAt": "2026-12-09T03:02:21.159Z"
+  },
+  {
+    "id": "neocognition-symbolic-world-model-knowledge-promotion",
+    "title": "Transformer les retours d’incident en règles révisables",
+    "originalTitle": "Continual learning is world modeling",
+    "source": "NeoCognition",
+    "url": "https://neocognition.io/blog/continual-learning-is-world-modeling",
+    "date": null,
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 13,
+    "summary": "NeoCognition décrit une mémoire de travail externe aux poids du modèle, qui associe une carte de l’environnement, des connaissances sur le métier et des procédures réutilisables. L’équipe l’enrichit pendant une phase d’apprentissage sur des tâches de comptabilité puis évalue plusieurs modèles avec la même représentation. Dans son benchmark, DeepSeek V4.1 Flash atteint 86 % de réussite avec ce modèle symbolique. L’idée transposable est de rendre une règle apprise inspectable, reliée à ses observations et révisable lorsque le système change.",
+    "caveat": "Le billet indique décembre 2026 sans date précise. Les chiffres sont déclarés par l’équipe sur son benchmark comptable. Ils mêlent l’effet de la carte, des connaissances et des procédures, et le repère humain en phase d’évaluation est estimé. Aucune mesure fournie ne valide le transfert au diagnostic SRE.",
+    "takeaways": [
+      "Distinguer ce que le système connaît de son environnement, ce qu’il infère et ce qu’il sait refaire sous la forme d’une procédure.",
+      "Évaluer le transfert sur des cas ultérieurs en gelant la mémoire à la fin de la phase d’apprentissage.",
+      "Mesurer la stabilité sur plusieurs essais du même cas. Un succès isolé peut masquer une décision peu reproductible."
+    ],
+    "application": {
+      "title": "Évaluer la promotion d’une observation en règle de diagnostic",
+      "description": "Dans un environnement fictif, représenter les dépendances, les conditions d’application des hypothèses et leurs sources. Une nouvelle règle proposée après un exercice reste candidate jusqu’à revue sur des preuves datées et des contre-exemples.",
+      "experiment": "Enrichir séparément un recueil de notes et une carte structurée à partir de douze incidents synthétiques. Les geler et comparer les deux mémoires avec le même agent sur douze cas différents, dont des migrations qui invalident des observations précédentes. Rejouer chaque cas trois fois.",
+      "metric": "Taux de diagnostics étayés, proportion de cas réussis aux trois essais, taux d’usage d’une règle hors périmètre et coût par diagnostic validé."
+    },
+    "analogy": {
+      "title": "Du carnet de bord à la carte d’atelier",
+      "text": "Le carnet garde ce qui s’est produit. La carte relie les machines, indique sur quoi repose chaque règle et précise dans quelles conditions une vérification s’applique."
+    },
+    "glossary": [
+      {
+        "term": "Modèle symbolique du monde",
+        "definition": "Représentation explicite d’un domaine et de son fonctionnement sous forme de données structurées et de procédures."
+      },
+      {
+        "term": "Promotion de règle",
+        "definition": "Validation d’une hypothèse destinée à devenir une règle réutilisable dans un périmètre défini."
+      }
+    ],
+    "related": [
+      "wikitrace-evidence-linked-agent-memory",
+      "hatchery-event-log-query-time-memory",
+      "ibm-altk-evolve-memory"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de dater une dépendance ou une hypothèse et de l’invalider quand sa preuve vieillit.",
+        "experiment": "Comparer les notes à une carte versionnée sur des incidents synthétiques après migration.",
+        "metric": "Diagnostics étayés et taux d’application de règles devenues obsolètes."
+      }
+    ],
+    "addedAt": "2026-12-09T03:02:21.159Z",
+    "verifiedAt": "2026-12-09T03:02:21.159Z"
+  },
+  {
+    "id": "jax-xla-splash-attention-shape-regression",
+    "title": "Mesurer une optimisation d’attention sur les formes de tenseurs qui comptent",
+    "originalTitle": "Optimizing Splash Attention with JAX and XLA on Ironwood (TPU v7x)",
+    "source": "Ignacio Cano · Google Developers Blog",
+    "url": "https://developers.googleblog.com/optimizing-splash-attention-with-jax-and-xla-on-ironwood-tpu-v7x/",
+    "date": "2026-12-08",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Avancé",
+    "minutes": 14,
+    "summary": "Google compare une implémentation de Splash Attention en primitives JAX compilées avec XLA à un noyau spécialisé sur TPU Ironwood. Les traces révèlent des copies intermédiaires et des attentes de transfert. L’équipe agit sur la fusion des opérations, la disposition des tenseurs, la taille des blocs et le recouvrement des transferts par le calcul. Sur vingt configurations d’attention causale, l’accélération relative au noyau de référence atteint 1,15 fois en moyenne géométrique après réglage, contre 0,98 fois avec les réglages par défaut de l’implémentation JAX évaluée.",
+    "caveat": "Mesures fournisseur sur la passe avant de l’attention et une génération précise de TPU. Le résultat dépend de XLA, des formes choisies et des réglages. La moyenne publiée ne donne ni l’accélération complète d’un service d’inférence ni sa latence à froid.",
+    "takeaways": [
+      "Ouvrir les traces de l’accélérateur quand deux implémentations du même calcul divergent. Des copies intermédiaires peuvent expliquer une grande partie de l’écart.",
+      "Figer une matrice de formes avant le réglage. Examiner les cas fréquents, les longues séquences et les éventuelles régressions derrière la moyenne.",
+      "Versionner le compilateur et les paramètres de fusion avec le benchmark. Une configuration reproductible associe le code à l’environnement qui l’exécute."
+    ],
+    "application": {
+      "title": "Créer un seuil de régression pondéré par le trafic",
+      "description": "Sur un accélérateur de test, comparer un chemin d’attention spécialisé à un chemin compilé pour le même calcul et la même précision. Fixer un mélange synthétique de tailles de lot et de longueurs de contexte avant le réglage.",
+      "experiment": "Réserver un sous-ensemble de formes au réglage, conserver les autres pour la validation et tester les mêmes références numériques. Alterner les exécutions après échauffement, isoler le premier appel incluant la compilation et tracer les formes qui régressent.",
+      "metric": "Latence chaude p95 par forme, temps à froid, pic mémoire et débit pondéré. Refuser une variante dont une forme critique dépasse de plus de 5 % le p95 de référence ou échoue au contrôle numérique."
+    },
+    "analogy": {
+      "title": "Le trajet des pièces dans l’usine",
+      "text": "Deux ateliers fabriquent la même pièce. Celui qui l’envoie au stock après chaque opération perd du temps à la transporter. Rapprocher les opérations change le trajet sans changer la pièce."
+    },
+    "glossary": [
+      {
+        "term": "Fusion d’opérations",
+        "definition": "Regroupement par le compilateur de plusieurs étapes de calcul qui peuvent partager des données intermédiaires sur la puce."
+      },
+      {
+        "term": "Forme de tenseur",
+        "definition": "Dimensions d’un tenseur, par exemple la taille du lot et la longueur de séquence."
+      }
+    ],
+    "related": [
+      "vllm-flydsl-monokernels-agent-decode",
+      "llm-serving-config-controlled-benchmark",
+      "ascendinfrabench-semantic-performance-gates"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-09T03:02:21.159Z",
+    "verifiedAt": "2026-12-09T03:02:21.159Z"
+  },
+  {
     "id": "curve-agent-stop-state-budget-evaluation",
     "title": "Quand le budget s’arrête, quel correctif reste sur disque ?",
     "originalTitle": "Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent",
