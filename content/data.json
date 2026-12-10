@@ -1,5 +1,106 @@
 [
   {
+    "id": "evalspec-score-protocol-provenance",
+    "title": "Un score de benchmark doit garder la trace de son protocole",
+    "originalTitle": "LLM Evaluation Discrepancies and How to Prevent Them",
+    "source": "Stylianos Psychias et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.11906",
+    "date": "2026-12-07",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Les auteurs harmonisent 46 559 résultats issus de douze sources publiques et examinent les informations qui accompagnent les scores. Aucune source n’enregistre explicitement le mode de notation comme un champ et aucune des dix interfaces de classement n’identifie l’environnement d’évaluation. Parmi les paires modèle-benchmark rapprochées entre plusieurs sources, 58 % des scores diffèrent de plus de cinq points. Les auteurs montrent notamment qu’un changement de format de prompt peut faire échouer l’extraction de réponses et proposent EvalSpec pour documenter les conditions de mesure.",
+    "caveat": "Prépublication. Le rapprochement des noms comporte des erreurs possibles et les statistiques descriptives sont dominées par une plateforme parmi les classements. Les cas reconstruits illustrent des mécanismes, sans en estimer la fréquence générale. Le manifeste rend les écarts interprétables quand les artefacts correspondants sont conservés.",
+    "takeaways": [
+      "Versionner ensemble le jeu de tests, le prompt, le mode de notation et l’extracteur ou le juge. Un score numérique survit facilement à la perte de ces métadonnées.",
+      "Conserver le lien vers l’exécution d’origine. Un résultat réimporté et un résultat obtenu par une nouvelle exécution apportent des preuves différentes.",
+      "Recalculer les scores à partir des sorties brutes quand le protocole change, afin de mesurer séparément l’effet du modèle et celui de l’évaluateur."
+    ],
+    "application": {
+      "title": "Mettre les scores de diagnostic à l’épreuve d’un changement de juge",
+      "description": "Pour un banc RCA en lecture seule, publier avec chaque score un manifeste comprenant la version des incidents, le modèle, le prompt, la règle de notation, le juge et l’identifiant d’exécution.",
+      "experiment": "Geler les rapports de deux versions de l’agent sur 40 incidents synthétiques annotés. Les noter avec deux versions de l’évaluateur et faire relire en aveugle les désaccords. Importer aussi une copie de résultats existants pour valider la détection des reprises de scores.",
+      "metric": "Taux de scores reliés à leur manifeste, écart apparié par changement d’évaluateur, accord avec les annotations et nombre d’inversions de classement. Exiger une alerte si un classement mélange deux protocoles."
+    },
+    "analogy": {
+      "title": "Un chrono avec son règlement",
+      "text": "Deux coureurs peuvent afficher le même temps sur un panneau. Pour comparer leur performance, il faut savoir s’ils ont suivi le même parcours et si le chronomètre part au même signal."
+    },
+    "glossary": [
+      {
+        "term": "Mode de notation",
+        "definition": "Procédure qui transforme une sortie en résultat, par exemple un test exécutable ou la lecture d’une réponse par un juge."
+      },
+      {
+        "term": "Provenance du score",
+        "definition": "Lien vers l’exécution d’origine, les artefacts et les paramètres qui ont produit le résultat."
+      }
+    ],
+    "related": [
+      "curve-agent-stop-state-budget-evaluation",
+      "cross-platform-top1-reproducibility",
+      "terminalbench-continuous-benchmark-maintenance"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Permet d’attribuer un écart de score à un changement de diagnostic ou au changement de juge.",
+        "experiment": "Renoter des sorties figées avec deux juges et arbitrer les désaccords sur des cas annotés.",
+        "metric": "Accord avec le référentiel humain et inversions de classement."
+      }
+    ],
+    "addedAt": "2026-12-10T03:07:23.562Z",
+    "verifiedAt": "2026-12-10T03:07:23.562Z"
+  },
+  {
+    "id": "aws-modelexpress-weight-vs-compile-startup",
+    "title": "Le chargement des poids et la compilation imposent deux délais de démarrage",
+    "originalTitle": "Scaling LLM inference faster on Amazon EKS with NVIDIA ModelExpress and EFA",
+    "source": "AWS Containers Blog",
+    "url": "https://aws.amazon.com/blogs/containers/scaling-llm-inference-faster-on-amazon-eks-with-nvidia-modelexpress-and-efa/",
+    "date": "2026-12-08",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 11,
+    "summary": "AWS et NVIDIA comparent cinq chemins de démarrage de répliques vLLM sur Amazon EKS. Une réplique compatible peut fournir ses poids GPU via EFA et partager des artefacts de compilation et de réglage. Dans le test GLM 5.3, la durée annoncée passe d’environ 39,6 minutes avec le chargement vLLM par défaut à 2,9 minutes avec ces deux réemplois. Le transfert des poids seul laisse environ 6,9 minutes de compilation et de réglage dans ce scénario. Sans pair compatible, le chargement repart du stockage objet ou du disque.",
+    "caveat": "Mesures déclarées par les fournisseurs pour deux modèles et des familles d’instances précises. Le partage dépend d’une réplique compatible déjà active. La mesure de démarrage publiée ne suffit pas à prévoir le délai complet depuis la décision d’autoscaling ni l’effet sur le trafic servi pendant une rafale.",
+    "takeaways": [
+      "Instrumenter séparément l’attente du nœud, le chargement, la compilation et la première inférence valide. Une baisse du délai de transfert peut laisser la compilation dominante.",
+      "Tester le premier démarrage, l’ajout d’une réplique et la mise à jour qui invalide les artefacts comme trois situations distinctes.",
+      "Mesurer l’expérience du trafic déjà servi pendant le transfert. Accélérer la nouvelle réplique a de la valeur si les répliques existantes tiennent leur objectif de service."
+    ],
+    "application": {
+      "title": "Mesurer une montée en charge quand le pair disparaît",
+      "description": "Sur un environnement de test, comparer un chargement depuis le stockage et un démarrage depuis un pair compatible. Garder les images et les poids identiques entre répétitions.",
+      "experiment": "Simuler une rafale d’arrivées et effectuer huit démarrages par scénario avec un pair disponible, sans pair ou avec une nouvelle version qui invalide ses artefacts. Soumettre une requête de référence après Ready et suivre simultanément les répliques qui traitent déjà du trafic.",
+      "metric": "Délai médian et maximum jusqu’à la première réponse valide, temps par phase, GPU-minutes consommées avant disponibilité, p95 des requêtes sur les répliques existantes et part des démarrages en repli."
+    },
+    "analogy": {
+      "title": "Préparer le second poste de cuisine",
+      "text": "On peut apporter les ingrédients d’un poste déjà actif en quelques secondes. Il reste à régler les appareils et à vérifier le premier plat avant de donner des commandes au nouveau poste."
+    },
+    "glossary": [
+      {
+        "term": "Réplique",
+        "definition": "Instance du service d’inférence prête à traiter une partie du trafic."
+      },
+      {
+        "term": "Artefact de compilation",
+        "definition": "Résultat réutilisable de la préparation de calculs pour une pile logicielle et matérielle compatibles."
+      }
+    ],
+    "related": [
+      "gke-control-plane-burst-batch-readiness",
+      "llm-serving-config-controlled-benchmark",
+      "jax-xla-splash-attention-shape-regression"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-10T03:07:23.562Z",
+    "verifiedAt": "2026-12-10T03:07:23.562Z"
+  },
+  {
     "id": "longitudinal-agent-evals-virtual-clock-rca",
     "title": "Tester plusieurs semaines de vie d’un agent avec une horloge virtuelle",
     "originalTitle": "Longitudinal simulations for evaluating AI health agents",
