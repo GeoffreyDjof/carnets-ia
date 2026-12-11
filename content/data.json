@@ -1,5 +1,111 @@
 [
   {
+    "id": "theta-weight-embeddings-registry-lineage",
+    "title": "Theta : comparer des checkpoints à partir de leurs poids",
+    "originalTitle": "Introducing Theta",
+    "source": "Weight Space Labs et Université de Saint-Gall",
+    "url": "https://weightspacelabs.ai/theta/",
+    "date": "2026-12-08",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "Theta est un autoencodeur entraîné sur les poids de 50 000 réseaux sélectionnés sur Hugging Face. Il transforme des blocs de poids en vecteurs plus courts, en tenant compte de la position des valeurs et de la forme et du nom des tenseurs. Les auteurs utilisent ces vecteurs pour comparer des modèles et reconstruire des poids. Sur un ResNet-50, l’exactitude ImageNet top-1 passe de 76,3 % pour l’original à 60,4 % après reconstruction, puis à 67,4 % après dix étapes de raffinement. Une application MLOps prudente consiste à utiliser la représentation pour suggérer des familles de modèles dans un registre.",
+    "caveat": "Résultats rapportés par l’équipe du projet. Les regroupements par domaine sont mesurés sur la collection d’entraînement. Les évaluations de reconstruction portent sur des réseaux relativement petits et le résultat ResNet-50 laisse un écart important avec les poids d’origine. La réduction de dimension latente ne mesure pas à elle seule le coût total de stockage et de décodage.",
+    "takeaways": [
+      "Tester si les vecteurs rapprochent les bonnes familles quand des architectures et des noms de tenseurs sont partagés entre plusieurs lignées.",
+      "Conserver le hash et le manifeste de provenance comme références. Une proximité entre vecteurs fournit une piste à vérifier.",
+      "Mesurer séparément la taille des artefacts, la fidélité des sorties et le coût complet de reconstruction."
+    ],
+    "application": {
+      "title": "Détecter des modèles apparentés dans un registre de test",
+      "description": "Constituer un petit registre de checkpoints dotés d’une filiation documentée. Mélanger des variantes issues d’un même parent et des entraînements distincts sur la même architecture.",
+      "experiment": "Geler les checkpoints et le référentiel de filiation. Comparer les voisins suggérés par Theta à ceux d’une recherche sur les tailles et formes de tenseurs, avec une recherche par métadonnées comme deuxième référence. Masquer les identifiants de famille dans un lot et évaluer séparément les checkpoints provenant d’un entraînement indépendant.",
+      "metric": "Rappel du parent dans les cinq premiers candidats, taux de rapprochements erronés entre modèles de même architecture, latence d’indexation et précision des suggestions après vérification."
+    },
+    "analogy": {
+      "title": "Classer des éditions d’un livre",
+      "text": "Une empreinte aide à retrouver des ouvrages ressemblants même si la couverture a disparu. Le registre d’édition reste la pièce qui établit quel tirage descend de quel original."
+    },
+    "glossary": [
+      {
+        "term": "Checkpoint",
+        "definition": "Archive de paramètres d’un modèle à un point précis de son entraînement ou de sa conversion."
+      },
+      {
+        "term": "Espace latent",
+        "definition": "Représentation apprise de dimension réduite, utilisée ici pour résumer des blocs de poids."
+      }
+    ],
+    "related": [
+      "cross-platform-top1-reproducibility",
+      "ascendinfrabench-semantic-performance-gates"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-11T03:07:06.717Z",
+    "verifiedAt": "2026-12-11T03:07:06.717Z"
+  },
+  {
+    "id": "cooperation-bench-ask-wait-inform-handoffs",
+    "title": "Évaluer quand un agent doit demander, attendre et informer",
+    "originalTitle": "Cooperation Bench: Tools Are Easy, People Are Hard",
+    "source": "Razvan-Gabriel Dumitru et al. · Scale Labs · arXiv",
+    "url": "https://arxiv.org/abs/2612.15271",
+    "date": "2026-12-09",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Cooperation Bench évalue 22 modèles sur 75 tâches dans une entreprise fictive. Les collègues sont simulés par des modèles et certaines informations ne sont communiquées qu’en réponse à une question. Les tâches vérifient si l’agent sollicite la bonne personne, attend la décision attendue et informe les personnes concernées. Le meilleur système valide 57,3 % des essais individuels et réussit les trois répétitions sur 38,7 % des tâches. Dans 69 tâches sur 75, l’oubli de demander domine parmi les trois familles d’erreurs étudiées.",
+    "caveat": "Prépublication. Une seule organisation fictive et des collègues simulés définissent les habitudes et droits de décision. Les auteurs testent une variante de simulation sur un seul agent. Seules 25 des 75 tâches sont publiques. La date de la fiche est celle du dépôt arXiv.",
+    "takeaways": [
+      "Rendre les omissions observables. Une action requise qui manque laisse souvent moins de traces qu’un appel qui échoue.",
+      "Traiter une approbation en attente comme un état du workflow et conserver l’identifiant de la décision à la reprise.",
+      "Mesurer plusieurs essais par scénario et séparer les omissions de demande, d’attente et de notification."
+    ],
+    "application": {
+      "title": "Tester les passages de relais d’une Software Factory",
+      "description": "Construire un workflow local avec un propriétaire de composant, un réviseur simulé et une approbation hors du contrôle de l’agent. Les messages, artefacts et décisions restent dans un environnement de test.",
+      "experiment": "Rejouer vingt scénarios synthétiques trois fois avec une orchestration libre puis avec des états explicites pour demande, attente et notification. Faire varier l’ordre et le délai des réponses. Interrompre quelques exécutions pendant l’attente, puis vérifier la reprise et la correspondance entre décision et artefact.",
+      "metric": "Taux de réussite aux trois essais, proportion de questions posées au bon rôle, transitions avant approbation, doubles notifications et durée après réception de la décision."
+    },
+    "analogy": {
+      "title": "Le bon de livraison en attente de visa",
+      "text": "Un dossier peut être complet sans être expédiable. La personne qui le traite doit vérifier le visa, conserver l’état d’attente puis prévenir le destinataire une fois la décision reçue."
+    },
+    "glossary": [
+      {
+        "term": "Réussite sur trois essais",
+        "definition": "Proportion de tâches dont chaque critère est satisfait lors des trois répétitions."
+      },
+      {
+        "term": "Omission",
+        "definition": "Action attendue qui manque dans la trajectoire, même si les appels effectués réussissent."
+      }
+    ],
+    "related": [
+      "longitudinal-agent-evals-virtual-clock-rca",
+      "weakest-agent-evidence-handoff",
+      "langchain-async-subagents-task-control"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Permet de vérifier que l’agent attend la bonne décision et rattache la reprise au bon artefact.",
+        "experiment": "Rejouer des revues où les décisions arrivent en retard ou dans un ordre inattendu.",
+        "metric": "Reprises correctes et transitions prématurées."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Donne des critères distincts pour les échanges attendus durant un run.",
+        "experiment": "Comparer les politiques avec et sans état d’attente explicite.",
+        "metric": "Omissions par type, doubles notifications et réussite répétée."
+      }
+    ],
+    "addedAt": "2026-12-11T03:07:06.717Z",
+    "verifiedAt": "2026-12-11T03:07:06.717Z"
+  },
+  {
     "id": "evalspec-score-protocol-provenance",
     "title": "Un score de benchmark doit garder la trace de son protocole",
     "originalTitle": "LLM Evaluation Discrepancies and How to Prevent Them",
