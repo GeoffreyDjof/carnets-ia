@@ -1,5 +1,113 @@
 [
   {
+    "id": "agentopt-model-assignment-search-budget",
+    "title": "Choisir un modèle par rôle sans tester toutes les combinaisons",
+    "originalTitle": "AgentOpt v0.2 Technical Report: Cost-Efficient Multi-Objective Client-Side Optimization for LLM Agent Systems",
+    "source": "Yueli He et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.17228",
+    "date": "2026-12-10",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "AgentOpt évalue des combinaisons de modèles affectés aux rôles d’un workflow. Sa version 0.2 cherche les configurations qui offrent un compromis entre qualité et coût d’exécution, en tenant également compte du prix des essais. Sur huit benchmarks rejoués à partir de matrices de résultats existantes, à 30 % du coût d’une évaluation exhaustive, la précision moyenne des configurations recommandées varie de 82 à 100 % et le rappel moyen de 65 à 100 % selon le benchmark. La référence est la frontière empirique calculée avec les résultats disponibles.",
+    "caveat": "Prépublication. Le rejeu lit des scores et des coûts déjà enregistrés, sans refaire les appels. Les vingt graines répètent la recherche sur chaque matrice fixe. Elles n’échantillonnent pas la variabilité des exécutions en production. La latence est suivie par l’outil mais la frontière mesurée ici porte sur la qualité et le coût.",
+    "takeaways": [
+      "Évaluer les affectations complètes. Un modèle moins cher en amont peut modifier les entrées reçues et le travail nécessaire en aval.",
+      "Comptabiliser séparément le coût des essais et celui d’une exécution en service. Une recherche peu coûteuse laisse parfois échapper une configuration utile.",
+      "Vérifier sur un jeu indépendant les configurations retenues. À qualité proche, l’incertitude peut changer la frontière estimée."
+    ],
+    "application": {
+      "title": "Répartir le budget entre collecte, synthèse et vérification RCA",
+      "description": "Sur des incidents synthétiques, donner deux modèles possibles à chacun des trois rôles et garder les mêmes outils en lecture seule. Définir un seuil de diagnostics étayés et un coût maximal par exécution.",
+      "experiment": "Évaluer les huit affectations sur les mêmes cas de calibration. Comparer à coût d’essais égal une recherche séquentielle, un échantillonnage uniforme et une configuration homogène. Geler les choix puis les comparer sur vingt autres cas comprenant des preuves manquantes.",
+      "metric": "Coût de recherche, qualité avec preuve exacte, coût par diagnostic valide et p95 de bout en bout. Sur la calibration, mesurer aussi le rappel des configurations non dominées par rapport à la matrice exhaustive."
+    },
+    "analogy": {
+      "title": "Composer une équipe de relais",
+      "text": "Le meilleur coureur sur chaque distance peut coûter trop cher ensemble. On peut chronométrer quelques équipes entières et voir quelles combinaisons tiennent à la fois le temps et le budget."
+    },
+    "glossary": [
+      {
+        "term": "Affectation",
+        "definition": "Choix d’un modèle pour chacun des rôles d’un même workflow."
+      },
+      {
+        "term": "Frontière de Pareto",
+        "definition": "Ensemble des options pour lesquelles aucune autre option ne fait au moins aussi bien sur tous les critères et strictement mieux sur au moins un."
+      }
+    ],
+    "related": [
+      "jams-decision-middleware-pareto-search",
+      "model-routing-suboptimality",
+      "weakest-agent-evidence-handoff"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Mesure le compromis entre coût par run et qualité des preuves quand les rôles utilisent des modèles différents.",
+        "experiment": "Comparer les affectations complètes sur les mêmes cas, puis vérifier sur un lot indépendant.",
+        "metric": "Coût par diagnostic étayé et p95 par affectation."
+      }
+    ],
+    "addedAt": "2026-12-12T02:59:52.376Z",
+    "verifiedAt": "2026-12-12T02:59:52.376Z"
+  },
+  {
+    "id": "specbench-component-boundary-acceptance",
+    "title": "Tester les comportements entre composants d’un dépôt généré",
+    "originalTitle": "SpecBench: Evaluating Coding Agents on Specification-Driven Repository Generation",
+    "source": "Chuan Xiao et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.13254",
+    "date": "2026-12-08",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "SpecBench demande à des agents de construire un dépôt à partir d’une spécification comportementale et d’un espace vide. Les auteurs organisent 16 597 tests portant sur l’interface publique en 1 962 capacités réparties sur 150 tâches. Le meilleur couple modèle-environnement satisfait 73,2 % des capacités et résout entièrement 13 tâches sur 150. Parmi les échecs de tests d’intégration reliés à des tests atomiques identifiés, 60 % surviennent alors que tous ces tests atomiques passent. Des composants qui fonctionnent isolément peuvent donc manquer un comportement attendu lorsqu’ils sont assemblés.",
+    "caveat": "Prépublication sur des exercices de génération de dépôts et douze configurations modèle-environnement. Le résultat dépend de la sélection des tâches, de la spécification et des tests d’acceptation. Un passage complet ne mesure ni la maintenabilité du dépôt ni son aptitude à la production.",
+    "takeaways": [
+      "Associer chaque comportement observable à un test d’acceptation. Garder les contrôles d’interface indépendants du découpage de l’implémentation.",
+      "Compter séparément les tests réussis, les capacités complètes et les tâches entièrement résolues. Chaque agrégation répond à une autre question.",
+      "Tester les transitions de composant, notamment les interruptions après une écriture et avant sa confirmation."
+    ],
+    "application": {
+      "title": "Contrôler la reprise entre préparation des données et inférence",
+      "description": "Donner une spécification de pipeline par lots à un agent à partir d’un dépôt vide. Définir côté évaluateur des comportements observables, dont la reprise après interruption et la conservation de la version des données entre étapes.",
+      "experiment": "Faire construire le pipeline dix fois à partir d’un environnement propre. Geler avant les essais des tests d’interface élaborés indépendamment. Comparer à la livraison les tests produits par l’agent et les cas d’acceptation, dont une reprise entre deux composants et une entrée traitée deux fois.",
+      "metric": "Taux de tests isolés, part de capacités entièrement validées, tâches complètes et défaillances d’intégration malgré des tests de composant réussis."
+    },
+    "analogy": {
+      "title": "Deux tuyaux et leur raccord",
+      "text": "Chaque tuyau tient la pression au banc. Il faut assembler les deux et remettre le circuit en service pour savoir si le raccord tient lui aussi."
+    },
+    "glossary": [
+      {
+        "term": "Capacité",
+        "definition": "Comportement attendu regroupant plusieurs exigences testables. Elle est validée lorsque tous ses tests passent."
+      },
+      {
+        "term": "Test d’acceptation",
+        "definition": "Contrôle d’un résultat ou d’un effet observable depuis l’interface publique du système."
+      }
+    ],
+    "related": [
+      "specengineeringbench-tests-defect-discrimination",
+      "ascendinfrabench-semantic-performance-gates",
+      "meta-jittest-behavioral-diff-tests"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Sensibilise aux défauts d’assemblage que les tests générés pendant l’implémentation peuvent partager avec elle.",
+        "experiment": "Faire écrire les contrôles d’acceptation à partir de la spécification avant de produire le code.",
+        "metric": "Capacités intégralement vérifiées et échecs d’intégration non détectés par les tests isolés."
+      }
+    ],
+    "addedAt": "2026-12-12T02:59:52.376Z",
+    "verifiedAt": "2026-12-12T02:59:52.376Z"
+  },
+  {
     "id": "theta-weight-embeddings-registry-lineage",
     "title": "Theta : comparer des checkpoints à partir de leurs poids",
     "originalTitle": "Introducing Theta",
