@@ -1,5 +1,106 @@
 [
   {
+    "id": "tmerge-validated-replay-shared-state",
+    "title": "Rejouer les décisions d’un agent sur un état à jour",
+    "originalTitle": "TMerge: Serializable Execution for Concurrent AI Agents at Parallel Speed",
+    "source": "Yiying Zhang et Yutong Huang · arXiv",
+    "url": "https://arxiv.org/abs/2612.14219",
+    "date": "2026-12-09",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "TMerge exécute les tâches concurrentes sur des copies isolées. Lors de l’intégration, il rejoue les appels d’outils sur l’état courant. Il réutilise une réponse du modèle si l’entrée reconstruite est inchangée et rappelle le modèle lorsque l’entrée diffère. Sur 40 groupes de tâches issus de cinq bancs d’essai, les auteurs mesurent un temps moyen inférieur de 32 % à l’exécution séquentielle. L’objectif est de vérifier que la décision prise dans une copie reste applicable après le travail des autres agents.",
+    "caveat": "Prépublication. L’équivalence concerne l’état et les observations dont le système contrôle le rejeu, pas l’ensemble des effets d’un service externe. Les gains sont propres aux tâches et dépendent de la fréquence des entrées qui changent. Réutiliser une réponse n’implique pas qu’un nouvel appel stochastique produirait le même texte.",
+    "takeaways": [
+      "Une fusion de fichiers peut réussir alors que l’hypothèse qui justifiait une modification a changé.",
+      "L’unité de réutilisation est la réponse liée à une entrée complète. Le contenu d’un fichier n’est qu’une partie de ce qui peut influencer cette entrée.",
+      "Garder les effets externes hors du rejeu. Les mesures sur un état contrôlé ne garantissent pas la sûreté d’une intégration dans un service tiers."
+    ],
+    "application": {
+      "title": "Tester l’apparition d’une décision périmée après une intégration",
+      "description": "Dans deux copies d’un dépôt de démonstration, un agent modifie une règle de validation et l’autre produit un artefact qui dépend de cette règle sans toucher au même fichier. Chaque lecture utilisée par la seconde tâche est enregistrée.",
+      "experiment": "Rejouer vingt paires de tâches à dépendances communes ou disjointes. Comparer intégration séquentielle, fusion suivie des tests habituels et réévaluation ciblée lorsque les entrées ont changé. Vérifier le résultat en local avec une suite indépendante et des outils simulés sans effet externe.",
+      "metric": "Taux d’artefacts compatibles avec l’état final, durée jusqu’au résultat valide, appels modèle répétés et coût par intégration réussie."
+    },
+    "analogy": {
+      "title": "Deux préparations et une recette révisée",
+      "text": "Deux cuisiniers préparent des étapes en parallèle. Si l’un change la recette de base, l’autre peut garder les étapes qui dépendaient d’ingrédients inchangés et reprendre celles dont les quantités ont évolué."
+    },
+    "glossary": [
+      {
+        "term": "Rejeu validé",
+        "definition": "Réexécution qui vérifie qu’une ancienne réponse s’appuie encore sur les mêmes entrées avant de l’utiliser."
+      },
+      {
+        "term": "Sérialisabilité",
+        "definition": "Propriété selon laquelle l’effet visible d’exécutions concurrentes correspond à celui d’un ordre séquentiel compatible."
+      }
+    ],
+    "related": [
+      "langgraph-execution-control-deployment-boundaries",
+      "cooperation-bench-ask-wait-inform-handoffs",
+      "specbench-component-boundary-acceptance"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Rend visibles les dépendances entre des tâches parallèles qui modifient des fichiers différents.",
+        "experiment": "Changer un contrat partagé pendant la génération d’un artefact qui en dépend.",
+        "metric": "Décisions périmées, temps de revalidation et coût d’intégration."
+      }
+    ],
+    "addedAt": "2026-12-13T02:57:51.826Z",
+    "verifiedAt": "2026-12-13T02:57:51.826Z"
+  },
+  {
+    "id": "vllm-omni-mixfusion-resolution-cohort-latency",
+    "title": "Mélanger les résolutions accélère-t-il toutes les demandes d’image ?",
+    "originalTitle": "MixFusion in vLLM-Omni: Mixed-Resolution Batching for Diffusion Serving",
+    "source": "Yunyang Deng et al. · vLLM Blog",
+    "url": "https://vllm.ai/blog/2026-12-07-mixfusion",
+    "date": "2026-12-07",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "MixFusion fait partager des étapes de débruitage à des requêtes d’images de résolutions différentes mais compatibles. Il découpe leurs séquences en blocs égaux pour les opérations indépendantes par jeton et reconstitue chaque image pour l’attention. Dans le rejeu HTTP publié sur un H200 avec Qwen-Image, le débit progresse de 5,9 à 6,6 %. La latence médiane des demandes en 1536 × 1536 passe en revanche d’environ 40,6 à 49,5 secondes, sur trois demandes de cette résolution par tour et par mode.",
+    "caveat": "Mesures des auteurs sur un H200 et une intégration Qwen-Image, avec peu de grandes images par tour. Le contrôle homogène publié n’a montré aucun gain. Les auteurs décrivent des écarts entre images à graine fixée et laissent ouverte l’évaluation de la qualité visuelle.",
+    "takeaways": [
+      "Décomposer la latence en attente d’admission et temps de calcul. Grouper plus vite peut aussi modifier la durée passée dans les lots.",
+      "Comparer les résolutions séparément. Le débit global peut s’améliorer tandis qu’une classe de requêtes ralentit.",
+      "Vérifier la répétabilité et la qualité des sorties avec les mêmes graines. Une autre composition du lot peut produire des images différentes."
+    ],
+    "application": {
+      "title": "Tester un objectif de latence par résolution",
+      "description": "Comparer deux politiques de groupage avec un service d’images synthétique. Garder les prompts, graines, paramètres de génération et limites de concurrence fixes.",
+      "experiment": "Rejouer une charge homogène puis deux mélanges qui contiennent des proportions différentes de grandes images. Alterner les politiques pendant plusieurs tours et réunir au moins cent mesures par classe. Comparer les images en aveugle sur un échantillon de paires.",
+      "metric": "Images livrées avant l’échéance par minute, p95 par résolution, attente d’admission et taux de paires présentant une différence jugée significative."
+    },
+    "analogy": {
+      "title": "Le four et les moules",
+      "text": "Mettre plusieurs tailles de moules dans le même four évite d’attendre un lot complet. Les grands moules peuvent quand même rester plus longtemps au four. Il faut relever le délai de chaque commande."
+    },
+    "glossary": [
+      {
+        "term": "Débruitage",
+        "definition": "Étape répétée qui transforme progressivement une représentation bruitée en une image."
+      },
+      {
+        "term": "Admission",
+        "definition": "Moment où une demande rejoint effectivement le lot qui s’exécute."
+      }
+    ],
+    "related": [
+      "cadence-speculative-decoding-shared-batch",
+      "jax-xla-splash-attention-shape-regression",
+      "llm-serving-config-controlled-benchmark"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-13T02:57:51.826Z",
+    "verifiedAt": "2026-12-13T02:57:51.826Z"
+  },
+  {
     "id": "agentopt-model-assignment-search-budget",
     "title": "Choisir un modèle par rôle sans tester toutes les combinaisons",
     "originalTitle": "AgentOpt v0.2 Technical Report: Cost-Efficient Multi-Objective Client-Side Optimization for LLM Agent Systems",
