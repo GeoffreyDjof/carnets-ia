@@ -1,5 +1,113 @@
 [
   {
+    "id": "decision-sink-insufficient-evidence-rca",
+    "title": "Quand les preuves manquent, donner au modèle le droit de s’abstenir",
+    "originalTitle": "Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It",
+    "source": "Mariia Churilova et Renat Sergazinov · arXiv",
+    "url": "https://arxiv.org/abs/2612.16699",
+    "date": "2026-12-10",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "Un modèle de décision qui répartit toute sa probabilité entre les réponses proposées peut afficher une forte préférence même quand le contexte ne suffit plus à les départager. Les auteurs ajoutent un choix explicite « preuves insuffisantes », sans réentraînement. Sur trois modèles et onze jeux de questions en anglais, la part d’erreurs confiantes selon leur mesure passe de 33–39 % à 2–4 % lorsque des preuves sont retirées ou remplacées. Avec les preuves disponibles, l’exactitude parmi les réponses initiales varie d’au plus un point si l’on ignore l’option d’abstention.",
+    "caveat": "Prépublication limitée à trois modèles à poids ouverts et à des questionnaires en anglais. Le retrait des preuves est une approximation de l’incertitude réelle. L’option d’abstention arrive en tête dans 10 à 21 % des cas avec preuves présentes. La mesure d’erreur confiante agrège 25 reformulations et ne correspond pas à un seuil de probabilité appliqué à une requête unique.",
+    "takeaways": [
+      "Une probabilité normalisée décrit la préférence du modèle dans le menu proposé. Une forte préférence peut subsister quand le document décisif a disparu.",
+      "L’option « preuves insuffisantes » fonctionne mieux dans ce protocole qu’un symbole ajouté au menu. Le libellé et l’instruction de sélection font partie de la décision.",
+      "Compter les abstentions sur les cas résolubles. Elles peuvent représenter une perte de couverture même quand le classement des causes candidates reste stable."
+    ],
+    "application": {
+      "title": "Tester le seuil de conclusion d’un agent RCA",
+      "description": "Constituer des dossiers d’incidents synthétiques avec des causes candidates fixes, des preuves horodatées et une annotation indépendante de ce qui permet de conclure.",
+      "experiment": "Rejouer les mêmes dossiers en lecture seule avec leurs preuves complètes, avec la trace décisive masquée et avec des signaux ambigus annotés. Comparer choix forcé, abstention par seuil et choix explicite « preuves insuffisantes ». Régler les seuils sur des incidents distincts puis comparer les deux politiques d’abstention à couverture égale sur le lot de test.",
+      "metric": "Taux de verdicts faux et confiants par condition, risque parmi les réponses émises, taux d’abstention sur les cas résolubles et couverture."
+    },
+    "analogy": {
+      "title": "Le formulaire d’enquête",
+      "text": "Sur un formulaire qui impose de cocher une cause, une panne de capteur peut finir classée comme panne de moteur sur un simple indice. La case « mesure manquante » permet de suspendre le verdict et de demander le relevé utile."
+    },
+    "glossary": [
+      {
+        "term": "Risque sélectif",
+        "definition": "Part de réponses erronées parmi les cas où le système choisit de répondre."
+      },
+      {
+        "term": "Couverture",
+        "definition": "Part des cas pour lesquels le système émet une réponse."
+      }
+    ],
+    "related": [
+      "hf-decision-model-contract",
+      "agent-verifier-evidence-certificates",
+      "jams-decision-middleware-pareto-search"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de représenter les dossiers où aucune cause ne peut être établie à partir de la télémétrie disponible.",
+        "experiment": "Comparer l’option d’abstention au seuil de confiance sur des dossiers synthétiques ayant chacun une preuve décisive masquable.",
+        "metric": "Écart d’erreurs de diagnostic à couverture égale et proportion de dossiers complets envoyés inutilement en investigation."
+      }
+    ],
+    "addedAt": "2026-12-14T03:04:49.595Z",
+    "verifiedAt": "2026-12-14T03:04:49.595Z"
+  },
+  {
+    "id": "braidkv-prefill-exposed-transfer-latency",
+    "title": "Un cache plus souvent réutilisé peut quand même faire attendre le GPU",
+    "originalTitle": "BraidKV: Bandwidth-Demand-Aware KV Cache Placement for Agentic LLM Serving",
+    "source": "Qijing Li et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.16196",
+    "date": "2026-12-10",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Avancé",
+    "minutes": 16,
+    "summary": "Lorsqu’un agent enchaîne les appels, son contexte réutilisable peut dépasser la mémoire GPU. Le moteur peut recharger le cache de la couche suivante pendant qu’il calcule la couche courante. BraidKV répartit les blocs entre mémoire GPU, RAM hôte et SSD selon le délai disponible pour ce transfert, estimé avec l’appel d’outil précédent. Sur le scénario SWE à 300 requêtes par minute avec Qwen3-30B, la part du prefill passée à attendre le rechargement du cache passe de 26,9 % avec la référence vLLM à 3,4 % avec BraidKV.",
+    "caveat": "Prépublication évaluée sur un serveur à huit GPU H20, trois variantes Qwen et deux charges d’agents de code. Le résultat chiffré cité correspond à une charge précise. Les arrivées sont simulées et les auteurs rapportent notamment le p90 du délai au premier jeton. L’expérience proposée mesure le p95, dont le gain reste à vérifier.",
+    "takeaways": [
+      "Un bloc lu depuis la RAM ou le SSD peut être prêt avant que la couche en ait besoin. Le coût à suivre est le temps de transfert qui retarde effectivement le calcul.",
+      "Les tours avec peu de nouveaux jetons laissent moins de temps au calcul pour masquer le chargement d’un long préfixe.",
+      "Le découpage d’un même préfixe entre plusieurs mémoires permet de réserver la place rapide aux blocs dont la lecture ralentirait la requête."
+    ],
+    "application": {
+      "title": "Mesurer la latence des reprises après un appel d’outil",
+      "description": "Créer des sessions synthétiques qui appellent des outils simulés. Faire varier indépendamment la longueur du préfixe et celle du résultat d’outil. Mesurer les transferts visibles séparément de la file d’attente.",
+      "experiment": "Rejouer les mêmes sessions avec un cache évincé par récence puis avec une politique sensible au délai de chargement, en simulation ou sur un banc instrumenté. Garder la capacité mémoire et les arrivées constantes entre politiques, puis répéter avec une bande passante SSD réduite. Comparer séparément les reprises courtes et longues.",
+      "metric": "p95 du temps au premier jeton par classe, part du prefill bloquée sur les transferts, occupation de la mémoire GPU et volume relu par niveau."
+    },
+    "analogy": {
+      "title": "Un cuisinier et sa réserve",
+      "text": "Le cuisinier peut laisser en réserve un ingrédient utilisé bientôt si quelqu’un a le temps de l’apporter pendant la cuisson. Il garde sur le plan de travail ce dont il aura besoin dès la prochaine étape."
+    },
+    "glossary": [
+      {
+        "term": "Cache KV",
+        "definition": "Tenseurs d’attention calculés pour un préfixe et réutilisés pour éviter de recalculer tous ses jetons."
+      },
+      {
+        "term": "Prefill",
+        "definition": "Phase d’inférence qui traite les jetons d’entrée avant de générer la réponse."
+      }
+    ],
+    "related": [
+      "agent-serving-cache-metastability",
+      "serving-trace-dependencies-deployment-ranking",
+      "aws-agent-prompt-cache-invariants"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Aide à expliquer les délais de reprise d’agents qui alternent petites lectures et sorties d’outils volumineuses.",
+        "experiment": "Rejouer deux profils de sorties d’outils simulées à préfixe et concurrence comparables.",
+        "metric": "p95 de reprise par profil et fraction du délai imputable aux transferts de cache."
+      }
+    ],
+    "addedAt": "2026-12-14T03:04:49.595Z",
+    "verifiedAt": "2026-12-14T03:04:49.595Z"
+  },
+  {
     "id": "tmerge-validated-replay-shared-state",
     "title": "Rejouer les décisions d’un agent sur un état à jour",
     "originalTitle": "TMerge: Serializable Execution for Concurrent AI Agents at Parallel Speed",
