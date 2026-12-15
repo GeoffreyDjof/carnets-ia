@@ -1,5 +1,113 @@
 [
   {
+    "id": "toolvisor-session-write-overlay-evals",
+    "title": "Tester une suite d’écritures sans modifier le service",
+    "originalTitle": "ToolVisor: Interface Virtualization for Speculative Tool Execution by AI Agents",
+    "source": "Suman Nath et al. · Microsoft · arXiv",
+    "url": "https://arxiv.org/abs/2612.17637",
+    "date": "2026-12-10",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Avancé",
+    "minutes": 15,
+    "summary": "ToolVisor enregistre les écritures prévues dans un journal propre à chaque session. Un adaptateur combine leurs effets avec les lectures du service, si bien qu’un appel suivant peut relire un objet que l’agent vient de créer en simulation. Microsoft rapporte que le taux de réussite du réglage d’instructions de skills passe de 38,2 % avec des doublures statiques à 48,0 % avec les outils virtualisés, sur des requêtes réservées au test et évaluées avec les outils réels.",
+    "caveat": "Prépublication avec des évaluations principalement ancrées dans Microsoft Copilot Tuning. Les 10 scénarios de réglage de skills ont chacun six requêtes réservées au test, répétées trois fois. Les effets opaques ou hors proxy demandent un traitement propre. Les lectures de données vivantes ne bénéficient pas d’un instantané cohérent face aux modifications concurrentes.",
+    "takeaways": [
+      "Une simulation doit reproduire les dépendances entre appels. Après une création simulée, la lecture doit voir l’objet et retrouver le même identifiant.",
+      "L’exactitude dépend du comportement observable. La recherche, le tri et la pagination peuvent nécessiter des lectures supplémentaires ou produire un résultat approximatif.",
+      "Séparer la simulation de l’exécution réelle. Si plusieurs écritures sont ensuite appliquées et que l’une échoue, celles déjà effectuées restent visibles."
+    ],
+    "application": {
+      "title": "Mesurer la fidélité d’un banc d’essai de workflows",
+      "description": "Utiliser un service de tickets de démonstration avec des données synthétiques. Des scénarios créent, modifient puis relisent un ticket par identifiant ou via une liste paginée.",
+      "experiment": "Rejouer les mêmes appels en lecture seule avec écritures simulées et sur une instance jetable qui applique les écritures. Établir la correspondance des identifiants avant de comparer les réponses. Ajouter une modification concurrente et une règle de tri serveur. Mesurer aussi la dérive d’une doublure statique sur les mêmes cas.",
+      "metric": "Taux d’accord par opération, erreurs de référence, écarts de pagination, p95 de latence et compteur d’écritures réelles pendant la simulation, attendu à zéro."
+    },
+    "analogy": {
+      "title": "Un inventaire et ses annotations",
+      "text": "Pendant une répétition, un magasinier superpose ses changements à l’inventaire courant. Il peut vérifier que les retraits successifs laissent assez de stock. Le registre central ne reçoit aucune écriture tant que la répétition dure."
+    },
+    "glossary": [
+      {
+        "term": "Effet spéculatif",
+        "definition": "Modification qu’une session peut observer pendant un essai avant toute écriture dans le service."
+      },
+      {
+        "term": "Réconciliation des lectures",
+        "definition": "Calcul d’une réponse qui tient compte à la fois de l’état du service et des changements simulés par la session."
+      }
+    ],
+    "related": [
+      "tmerge-validated-replay-shared-state",
+      "seer-imagined-action-real-evidence",
+      "aws-live-replay-evidence-drift"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Permet d’évaluer une chaîne de livraisons simulée qui doit retrouver les objets qu’elle crée au fil des étapes.",
+        "experiment": "Comparer la simulation à un service jetable sur des scénarios qui relisent un objet après création puis après mise à jour.",
+        "metric": "Écarts de comportement par opération, écritures réelles pendant la simulation et temps de diagnostic des écarts."
+      }
+    ],
+    "addedAt": "2026-12-15T03:05:51.921Z",
+    "verifiedAt": "2026-12-15T03:05:51.921Z"
+  },
+  {
+    "id": "dsa-reusable-tool-investment-recurrence",
+    "title": "Quand le coût d’un outil réutilisable vaut-il l’investissement ?",
+    "originalTitle": "When Should Agents Build Reusable Tools?",
+    "source": "Jianyu Xu, Bryan Wilder et Aarti Singh · arXiv",
+    "url": "https://arxiv.org/abs/2612.17463",
+    "date": "2026-09-29",
+    "kind": "evergreen",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "Pour une migration d’API récurrente, un agent peut corriger le cas courant, appliquer un outil existant ou investir dans un nouvel outil. La méthode DSA estime les prochaines occurrences et la probabilité qu’un candidat réussisse une validation plus large. Sur 200 séquences de migrations simulées à partir de 108 candidats générés par LLM, le coût modélisé est inférieur de 6,7 % à celui d’une politique qui construit dès la première apparition de chaque motif.",
+    "caveat": "Prépublication du 29 septembre redécouverte dans un index de décembre. Le gain est calculé avec un modèle de coût et une réserve finie de candidats. L’optimalité théorique concerne le cas séparé où un outil sert un type de tâche. La maintenance, les changements de demande et le coût complet en production restent à mesurer.",
+    "takeaways": [
+      "Un correctif qui réussit aujourd’hui peut échouer sur d’autres clients. Tester la réutilisation sur des cas absents de la création.",
+      "Attendre une seconde occurrence apporte de l’information sur la demande. Le coût de l’attente correspond aux corrections ponctuelles et aux réutilisations perdues.",
+      "Réévaluer l’intérêt de la création quand la bibliothèque couvre déjà une partie du besoin ou quand le motif disparaît après une migration."
+    ],
+    "application": {
+      "title": "Mesurer le point d’amortissement d’un outil de migration",
+      "description": "Construire des clients synthétiques d’une API de démonstration. Séparer les clients de création, de validation et de rejeu chronologique par famille de code.",
+      "experiment": "Rejouer des séries où certains motifs se répètent et d’autres disparaissent. Comparer correction ponctuelle, création à la première occurrence et création lorsque l’économie estimée couvre génération et validation. Utiliser uniquement les occurrences déjà observées à chaque décision. Exiger les mêmes tests de comportement pour les trois stratégies.",
+      "metric": "Coût total par migration réussie, temps de revue et de validation, nombre d’outils admis sans réutilisation et taux de régressions sur les clients réservés."
+    },
+    "analogy": {
+      "title": "Le gabarit d’atelier",
+      "text": "Une pièce se découpe à la main. Si la commande revient souvent, construire un gabarit économise des réglages. Il faut le tester sur les autres tailles et compter les découpes nécessaires pour rembourser sa fabrication."
+    },
+    "glossary": [
+      {
+        "term": "Amortissement",
+        "definition": "Point où les économies dues aux réutilisations couvrent le coût de création et de validation."
+      },
+      {
+        "term": "Admission",
+        "definition": "Décision d’ajouter un outil à la bibliothèque après avoir vérifié sa capacité à traiter d’autres cas."
+      }
+    ],
+    "related": [
+      "retrace-agent-to-deterministic-workflow",
+      "skillsbench-noise-aware-audit",
+      "stale-agent-instructions-recurring-interest"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Donne une règle de priorisation pour les automatismes de migration à garder dans la durée.",
+        "experiment": "Comparer les politiques de création à la première occurrence et à amortissement estimé sur des clients synthétiques réservés au test.",
+        "metric": "Coût complet par changement validé et nombre de réutilisations avant amortissement."
+      }
+    ],
+    "addedAt": "2026-12-15T03:05:51.921Z",
+    "verifiedAt": "2026-12-15T03:05:51.921Z"
+  },
+  {
     "id": "decision-sink-insufficient-evidence-rca",
     "title": "Quand les preuves manquent, donner au modèle le droit de s’abstenir",
     "originalTitle": "Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It",
