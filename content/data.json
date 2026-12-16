@@ -1,5 +1,113 @@
 [
   {
+    "id": "waops-blind-ground-truth-alert-clusters",
+    "title": "Évaluer un agent RCA avec des causes établies à l’aveugle",
+    "originalTitle": "Beyond Coding Agents: Deploying LLM Agents for Production Operations at WhatsApp",
+    "source": "Aravindan Ilango et al. · Meta · arXiv",
+    "url": "https://arxiv.org/abs/2612.21445",
+    "date": "2026-12-14",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 16,
+    "summary": "L’équipe WhatsApp évalue WaOps sur 568 alertes appariées, chacune représentant un groupe de déclenchements répétés. Un LLM construit les diagnostics de référence à partir des traces et comptes rendus humains, sans voir les réponses des agents. Des modèles juges évaluent les rapports anonymisés. WaOps trouve la cause exacte dans 41 % des cas, contre 27 % pour l’agent généraliste utilisant le même modèle. En incluant les diagnostics qui orientent correctement l’enquête, les taux atteignent 65 % et 46 %.",
+    "caveat": "Prépublication observationnelle. Le benchmark garde les alertes avec cause de référence suffisamment étayée et rapports exploitables pour les deux systèmes. Les références sont reconstruites par un LLM avec une relecture humaine partielle. L’écart compare deux systèmes qui diffèrent à la fois par leurs skills et leur environnement. Le délai restant plus court après consultation est une association soumise au choix des ingénieurs de consulter l’analyse.",
+    "takeaways": [
+      "Établir la cause et les preuves de référence avant de lire les rapports des agents. Prévoir une correction par les ingénieurs d’astreinte.",
+      "Compter une fois les alertes répétées d’un même groupe pour qu’une tempête d’alertes ne dicte pas le score.",
+      "Suivre séparément la cause exacte, l’orientation utile, le diagnostic trompeur et l’absence de rapport. Le choix du dénominateur change la lecture du résultat."
+    ],
+    "application": {
+      "title": "Évaluer deux versions d’un agent sur les mêmes incidents",
+      "description": "Constituer un jeu de rejeu en lecture seule avec des incidents synthétiques, des alertes répétées et des preuves rendues disponibles à différents instants. Écrire la cause de référence et les preuves qui la distinguent des causes concurrentes.",
+      "experiment": "Rejouer les deux versions sur les mêmes dossiers avec un budget identique. Anonymiser leurs rapports et les faire noter en aveugle avec une grille établie avant le test. Comparer les résultats par alerte et par incident, puis vérifier l’effet de l’inclusion des exécutions sans rapport.",
+      "metric": "Taux de causes exactes et de diagnostics trompeurs par incident, couverture de rapports exploitables, temps jusqu’à la première preuve discriminante et intervalle d’incertitude par rééchantillonnage des incidents."
+    },
+    "analogy": {
+      "title": "Une alarme répétée, une seule panne",
+      "text": "Si une machine en panne sonne vingt fois, le réparateur a toujours une seule panne à expliquer. La fiche de la panne se rédige à partir des mesures avant de corriger les diagnostics proposés."
+    },
+    "glossary": [
+      {
+        "term": "Diagnostic de référence",
+        "definition": "Cause attendue et éléments de preuve utilisés pour évaluer un rapport."
+      },
+      {
+        "term": "Évaluation appariée",
+        "definition": "Comparaison de deux systèmes sur les mêmes dossiers."
+      }
+    ],
+    "related": [
+      "nvidia-ai-factory-operations-agent",
+      "agent-verifier-evidence-certificates",
+      "decision-sink-insufficient-evidence-rca"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de distinguer la justesse causale de la popularité d’un rapport et de l’effet des rafales d’alertes.",
+        "experiment": "Notation en aveugle de rapports anonymes sur des groupes d’alertes synthétiques avec références préparées à l’avance.",
+        "metric": "Causes exactes et conclusions trompeuses par incident, couverture et délai jusqu’à une preuve discriminante."
+      }
+    ],
+    "addedAt": "2026-12-16T03:02:56.888Z",
+    "verifiedAt": "2026-12-16T03:02:56.888Z"
+  },
+  {
+    "id": "llm-judge-rare-events-unflagged-audit",
+    "title": "Mesurer les erreurs rares en auditant aussi les cas non signalés",
+    "originalTitle": "Measuring Rare Events with LLM Judges: Challenges and Practical Mitigations",
+    "source": "Sanket Bhat et Taha Bahadori · Amazon · arXiv",
+    "url": "https://arxiv.org/abs/2612.19275",
+    "date": "2026-12-11",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 13,
+    "summary": "Les auteurs estiment un taux d’événements rares à partir de deux échantillons relus, les cas signalés par un juge LLM et les cas qu’il laisse passer, pondérés par leur poids dans le trafic. Dans leur scénario illustratif à un million d’éléments scorés, l’incertitude sur les événements manqués représente plus de 99 % de la variance d’échantillonnage. Un intervalle de Wald annoncé à 95 % couvre alors la vraie valeur dans environ 26 % des répétitions. La difficulté vient du petit nombre de faux négatifs observés en relecture.",
+    "caveat": "Prépublication fondée sur des calculs et des scénarios illustratifs. Les chiffres dépendent des taux d’événements, du rappel et du budget supposés. La stratification aide si le score auxiliaire enrichit réellement l’échantillon en faux négatifs. Le modèle d’annotation ne couvre ni les erreurs corrélées entre relecteurs ni l’ambiguïté propre à certains cas.",
+    "takeaways": [
+      "Quand une relecture ne trouve aucun faux négatif, publier l’effectif relu et une borne d’incertitude adaptée aux petits comptes.",
+      "Un score auxiliaire peut concentrer la relecture sur des cas susceptibles d’avoir été manqués. Pondérer chaque strate pour retrouver un taux représentatif.",
+      "Regrouper des semaines augmente le nombre de cas relus. Tester la stabilité de la population, du juge et des règles d’annotation avant de le faire."
+    ],
+    "application": {
+      "title": "Calibrer un budget de relecture pour un tableau de suivi",
+      "description": "Simuler un flux de rapports d’agents où une petite fraction affirme un succès sans preuve. Connaître toutes les étiquettes dans le simulateur et en masquer la plupart au processus de relecture.",
+      "experiment": "À budget identique, comparer une relecture des seuls cas signalés, un tirage aussi dans les non-signalés et un tirage stratifié des non-signalés selon un second score. Simuler des semaines stables puis une baisse du rappel du juge. Comparer les estimations pondérées et la couverture de leurs intervalles sur des répétitions indépendantes.",
+      "metric": "Biais absolu du taux estimé, couverture empirique de l’intervalle à 95 %, faux négatifs découverts pour 100 relectures et délai avant détection d’une dérive."
+    },
+    "analogy": {
+      "title": "Le détecteur en bout de chaîne",
+      "text": "Un détecteur écarte les pièces qu’il pense défectueuses. Examiner aussi un échantillon de celles qu’il laisse passer permet d’estimer les défauts livrés au client."
+    },
+    "glossary": [
+      {
+        "term": "Strate",
+        "definition": "Sous-groupe de la population dont on peut échantillonner les cas avec une probabilité connue."
+      },
+      {
+        "term": "Couverture d’un intervalle",
+        "definition": "Fréquence à laquelle une méthode d’intervalle contient la vraie valeur sur des répétitions de l’expérience."
+      }
+    ],
+    "related": [
+      "skillsbench-noise-aware-audit",
+      "openai-misalignment-monitoring-cascade",
+      "decision-sink-insufficient-evidence-rca"
+    ],
+    "projectApplications": [
+      {
+        "project": "agentic",
+        "relevance": "Aide à estimer les erreurs de l’agent que le contrôle automatique laisse passer.",
+        "experiment": "Comparer deux plans de relecture à budget égal sur un flux synthétique où le rappel du juge change en milieu de période.",
+        "metric": "Faux négatifs trouvés, biais de la prévalence estimée et couverture des intervalles avant et après la dérive."
+      }
+    ],
+    "addedAt": "2026-12-16T03:02:56.888Z",
+    "verifiedAt": "2026-12-16T03:02:56.888Z"
+  },
+  {
     "id": "toolvisor-session-write-overlay-evals",
     "title": "Tester une suite d’écritures sans modifier le service",
     "originalTitle": "ToolVisor: Interface Virtualization for Speculative Tool Execution by AI Agents",
