@@ -1,5 +1,113 @@
 [
   {
+    "id": "evidence-retention-matched-context-budget",
+    "title": "Mesurer quelles preuves survivent à la compression du contexte",
+    "originalTitle": "Testing Context Compression for Long AI Agent Runs: An Evidence-Retention Benchmark",
+    "source": "Anton Sokolov · arXiv",
+    "url": "https://arxiv.org/abs/2612.22551",
+    "date": "2026-12-14",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "Sur 17 cas, dont huit traces publiques d’agents de code, l’étude compare sept méthodes à économies de jetons proches. Elle mesure séparément les éléments de preuve présents après compression et la qualité de la réponse. Selon la structure du matériau, la rétention va de zéro à la totalité des preuves annotées. Aucune méthode ne garde plus d’environ deux tiers des faits dispersés dans la prose des cas étudiés.",
+    "caveat": "Prépublication sur un petit ensemble de cas. L’expérience principale compresse l’entrée et évalue une réponse en un tour. Elle ne représente qu’une partie de la compaction répétée d’une session réelle. Le score lexical dépend des formulations et les juges peuvent attribuer des niveaux différents.",
+    "takeaways": [
+      "Annoter les preuves nécessaires avant de comparer les méthodes. Un score de réponse global peut masquer une perte de preuve.",
+      "Mesurer séparément les logs balisés, les enregistrements structurés et les faits dispersés. Chaque forme favorise des méthodes différentes.",
+      "Vérifier que les identifiants ajoutés par un résumé apparaissent dans la source et que leurs liens avec les événements sont exacts."
+    ],
+    "application": {
+      "title": "Évaluer un compresseur sur des preuves discriminantes",
+      "description": "Constituer des dossiers RCA synthétiques contenant des logs, des événements structurés et des notes. Marquer pour chaque incident la preuve qui départage deux causes plausibles.",
+      "experiment": "À budget de jetons comparable, comparer troncature, sélection par structure et résumé. Injecter une preuve rare à plusieurs positions et demander des références aux événements source. Évaluer les dossiers à l’aveugle.",
+      "metric": "Rappel des preuves discriminantes par type de source, taux de références non étayées et causes exactes à budget de jetons égal."
+    },
+    "analogy": {
+      "title": "Le dossier et sa pièce manquante",
+      "text": "Deux dossiers peuvent tenir dans la même enveloppe. Si l’un omet le seul relevé qui contredit l’hypothèse principale, ses pages restantes peuvent sembler cohérentes."
+    },
+    "glossary": [
+      {
+        "term": "Rétention de preuves",
+        "definition": "Part des éléments de preuve préannotés qui reste accessible après compression."
+      },
+      {
+        "term": "Budget apparié",
+        "definition": "Volume d’entrée comparable entre méthodes pour isoler l’effet de leur sélection."
+      }
+    ],
+    "related": [
+      "model-driven-context-compaction-policy",
+      "frequent-context-compaction-cost-quality",
+      "weakest-agent-evidence-handoff"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Aide à vérifier qu’un dossier raccourci conserve les éléments qui permettent de départager les causes.",
+        "experiment": "À budget de jetons comparable, comparer troncature, sélection par structure et résumé. Injecter une preuve rare à plusieurs positions et demander des références aux événements source. Évaluer les dossiers à l’aveugle.",
+        "metric": "Rappel des preuves discriminantes par type de source, taux de références non étayées et causes exactes à budget de jetons égal."
+      }
+    ],
+    "addedAt": "2026-12-17T03:02:49.127Z",
+    "verifiedAt": "2026-12-17T03:02:49.127Z"
+  },
+  {
+    "id": "claude-stop-hook-ci-completion-invariant",
+    "title": "Garder la même règle de validation à la fin d’une session et dans la CI",
+    "originalTitle": "Rethinking Claude Code best practices",
+    "source": "Lydia Hallie · Claude Developer Blog",
+    "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/",
+    "date": "2026-12-16",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 18,
+    "summary": "Le guide d’Anthropic décrit comment répartir le travail de pilotage et de vérification quand un agent code pendant plusieurs heures. Un contrôle de fin de session demande une correction tant que les vérifications échouent. La CI reste l’autorité de validation sur chaque demande de fusion. Le guide ajoute une revue proportionnée au risque et recommande de limiter les cycles de correction automatique.",
+    "caveat": "Guide de pratique publié par Anthropic pour Claude Code. Les exemples ne constituent pas une comparaison contrôlée. Un même script peut diverger suivant les dépendances, les permissions et les variables d’environnement. Un contrôle local complète la validation indépendante de la CI.",
+    "takeaways": [
+      "Donner à la session un contrôle de fin reproductible et faire exécuter les mêmes vérifications essentielles en CI.",
+      "Prendre les décisions de revue au niveau du dépôt. Les règles qui classent les changements sensibles doivent être protégées.",
+      "Borner les tentatives de correction et conserver les résultats des contrôles pour comprendre les échecs récurrents."
+    ],
+    "application": {
+      "title": "Mesurer les verdicts de fin contredits par la CI",
+      "description": "Sur un dépôt de démonstration, préparer des modifications avec erreurs de compilation, invariants métier rompus et tests instables. Protéger la configuration CI et donner à l’agent un budget de tentatives.",
+      "experiment": "Comparer trois modes sur les mêmes tâches en environnement isolé sans droits de fusion. Mesurer une consigne de vérification, un contrôle local divergent puis le même script local et en CI. Répéter avec des dépendances installées à partir du même fichier de verrouillage.",
+      "metric": "Proportion de sessions annoncées terminées puis rejetées en CI, temps au premier résultat valide, tentatives et taux de blocage sur test instable."
+    },
+    "analogy": {
+      "title": "Deux postes de contrôle",
+      "text": "Un atelier et le quai d’expédition utilisent la même fiche de contrôle. L’atelier corrige tôt. Le quai refait la vérification sur le colis réellement livré."
+    },
+    "glossary": [
+      {
+        "term": "Contrôle de fin de session",
+        "definition": "Vérification déclenchée lorsque l’agent s’apprête à terminer."
+      },
+      {
+        "term": "Dérive local–CI",
+        "definition": "Écart de résultat dû à des règles, versions ou environnements d’exécution différents."
+      }
+    ],
+    "related": [
+      "ifood-remote-agent-platform-contracts",
+      "freehand-harness-model-capability-interaction",
+      "anthropic-code-review-layers"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Transforme la fin de session en un état vérifiable avant de soumettre un changement.",
+        "experiment": "Comparer trois modes sur les mêmes tâches en environnement isolé sans droits de fusion. Mesurer une consigne de vérification, un contrôle local divergent puis le même script local et en CI. Répéter avec des dépendances installées à partir du même fichier de verrouillage.",
+        "metric": "Proportion de sessions annoncées terminées puis rejetées en CI, temps au premier résultat valide, tentatives et taux de blocage sur test instable."
+      }
+    ],
+    "addedAt": "2026-12-17T03:02:49.127Z",
+    "verifiedAt": "2026-12-17T03:02:49.127Z"
+  },
+  {
     "id": "waops-blind-ground-truth-alert-clusters",
     "title": "Évaluer un agent RCA avec des causes établies à l’aveugle",
     "originalTitle": "Beyond Coding Agents: Deploying LLM Agents for Production Operations at WhatsApp",
