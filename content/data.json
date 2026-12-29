@@ -1,5 +1,305 @@
 [
   {
+    "id": "three-level-agent-eval-attribution-stability",
+    "title": "Évaluer un workflow multi-agent à trois niveaux sans surestimer la précision du diagnostic",
+    "originalTitle": "Where Does the Error Live? A Three-Level Framework for Evaluating Multi-Agent Workflows in Production",
+    "source": "Ahmed Elmokashfi et Stefano Costanzo · arXiv (AWS)",
+    "url": "https://arxiv.org/abs/2612.38007",
+    "date": "2026-12-22",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "Cette prépublication distingue trois mesures dans un workflow de diagnostic d’infrastructure : qualité de la recommandation comparée à la résolution de l’incident, attribution du défaut au sein du graphe d’agents, et vérification de la trajectoire avant une action. Sur 254 exécutions attribuées, l’accord entre deux méthodes d’évaluation décroît quand la question devient précise : kappa de 0,631 pour la note d’alignement, 0,431 pour la classe de défaut, et seulement 24 % d’accord brut sur l’étape exacte. Le vérificateur de trajectoires présente aussi une F1 de 0,760 ou 0,550 selon le seul tirage d’extraction, à température nulle.",
+    "caveat": "Étude sur un seul système et des données industrielles non publiées. Les résolutions humaines peuvent avoir été influencées par les recommandations. L’attribution des classes n’a pas été vérifiée par des humains. Le classificateur déterministe proposé est en mode observation ; ses résultats sur des trajectoires contrastives ne valident pas sa précision en production.",
+    "takeaways": [
+      "Suivre la distribution des notes de résultat dans le temps, car une amélioration de précision peut simultanément augmenter la proportion de conseils franchement erronés.",
+      "Reconstituer la cause à partir des preuves avant de lire la réponse de l’agent évalué. Comparer ensuite les cheminements et distinguer signal absent, signal inaccessible, signal ignoré et défaut de transmission.",
+      "Mesurer la reproductibilité du juge lui-même. Une attribution fine peut nécessiter un arbitrage humain même si le score global est stable."
+    ],
+    "application": {
+      "title": "Créer un observatoire de qualité à plusieurs granularités",
+      "description": "Pour un agent de diagnostic en lecture seule, conserver dans un corpus synthétique la cause validée, la chronologie des preuves et les étapes de raisonnement observables. Prévoir des étiquettes indépendantes pour la qualité de sortie et la phase où une preuve a été perdue.",
+      "experiment": "Construire 40 incidents synthétiques avec quatre familles de défauts annotées à l’avance. Évaluer chaque incident trois fois avec un juge ayant accès à la réponse de l’agent et un juge qui reconstruit d’abord la cause à l’aveugle. Faire arbitrer les désaccords par un humain sur un échantillon réservé.",
+      "metric": "Exactitude de la cause, macro-F1 par phase, accord kappa entre passes et coût par diagnostic. Objectif exploratoire : augmenter l’accord par phase sans diminuer l’exactitude du verdict global."
+    },
+    "analogy": {
+      "title": "La chaîne de contrôle d’une usine",
+      "text": "Un produit défectueux peut être détecté à la sortie, le poste d’origine peut être recherché, puis un contrôle peut empêcher certains défauts pendant la fabrication. Ces trois postes ont leurs propres taux d’erreur."
+    },
+    "glossary": [
+      {
+        "term": "Kappa de Cohen",
+        "definition": "Mesure d’accord entre deux annotateurs corrigée de l’accord attendu par hasard."
+      },
+      {
+        "term": "F1",
+        "definition": "Moyenne harmonique de la précision et du rappel."
+      },
+      {
+        "term": "Ancrage",
+        "definition": "Influence d’une première information sur un jugement ultérieur."
+      }
+    ],
+    "related": [
+      "waops-blind-ground-truth-alert-clusters",
+      "autofa-executable-failure-mode-library",
+      "decision-sink-insufficient-evidence-rca"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Permet de distinguer la justesse de la cause, la localisation du défaut d’enquête et la fiabilité du juge.",
+        "experiment": "Rejouer les 40 incidents en évaluation aveugle et annoter la phase où la conclusion a divergé.",
+        "metric": "Exactitude de la cause, macro-F1 par classe, kappa et taux de cas nécessitant arbitrage."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Rend explicite la résolution à laquelle un évaluateur peut diagnostiquer un défaut de coordination.",
+        "experiment": "Comparer deux juges sur les mêmes traces à trois granularités et répéter chaque notation trois fois.",
+        "metric": "Accord par granularité, coût de notation, dispersion et fraction des verdicts qui changent au rejeu."
+      }
+    ],
+    "addedAt": "2026-12-29T13:42:10.640Z",
+    "verifiedAt": "2026-12-29T13:42:10.640Z"
+  },
+  {
+    "id": "coding-agent-purpose-built-transfer-ablation",
+    "title": "Un agent spécialisé doit prouver la valeur de chaque ajout à un agent généraliste",
+    "originalTitle": "Generalization Beyond Coding: An Empirical Comparison of Coding Agents and Purpose-Built Agents",
+    "source": "Jiacheng Sang et al. · arXiv (version 2 du 25 décembre)",
+    "url": "https://arxiv.org/abs/2612.33016",
+    "date": "2026-12-20",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 16,
+    "summary": "Sur 20 benchmarks hors développement logiciel, les auteurs réexécutent Codex et des agents conçus pour une tâche avec le même modèle de base et le même protocole de notation. Codex gagne significativement sur cinq benchmarks, sans différence significative sur douze, et perd sur trois. Des expériences de transfert attribuent une partie de l’avantage spécialisé aux ressources métier ou à des étapes imposées. Par exemple, fournir à Codex des ressources spécialisées lui fait récupérer 61 des 106 cas sélectionnés, contre 33 lors d’une nouvelle exécution sans ajout. Des pipelines rigides perdent aussi parfois de l’information. La version révisée date du 25 décembre.",
+    "caveat": "Prépublication. Seuls 20 des 562 benchmarks examinés répondent aux critères de comparabilité ; certaines adaptations des agents et certains outils diffèrent. Les cas de transfert sont sélectionnés parmi les échecs de Codex et ne mesurent pas un gain moyen sur toutes les tâches. Une différence non significative n’établit pas l’équivalence. Les résultats hors code ne suffisent pas à conclure pour la production ou la RCA.",
+    "takeaways": [
+      "Choisir des tâches et un oracle communs avant de comparer des architectures. L’écart entre les scores publiés et les réexécutions à modèle égal peut être important.",
+      "Tester séparément les outils métier et les règles de procédure. La valeur d’une spécialisation peut être portable sous forme de composant réutilisable.",
+      "Préserver l’accès aux données d’origine lorsque plusieurs étapes transforment le contexte. Comparer le résultat, le coût et la perte d’information."
+    ],
+    "application": {
+      "title": "Construire une matrice d’ablation pour la spécialisation",
+      "description": "Pour une famille de tâches de maintenance de dépôts fictifs, isoler la contribution d’un outil métier, d’une procédure obligatoire de vérification et de leur combinaison.",
+      "experiment": "Sur 30 tickets synthétiques, comparer quatre variantes à modèle, données et budget identiques : agent généraliste, avec outil de recherche des dépendances, avec étapes de validation contractuelles, puis avec les deux. Répéter trois fois et noter à l’aveugle avec des tests réservés.",
+      "metric": "Taux de tickets résolus, coût par ticket réellement accepté, durée p95 et erreurs de preuves. Estimer les écarts appariés par ticket avec intervalles de confiance ; promouvoir un composant seulement si son gain justifie son coût."
+    },
+    "analogy": {
+      "title": "L’atelier et ses gabarits",
+      "text": "Un technicien polyvalent peut réaliser beaucoup de tâches avec ses outils habituels. Un gabarit spécialisé aide pour une opération répétitive, mais chaque transfert de la pièce introduit aussi un risque de perte ou de déformation."
+    },
+    "glossary": [
+      {
+        "term": "Ablation",
+        "definition": "Comparaison dans laquelle un composant est ajouté ou retiré afin d’estimer sa contribution."
+      },
+      {
+        "term": "Modèle de base",
+        "definition": "LLM partagé par les variantes d’architecture."
+      },
+      {
+        "term": "Comparaison appariée",
+        "definition": "Mesure des écarts entre deux systèmes sur les mêmes instances."
+      }
+    ],
+    "related": [
+      "freehand-harness-model-capability-interaction",
+      "multi-agent-energy-pareto-gate",
+      "evidence-retention-matched-context-budget"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Aide à décider si un service spécialisé ou une procédure réutilisable mérite d’être maintenu dans la factory.",
+        "experiment": "Comparer sur les mêmes tickets les quatre architectures de maintenance proposées dans la fiche.",
+        "metric": "Acceptation par tests réservés, coût par livraison acceptée, latence p95 et régressions."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Fournit une démarche pour isoler l’apport de l’outillage et des contraintes de workflow.",
+        "experiment": "Comparer le guide de procédure seul, le nouvel outil seul et leur combinaison sur des tâches réservées.",
+        "metric": "Gain apparié de réussite, coût, et taux de cas où une transformation perd une preuve nécessaire."
+      }
+    ],
+    "addedAt": "2026-12-29T13:42:10.640Z",
+    "verifiedAt": "2026-12-29T13:42:10.640Z"
+  },
+  {
+    "id": "metr-hawk-independent-evaluation-telemetry",
+    "title": "Une plateforme d’évaluation doit distinguer ses propres mesures des déclarations de l’agent",
+    "originalTitle": "Open-Source Agent Evaluation Platform",
+    "source": "METR · Mischa Spiegelmock",
+    "url": "https://metr.org/blog/2026-12-17-hawk/",
+    "date": "2026-12-17",
+    "kind": "evergreen",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "METR présente Hawk, plateforme open source hébergeant des évaluations agentiques de longue durée. Elle s’appuie notamment sur Inspect pour décrire les tâches et exécute des campagnes sur Kubernetes dans AWS. Les appels aux modèles sont observés par une passerelle extérieure à la tâche. Les événements déclarés par le code de la tâche sont également conservés, mais leur fiabilité est traitée différemment. Cette séparation rend possible une mesure commune des dépenses et des traces pour des tâches et des modèles variés.",
+    "caveat": "Présentation technique de la plateforme par ses mainteneurs, sans étude comparative de coût ou de robustesse. Plusieurs fonctions sont encore sur la feuille de route, dont la CI des tâches et des contrôles d’accès par projet. Le déploiement décrit est lié à AWS ; sa transposition locale est une proposition pédagogique. La séparation des mesures ne garantit pas à elle seule une isolation suffisante.",
+    "takeaways": [
+      "Séparer la provenance des mesures produites hors du processus évalué et des événements déclarés par celui-ci.",
+      "Conserver un ensemble de tâches versionné, les paramètres d’exécution et les résultats de chaque tentative pour comparer les versions dans les mêmes conditions.",
+      "Prévoir l’exploitation des campagnes longues : état courant, stockage durable des résultats, contrôle d’accès et visibilité sur le coût."
+    ],
+    "application": {
+      "title": "Un registre de campagnes avec double provenance",
+      "description": "Prototyper localement un banc d’évaluation pour un agent qui traite des tickets fictifs. Associer à chaque run les métadonnées de tâche et deux flux d’événements : les observations du banc de test et les déclarations de la tâche.",
+      "experiment": "Exécuter 20 tâches bénignes trois fois avec deux versions de l’agent, sous la même configuration. Introduire volontairement des métriques déclarées erronées dans des fixtures synthétiques sans toucher aux mesures externes. Comparer la comptabilité et la disponibilité des traces.",
+      "metric": "Taux de runs avec configuration et traces complètes, écart entre comptabilité déclarée et observée, coût par tâche réussie et temps de reproduction d’un run. Cible : 100 % des événements de mesure attribués à une provenance explicite."
+    },
+    "analogy": {
+      "title": "Le chronomètre du juge",
+      "text": "Un coureur peut noter son propre temps, tandis que le chronomètre officiel enregistre le départ et l’arrivée. Les deux informations aident à comprendre la course, avec un niveau de confiance différent."
+    },
+    "glossary": [
+      {
+        "term": "Inspect",
+        "definition": "Bibliothèque Python de description, d’exécution et de notation d’évaluations de modèles et d’agents."
+      },
+      {
+        "term": "Provenance",
+        "definition": "Origine enregistrée d’une donnée ou d’un événement de mesure."
+      },
+      {
+        "term": "Campagne d’évaluation",
+        "definition": "Ensemble de tâches exécutées selon une configuration déterminée."
+      }
+    ],
+    "related": [
+      "evalspec-score-protocol-provenance",
+      "longitudinal-agent-evals-virtual-clock-rca",
+      "metr-autonomy-cost-human-time-frontier"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Inspire un banc partagé qui attribue coût, résultat et traces à chaque version de workflow.",
+        "experiment": "Exécuter deux versions sur un ensemble fixe de 20 tickets fictifs et vérifier la provenance des événements.",
+        "metric": "Complétude des traces, coût par ticket accepté et capacité à reproduire une campagne."
+      },
+      {
+        "project": "agentic",
+        "relevance": "Évite de confondre une métrique auto-déclarée et une observation du système d’évaluation.",
+        "experiment": "Comparer les journaux du banc avec ceux de tâches synthétiques dont certains compteurs déclaratifs sont volontairement inexacts.",
+        "metric": "Taux d’événements avec provenance, écart de comptabilité et taux de divergences identifiées."
+      }
+    ],
+    "addedAt": "2026-12-29T13:42:10.640Z",
+    "verifiedAt": "2026-12-29T13:42:10.640Z"
+  },
+  {
+    "id": "vllm-allreduce-profiler-host-stall",
+    "title": "Quand une opération GPU attend une cause située ailleurs",
+    "originalTitle": "When the Trace Blamed All-Reduce: Checking a Profiler Against Physical Bounds in vLLM",
+    "source": "Équipe AMD · vLLM Blog",
+    "url": "https://vllm.ai/blog/2026-12-15-when-the-trace-blamed-all-reduce",
+    "date": "2026-12-15",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "Sur un serveur à huit GPU, une trace attribuait presque la moitié d’une étape de préremplissage à la réduction collective. Pour un point précis, le décalage d’arrivée entre rangs atteignait 7,81 ms, alors que le transfert seul était estimé à 0,16–0,26 ms. Les chronologies côté hôte et GPU, ainsi que des essais répétés, ont mis en évidence des pauses de lancement liées à la contention CPU et à une capture HIP incomplète.",
+    "caveat": "Retour d’expérience AMD sur une seule machine, un modèle et des configurations précises. L’estimation de transfert suppose un débit de référence. Elle oriente l’enquête et ne suffit pas à démontrer l’origine du retard.",
+    "takeaways": [
+      "Calculer un ordre de grandeur à partir du volume à transférer et d’un débit mesuré en situation saine.",
+      "Comparer les heures d’arrivée des participants à une opération collective. Un seul retard peut immobiliser les autres GPU.",
+      "Vérifier l’hypothèse par une perturbation contrôlée et refaire le profilage après la correction."
+    ],
+    "application": {
+      "title": "Départager attente CPU et transfert lent",
+      "description": "Simuler un traitement parallèle et une barrière avec plusieurs travailleurs. Produire des traces horodatées sur une même horloge.",
+      "experiment": "Rejouer les mêmes volumes avec un retard de lancement sur un seul travailleur, puis avec un débit de transfert réduit. Soumettre les traces à deux variantes du diagnostic, avec et sans estimation du temps de transfert et chronologie par travailleur.",
+      "metric": "Taux de bonne attribution par scénario, délai jusqu’au signal discriminant et fraction d’attente attribuée à tort au transfert."
+    },
+    "analogy": {
+      "title": "Le départ du convoi",
+      "text": "Les premiers véhicules attendent le dernier au point de rendez-vous. Le compteur affiche une longue durée à cet endroit même si le trajet qui suit est rapide."
+    },
+    "glossary": [
+      {
+        "term": "All-reduce",
+        "definition": "Opération qui agrège les valeurs de plusieurs participants et renvoie le résultat à chacun."
+      },
+      {
+        "term": "Rang",
+        "definition": "Identifiant d’un participant dans une exécution distribuée."
+      }
+    ],
+    "related": [
+      "braidkv-prefill-exposed-transfer-latency",
+      "scalene-refresh-profiles-iterative-code-optimization",
+      "llm-serving-config-controlled-benchmark"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Aide à distinguer le point où une attente devient visible de l’événement qui la déclenche.",
+        "experiment": "Rejouer les mêmes volumes avec un retard de lancement sur un seul travailleur, puis avec un débit de transfert réduit. Soumettre les traces à deux variantes du diagnostic, avec et sans estimation du temps de transfert et chronologie par travailleur.",
+        "metric": "Taux de bonne attribution par scénario, délai jusqu’au signal discriminant et fraction d’attente attribuée à tort au transfert."
+      }
+    ],
+    "addedAt": "2026-12-18T03:05:20.575Z",
+    "verifiedAt": "2026-12-18T03:05:20.575Z"
+  },
+  {
+    "id": "sagemaker-optimizer-heldout-promotion-margin",
+    "title": "Vérifier qu’un modèle franchit son seuil sur des données réservées",
+    "originalTitle": "From baseline to best model: Customizing and hosting models with SageMaker AI optimizer",
+    "source": "Durga Sury et Sara van de Moosdijk · AWS",
+    "url": "https://aws.amazon.com/blogs/machine-learning/from-baseline-to-best-model-customizing-and-hosting-models-with-sagemaker-ai-optimizer/",
+    "date": "2026-12-17",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "Sur Banking77, AWS compare des modèles de base, l’optimisation de consigne et l’ajustement supervisé. La consigne optimisée gagne 14,2 points sur les exemples de travail et 1,2 point sur le test. Gemma 4 E4B ajusté par LoRA atteint 93,4 % d’exactitude et produit uniquement des labels autorisés. Le seuil d’exactitude de la démonstration était de 93 %.",
+    "caveat": "Démonstration du fournisseur sur un seul jeu de classification et un workflow non déterministe. Une marge de 0,4 point sur le score observé ne suffit pas à établir une marge en production. La fiche propose un lot de confirmation supplémentaire pour tenir compte de la sélection.",
+    "takeaways": [
+      "Figer la règle de notation lorsque la sortie doit appartenir à un vocabulaire fermé.",
+      "Réserver un lot indépendant de la sélection des candidats et mesurer la marge au seuil sur ce lot.",
+      "Suivre la validité du format et la justesse de la prédiction séparément. Un label autorisé peut être incorrect."
+    ],
+    "application": {
+      "title": "Tester la promotion d’un classifieur de tickets",
+      "description": "Créer des tickets synthétiques répartis par familles de formulations. Réserver des familles entières à la validation finale pour limiter la proximité entre exemples.",
+      "experiment": "Comparer un classifieur de base, une consigne optimisée et un ajustement supervisé. Choisir les candidats sur un lot de développement. Sur le lot réservé, comparer la décision prise avec le score ponctuel à celle fondée sur une borne inférieure calculée par rééchantillonnage des familles.",
+      "metric": "Exactitude, taux de labels valides, rappel par classe, marge au seuil et coût par prédiction correcte."
+    },
+    "analogy": {
+      "title": "L’épreuve et ses exercices",
+      "text": "Un candidat peut réussir les exercices qui ont servi à le préparer. Une épreuve avec des formulations nouvelles mesure la part de ce savoir qui se transfère."
+    },
+    "glossary": [
+      {
+        "term": "Lot réservé",
+        "definition": "Exemples exclus de l’ajustement et de la sélection des candidats."
+      },
+      {
+        "term": "LoRA",
+        "definition": "Technique d’ajustement qui apprend des matrices de faible rang en gardant les principaux poids du modèle fixes."
+      }
+    ],
+    "related": [
+      "hf-decision-model-contract",
+      "llm-judge-rare-events-unflagged-audit",
+      "skillsbench-noise-aware-audit"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Donne une règle mesurable pour vérifier la promotion d’un classifieur utilisé par un workflow.",
+        "experiment": "Comparer un classifieur de base, une consigne optimisée et un ajustement supervisé. Choisir les candidats sur un lot de développement. Sur le lot réservé, comparer la décision prise avec le score ponctuel à celle fondée sur une borne inférieure calculée par rééchantillonnage des familles.",
+        "metric": "Exactitude, taux de labels valides, rappel par classe, marge au seuil et coût par prédiction correcte."
+      }
+    ],
+    "addedAt": "2026-12-18T03:05:20.575Z",
+    "verifiedAt": "2026-12-18T03:05:20.575Z"
+  },
+  {
     "id": "evidence-retention-matched-context-budget",
     "title": "Mesurer quelles preuves survivent à la compression du contexte",
     "originalTitle": "Testing Context Compression for Long AI Agent Runs: An Evidence-Retention Benchmark",
