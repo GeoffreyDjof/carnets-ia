@@ -1,5 +1,110 @@
 [
   {
+    "id": "aws-reuse-layer-metadata-eligibility",
+    "title": "Dans une Software Factory, vérifier l’éligibilité d’un composant avant de le recommander",
+    "originalTitle": "Reuse Layer: What compounds when AI engineers leave the room",
+    "source": "AWS Machine Learning Blog",
+    "url": "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
+    "date": "2026-12-29",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "AWS décrit un catalogue interne de plus de 100 ressources, dont des gabarits d’agents, des bibliothèques de prompts et des jeux d’évaluation. La recherche combine mots-clés, similarité et filtres. Le classement tient compte de la fraîcheur, du statut de revue et des réutilisations. L’API applique les droits d’accès et un humain renseigne le statut de revue. Les auteurs attribuent une amélioration de l’adoption à la visibilité de ces métadonnées, sans publier un effet chiffré ni un test contrôlé.",
+    "caveat": "Retour d’expérience d’un fournisseur sur sa propre organisation. Les auteurs comparent entre autres les recommandations aux choix des ingénieurs, qui ne constituent pas une preuve de réussite à l’intégration. Les gains de délai, les erreurs de classement et les coûts de maintenance ne sont pas quantifiés dans ce billet.",
+    "takeaways": [
+      "Décrire chaque ressource par sa version, sa compatibilité, son responsable et son statut de revue afin qu’un agent puisse en vérifier les conditions d’usage.",
+      "Appliquer les droits d’accès et les contraintes de compatibilité avant le classement. Une bonne similarité textuelle ne garantit pas qu’un composant est utilisable.",
+      "Mesurer la réutilisation jusqu’au passage des tests du projet. Les clics et le rang du résultat décrivent la découverte, avec une portée différente."
+    ],
+    "application": {
+      "title": "Mesurer ce qu’apporte un catalogue avec règles d’éligibilité",
+      "description": "Constituer un registre fictif de composants d’agents qui contient des versions compatibles, obsolètes et hors périmètre. Chaque ressource déclare ses versions acceptées, sa date de revue et les autorisations requises. Des dossiers de test fixent à l’avance les exigences et les résultats attendus.",
+      "experiment": "Rejouer les mêmes 30 tickets synthétiques dans trois conditions : recherche libre dans des dépôts, catalogue indexé par similarité, puis même catalogue avec filtres d’éligibilité déterministes. Garder le modèle, le budget et les tests d’intégration constants. Inclure des tickets sans composant adapté et des couples de versions incompatibles.",
+      "metric": "Taux de composants éligibles dans les trois premières suggestions, temps médian jusqu’à la CI verte, taux de réutilisation validée par les tests et taux d’abstention correcte. Fixer avant le test une cible de zéro ressource hors périmètre proposée."
+    },
+    "analogy": {
+      "title": "Le magasin de pièces d’un atelier",
+      "text": "Une recherche peut retrouver le bon type de roulement. La fiche de la pièce indique si son diamètre, sa charge et sa certification correspondent à la machine."
+    },
+    "glossary": [
+      {
+        "term": "Recherche hybride",
+        "definition": "Recherche qui combine des correspondances lexicales, une similarité de sens et éventuellement des filtres structurés."
+      },
+      {
+        "term": "Éligibilité",
+        "definition": "Respect des conditions de compatibilité, de statut et d’accès requises pour utiliser une ressource."
+      }
+    ],
+    "related": [
+      "dsa-reusable-tool-investment-recurrence",
+      "skillbridge-cross-os-skill-contracts",
+      "coding-agent-purpose-built-transfer-ablation"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Permet de proposer aux agents des points de départ maintenus et compatibles avec les exigences d’un ticket.",
+        "experiment": "Comparer les trois modes de recherche sur les mêmes tickets et exiger un résultat de CI pour créditer une réutilisation.",
+        "metric": "Temps jusqu’à CI verte, proportion de réutilisations validées et taux de suggestions incompatibles."
+      }
+    ],
+    "addedAt": "2026-12-30T03:07:32.365Z",
+    "verifiedAt": "2026-12-30T03:07:32.365Z"
+  },
+  {
+    "id": "vllm-native-fp8-kv-kernel-promotion",
+    "title": "Cache KV en FP8 : isoler le gain du noyau d’attention et vérifier la qualité",
+    "originalTitle": "Release v0.36.0",
+    "source": "vLLM · Notes de version et PR 63139",
+    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
+    "date": "2026-12-25",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 12,
+    "summary": "vLLM 0.36.0 intègre un chemin d’attention natif FP8 via FlashAttention 4 sur GPU Hopper (SM90). La PR rapporte que le débit de sortie passe de 819,2 à 979,3 tokens/s sur un H200 avec Gemma 4 31B IT FP8, pour des entrées de 8 000 tokens et des sorties de 1 000 tokens, sur trois répétitions dont elle donne la médiane. Elle présente aussi quatre évaluations de qualité sur une configuration distincte à quatre H200. Il s’agit du gain observé sur ce scénario et cette comparaison de noyaux.",
+    "caveat": "Benchmark de contribution sur un GPU pour la performance, un modèle et un profil de requêtes. Les vérifications de qualité utilisent une autre configuration matérielle. Les écarts rapportés ne démontrent ni équivalence générale de qualité ni gain similaire pour d’autres modèles, contextes ou backends.",
+    "takeaways": [
+      "Versionner séparément le modèle, le format du cache KV et le backend d’attention. Ces paramètres influencent différemment la mémoire et le temps de calcul.",
+      "Mesurer le service à plusieurs longueurs de contexte et charges, avec une attention au temps jusqu’au premier token et aux latences extrêmes.",
+      "Évaluer les tâches sensibles à la précision, comme la restitution d’une preuve ancienne ou la production d’un appel d’outil valide, avant de promouvoir la configuration."
+    ],
+    "application": {
+      "title": "Tester séparément format du cache et backend d’attention",
+      "description": "Construire deux comparaisons d’inférence. La première change uniquement le format du cache sur un backend compatible avec les deux formats. La seconde compare les backends sur un même cache FP8 et n’utilise que des combinaisons supportées.",
+      "experiment": "Sur un GPU de préproduction, utiliser le même modèle, des arrivées rejouées et les mêmes limites. Croiser trois longueurs de contexte et deux niveaux de concurrence. Répéter cinq fois, rapporter les résultats par groupe et évaluer sur un lot réservé de recherches de preuves dans de longs contextes. Journaliser le noyau effectivement sélectionné.",
+      "metric": "Débit de requêtes qui respectent le SLO, mémoire du cache, p95 du temps jusqu’au premier token, p95 du temps inter-token et exactitude de récupération de preuves. Fixer la baisse de qualité tolérée avant les essais et l’appliquer à chaque groupe."
+    },
+    "analogy": {
+      "title": "Des pièces rangées dans des bacs plus petits",
+      "text": "Les bacs réduisent la place occupée. Pour gagner du temps au montage, il faut aussi que la machine sache utiliser directement leur nouveau format."
+    },
+    "glossary": [
+      {
+        "term": "Cache KV",
+        "definition": "Mémoire des clés et valeurs d’attention déjà calculées, réutilisées lors de la génération."
+      },
+      {
+        "term": "FP8",
+        "definition": "Famille de formats flottants sur huit bits qui réduit l’espace occupé avec une précision moindre."
+      },
+      {
+        "term": "SLO",
+        "definition": "Objectif mesurable de niveau de service, par exemple un seuil de latence par classe de requêtes."
+      }
+    ],
+    "related": [
+      "llm-serving-config-controlled-benchmark",
+      "agent-serving-cache-metastability",
+      "vllm-humming-quantized-kernels"
+    ],
+    "projectApplications": [],
+    "addedAt": "2026-12-30T03:07:32.365Z",
+    "verifiedAt": "2026-12-30T03:07:32.365Z"
+  },
+  {
     "id": "three-level-agent-eval-attribution-stability",
     "title": "Évaluer un workflow multi-agent à trois niveaux sans surestimer la précision du diagnostic",
     "originalTitle": "Where Does the Error Live? A Three-Level Framework for Evaluating Multi-Agent Workflows in Production",
