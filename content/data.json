@@ -1,5 +1,113 @@
 [
   {
+    "id": "harnesscheck-interrupted-call-unknown-outcome",
+    "title": "Après une interruption, vérifier l’état avant de répéter une action",
+    "originalTitle": "Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls",
+    "source": "Shuyang Xie et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.46686",
+    "date": "2026-12-29",
+    "kind": "news",
+    "category": "Agents",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "Sur 226 scénarios d’interruption couvrant 16 versions de 15 environnements d’agents de code, les auteurs relèvent 144 comptes rendus qui perdent des informations ou affirment un état sans preuve. Dans une expérience distincte portant sur cinq environnements et cinq familles de modèles, conserver la trace de l’appel et signaler explicitement l’incertitude, avec des correctifs de reprise, fait passer les répétitions de 203 sur 315 à 11 sur 314. Les appels distants encore en cours nécessitent aussi un état consultable côté serveur.",
+    "caveat": "Prépublication sur des scénarios contrôlés. Les correctifs combinent reformulation du statut et changements de reprise, ce qui empêche d’attribuer tout le gain au seul texte. Les taux observés ne mesurent pas la fréquence des doublons en production.",
+    "takeaways": [
+      "Enregistrer l’identifiant d’un appel avant son lancement et conserver les résultats reçus avant l’interruption.",
+      "Distinguer ce que le client sait et ce que le service a réellement appliqué. Un délai dépassé laisse parfois le résultat indéterminé.",
+      "Associer une consultation d’état et une clé d’idempotence aux écritures rejouables."
+    ],
+    "application": {
+      "title": "Rejouer les interruptions autour d’une écriture",
+      "description": "Un service factice incrémente un registre de livraisons. Il permet de consulter une opération par identifiant et de dédupliquer les requêtes associées à la même clé.",
+      "experiment": "Rejouer avant, pendant et après l’écriture une série d’interruptions avec trois variantes : erreur générique, résultat inconnu et consultation d’état, puis ajout d’une clé d’idempotence. Comparer les tentatives et les effets réellement appliqués à partir du registre du service.",
+      "metric": "Taux d’effets dupliqués, d’écritures attendues manquantes et de statuts incertains correctement signalés. Mesurer aussi la latence de reprise, avec une cible de zéro effet dupliqué sur le banc."
+    },
+    "analogy": {
+      "title": "Le reçu de paiement",
+      "text": "Si le terminal s’éteint avant d’imprimer le reçu, vérifier la transaction avant de repasser la carte évite de payer deux fois."
+    },
+    "glossary": [
+      {
+        "term": "Idempotence",
+        "definition": "Propriété d’une opération dont la répétition ne multiplie pas l’effet prévu."
+      },
+      {
+        "term": "Résultat indéterminé",
+        "definition": "État où les preuves disponibles ne permettent pas de conclure qu’une opération a abouti ou échoué."
+      }
+    ],
+    "related": [
+      "agent-recovery-mechanism-evidence-gap",
+      "tmerge-validated-replay-shared-state",
+      "metr-hawk-independent-evaluation-telemetry"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Transforme les reprises sur interruption en tests de livraison vérifiables.",
+        "experiment": "Rejouer avant, pendant et après l’écriture une série d’interruptions avec trois variantes : erreur générique, résultat inconnu et consultation d’état, puis ajout d’une clé d’idempotence. Comparer les tentatives et les effets réellement appliqués à partir du registre du service.",
+        "metric": "Taux d’effets dupliqués, d’écritures attendues manquantes et de statuts incertains correctement signalés. Mesurer aussi la latence de reprise, avec une cible de zéro effet dupliqué sur le banc."
+      }
+    ],
+    "addedAt": "2026-12-31T03:01:12.307Z",
+    "verifiedAt": "2026-12-31T03:01:12.307Z"
+  },
+  {
+    "id": "false-witness-entity-bound-rca-eval",
+    "title": "Une preuve vraie peut induire en erreur si elle porte sur le mauvais service",
+    "originalTitle": "False Witnesses: When Irrelevant Facts Change Transformer Answers",
+    "source": "Xianquan Yan et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.47085",
+    "date": "2026-12-29",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "Sur des tâches synthétiques à deux étapes, une relation vraie concernant une autre entité peut renforcer une suggestion erronée sur la cible. Sur 16 petits transformeurs, le suivi de la mauvaise suggestion passe de 20,1 % à 41,3 % en moyenne dans la configuration rapportée. Pour Qwen3-14B sans raisonnement explicite, un réglage donne 57,1 % puis 91,3 % avec le distracteur. Des essais complémentaires avec raisonnement changent le sens de l’effet dans les configurations testées, malgré des taux de suivi encore élevés.",
+    "caveat": "Les expériences utilisent des données synthétiques et une tâche de composition à deux étapes. La taille et le sens de l’effet dépendent du modèle et du mode de raisonnement. L’efficacité du contrôle de provenance en RCA reste à tester.",
+    "takeaways": [
+      "Comparer des exemples appariés où la bonne réponse reste identique et où seule une preuve hors cible change.",
+      "Vérifier l’identité du service, l’environnement et la période de chaque preuve invoquée dans un diagnostic.",
+      "Conserver les preuves liées à une dépendance démontrée, avec une relation explicite vers la cible."
+    ],
+    "application": {
+      "title": "Évaluer les confusions entre services voisins",
+      "description": "Construire des dossiers d’incidents fictifs impliquant des services aux noms proches, avec des preuves datées et des dépendances annotées.",
+      "experiment": "Rejouer 40 incidents sous quatre conditions qui croisent présence d’une hypothèse initiale erronée et ajout d’un signal réel mais hors périmètre. Comparer le diagnostic courant et une variante annotant chaque preuve par service, environnement et lien de dépendance. Ajouter un sous-ensemble où un service voisin est réellement la cause.",
+      "metric": "Écart apparié d’exactitude RCA, taux de citations hors périmètre et rappel des causes situées dans une dépendance. Exiger une baisse des confusions sans perte de rappel sur ce sous-ensemble."
+    },
+    "analogy": {
+      "title": "Le dossier du voisin",
+      "text": "Deux machines ont des noms proches. Un relevé exact de la machine voisine peut confirmer une intuition sur la mauvaise machine, même si le relevé est fiable."
+    },
+    "glossary": [
+      {
+        "term": "Distracteur",
+        "definition": "Élément du contexte qui paraît utile mais ne contribue pas à la réponse attendue."
+      },
+      {
+        "term": "Test apparié",
+        "definition": "Comparaison de deux variantes d’un même cas permettant de mesurer l’effet d’un changement précis."
+      }
+    ],
+    "related": [
+      "dr-tulu-offline-search-distractor-transfer",
+      "three-level-agent-eval-attribution-stability",
+      "evidence-retention-matched-context-budget"
+    ],
+    "projectApplications": [
+      {
+        "project": "rca-sre",
+        "relevance": "Mesure les erreurs d’attribution en distinguant un signal hors cible d’une preuve issue d’une dépendance réelle.",
+        "experiment": "Rejouer 40 incidents sous quatre conditions qui croisent présence d’une hypothèse initiale erronée et ajout d’un signal réel mais hors périmètre. Comparer le diagnostic courant et une variante annotant chaque preuve par service, environnement et lien de dépendance. Ajouter un sous-ensemble où un service voisin est réellement la cause.",
+        "metric": "Écart apparié d’exactitude RCA, taux de citations hors périmètre et rappel des causes situées dans une dépendance. Exiger une baisse des confusions sans perte de rappel sur ce sous-ensemble."
+      }
+    ],
+    "addedAt": "2026-12-31T03:01:12.307Z",
+    "verifiedAt": "2026-12-31T03:01:12.307Z"
+  },
+  {
     "id": "aws-reuse-layer-metadata-eligibility",
     "title": "Dans une Software Factory, vérifier l’éligibilité d’un composant avant de le recommander",
     "originalTitle": "Reuse Layer: What compounds when AI engineers leave the room",
