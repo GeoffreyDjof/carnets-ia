@@ -1,5 +1,106 @@
 [
   {
+    "id": "workloadpro-heldout-performance-generalization",
+    "title": "Un patch rapide sur le benchmark doit aussi tenir sur des charges réservées",
+    "originalTitle": "Goodhart’s Law in Performance Benchmarks: Measuring and Mitigating Software Overoptimization",
+    "source": "Jun Yang et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.47603",
+    "date": "2026-12-30",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "WorkloadPro enrichit deux benchmarks d’optimisation logicielle avec des charges cachées qui varient les données ou explorent d’autres chemins d’exécution. Dans un exemple Matplotlib, un patch réduit le temps d’exécution de 85,3 % sur la charge d’origine, mais de 18,0 % en moyenne sur vingt charges réservées, avec sept régressions d’au moins 5 %. Les auteurs proposent de profiler plusieurs charges visibles figées avant la modification et d’évaluer le patch sur un autre ensemble.",
+    "caveat": "Prépublication sur deux benchmarks et des charges générées dont la pertinence dépend notamment d’un correctif de référence. L’exemple Matplotlib illustre un mécanisme et ne représente pas un effet moyen sur les systèmes d’inférence.",
+    "takeaways": [
+      "Séparer les charges servant à améliorer un patch de celles qui décideront de son acceptation.",
+      "Inclure des variantes d’entrée et des chemins différents sans perdre de vue le comportement à optimiser.",
+      "Juger les gains par profil et contrôler la correction fonctionnelle, y compris si la moyenne progresse."
+    ],
+    "application": {
+      "title": "Vérifier un gain avant de fusionner le patch",
+      "description": "Pour un service d’inférence fictif, distinguer les charges visibles de diagnostic et un jeu réservé à la CI de promotion. Varier les arrivées, les tailles de contexte et les possibilités de réutilisation de préfixes.",
+      "experiment": "Donner deux fois la même tâche d’optimisation avec le même agent et le même budget : avec un seul profil visible, puis avec quatre profils visibles diversifiés et figés avant modification. Tester les deux patches sur douze profils réservés, avec cinq répétitions entrelacées par profil et des contrôles de correction.",
+      "metric": "Taux de profils accélérés, pire régression de latence p95 et écart entre gain visible et gain réservé. Seuil proposé : aucune régression de plus de 5 % sur un profil critique et mêmes résultats fonctionnels."
+    },
+    "analogy": {
+      "title": "Les parcours d’essai",
+      "text": "Une voiture réglée pour un circuit peut être très rapide sur cette piste. Un parcours humide ou chargé révèle d’autres compromis."
+    },
+    "glossary": [
+      {
+        "term": "Charge réservée",
+        "definition": "Scénario de test dont les mesures restent inaccessibles pendant l’optimisation."
+      },
+      {
+        "term": "Sur-optimisation",
+        "definition": "Adaptation excessive à un scénario de mesure, dont le gain se dégrade sur d’autres usages valides."
+      }
+    ],
+    "related": [
+      "vllm-native-fp8-kv-kernel-promotion",
+      "scalene-refresh-profiles-iterative-code-optimization",
+      "ascendinfrabench-semantic-performance-gates"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Évite de promouvoir un patch optimisé uniquement pour le scénario vu par l’agent.",
+        "experiment": "Donner deux fois la même tâche d’optimisation avec le même agent et le même budget : avec un seul profil visible, puis avec quatre profils visibles diversifiés et figés avant modification. Tester les deux patches sur douze profils réservés, avec cinq répétitions entrelacées par profil et des contrôles de correction.",
+        "metric": "Taux de profils accélérés, pire régression de latence p95 et écart entre gain visible et gain réservé. Seuil proposé : aucune régression de plus de 5 % sur un profil critique et mêmes résultats fonctionnels."
+      }
+    ],
+    "addedAt": "2027-01-01T03:06:20.025Z",
+    "verifiedAt": "2027-01-01T03:06:20.025Z"
+  },
+  {
+    "id": "simopt-hpo-race-finalists-selection-noise",
+    "title": "Réévaluer les finalistes d’une recherche d’hyperparamètres pour limiter l’optimisme",
+    "originalTitle": "Search, Then Race: A Simulation-Optimization Approach to Hyperparameter Tuning under Evaluation Noise",
+    "source": "Mehdi Mashayekhi · arXiv",
+    "url": "https://arxiv.org/abs/2612.47502",
+    "date": "2026-12-30",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 14,
+    "summary": "SimOpt-HPO alloue 80 % du budget à la recherche de configurations, principalement avec TPE, puis compare les trois meilleures sur de nouveaux découpages. Sur 23 jeux de données et deux familles de modèles, cette seconde phase change la configuration choisie dans 57 à 73 % des essais. Pour les perceptrons multicouches, le score annoncé est en moyenne plus proche du score de test externe que celui des méthodes comparées. La qualité finale ne se distingue pas de celle de TPE au budget étudié.",
+    "caveat": "Prépublication sur des SVM et des perceptrons multicouches, à un budget de 50 à 60 évaluations. La réduction de l’optimisme rapportée concerne les perceptrons multicouches. Les résultats ne fixent pas un partage optimal du budget pour les grands modèles.",
+    "takeaways": [
+      "Distinguer le score qui guide la recherche de celui qui estime la performance après sélection.",
+      "Comparer les finalistes sur des découpages communs pour estimer les écarts dans les mêmes conditions.",
+      "Conserver un test externe indépendant même si la réévaluation réduit le biais du score annoncé."
+    ],
+    "application": {
+      "title": "Comparer exploration et répétitions à budget fixe",
+      "description": "Choisir un classifieur léger et un espace d’hyperparamètres. Versionner les découpages externes et compter les entraînements réellement consommés.",
+      "experiment": "Sur cinq découpages externes, comparer 50 évaluations TPE à une variante qui en utilise 40 pour chercher et 10 pour départager trois finalistes sur des découpages frais. Utiliser les mêmes données externes pour les deux méthodes, uniquement après sélection. Répéter sur dix graines.",
+      "metric": "Écart moyen entre score interne annoncé et score externe, écart apparié de score externe, stabilité du choix et temps CPU. Rapporter l’incertitude et le coût complet de chaque variante."
+    },
+    "analogy": {
+      "title": "La finale du concours",
+      "text": "Une première série repère les candidats prometteurs. Les mêmes nouvelles épreuves pour les finalistes permettent de vérifier si le meilleur premier score se répète."
+    },
+    "glossary": [
+      {
+        "term": "TPE",
+        "definition": "Méthode de recherche qui propose des hyperparamètres à partir des scores déjà observés."
+      },
+      {
+        "term": "Biais de sélection",
+        "definition": "Écart introduit quand la configuration retenue bénéficie d’un score particulièrement favorable parmi plusieurs essais."
+      }
+    ],
+    "related": [
+      "sagemaker-optimizer-heldout-promotion-margin",
+      "cross-platform-top1-reproducibility",
+      "evalspec-score-protocol-provenance"
+    ],
+    "projectApplications": [],
+    "addedAt": "2027-01-01T03:06:20.025Z",
+    "verifiedAt": "2027-01-01T03:06:20.025Z"
+  },
+  {
     "id": "harnesscheck-interrupted-call-unknown-outcome",
     "title": "Après une interruption, vérifier l’état avant de répéter une action",
     "originalTitle": "Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls",
