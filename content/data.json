@@ -1,5 +1,106 @@
 [
   {
+    "id": "earliestblame-avoidable-sensitive-access",
+    "title": "Éviter une lecture sensible commence parfois un appel plus tôt",
+    "originalTitle": "When Agents Make Sensitive Access Necessary: Credit Assignment for Least-Privilege Tool Use",
+    "source": "Jun Zhang · arXiv",
+    "url": "https://arxiv.org/abs/2612.50914",
+    "date": "2026-12-31",
+    "kind": "news",
+    "category": "Évaluation",
+    "level": "Intermédiaire",
+    "minutes": 15,
+    "summary": "Dans PrivEx, un agent peut clôturer un dossier avant d’enregistrer un agrégat nécessaire. Une lecture détaillée devient alors utile à la reprise alors qu’elle aurait pu être évitée. EarliestBlame rejoue les appels pour localiser la première perte d’une voie sans données sensibles. Sur 173 tâches et trois graines, l’écart de réussite sans accès évitable par rapport à la référence atteint +9,8 points pour Qwen2.5-14B et −1,2 point pour Ministral-3-8B.",
+    "caveat": "Prépublication sur des workflows synthétiques à demande fixe. Une règle d’ordre adaptée au format résout les 308 tâches étudiées. Les résultats d’entraînement varient selon le modèle et ne démontrent pas un transfert à des dépendances arbitraires.",
+    "takeaways": [
+      "Vérifier si un appel irréversible fait disparaître une source de preuve moins sensible.",
+      "Distinguer une lecture devenue nécessaire après une erreur et une lecture superflue malgré la présence de preuves suffisantes.",
+      "Évaluer les actions jusqu’à la fin de la trace, y compris après un premier résultat correct."
+    ],
+    "application": {
+      "title": "Mesurer les lectures évitables sur un workflow fictif",
+      "description": "Un agent ferme des dossiers synthétiques après contrôle d’un total agrégé. Une fois le dossier clôturé, l’agrégat disparaît, tandis qu’un service distinct conserve un historique.",
+      "experiment": "Rejouer les mêmes 60 dossiers avec contrôle de permissions seul, puis avec un prérequis qui impose d’enregistrer l’agrégat avant clôture. Inclure des dossiers où l’agrégat est indisponible dès le départ et tester séparément des demandes de revue humaine. Le banc emploie uniquement des données fictives.",
+      "metric": "Taux de clôtures prématurées, lectures détaillées évitables, tâches correctement terminées et escalades justifiées. Vérifier la trace complète, même après la première réponse correcte."
+    },
+    "analogy": {
+      "title": "Le total avant l’archivage",
+      "text": "Relever le total d’une caisse avant de la fermer évite de ressortir les tickets individuels pour établir le bilan."
+    },
+    "glossary": [
+      {
+        "term": "Agrégat",
+        "definition": "Résumé d’un ensemble de données, par exemple un total sans détail par dossier."
+      },
+      {
+        "term": "Attribution",
+        "definition": "Recherche de l’action antérieure qui a rendu un résultat indésirable possible ou nécessaire."
+      }
+    ],
+    "related": [
+      "cxbench-process-compliance",
+      "harnesscheck-interrupted-call-unknown-outcome",
+      "three-level-agent-eval-attribution-stability"
+    ],
+    "projectApplications": [
+      {
+        "project": "software-factory",
+        "relevance": "Inspire des prérequis observables avant des actions irréversibles.",
+        "experiment": "Rejouer les mêmes 60 dossiers avec contrôle de permissions seul, puis avec un prérequis qui impose d’enregistrer l’agrégat avant clôture. Inclure des dossiers où l’agrégat est indisponible dès le départ et tester séparément des demandes de revue humaine. Le banc emploie uniquement des données fictives.",
+        "metric": "Taux de clôtures prématurées, lectures détaillées évitables, tâches correctement terminées et escalades justifiées. Vérifier la trace complète, même après la première réponse correcte."
+      }
+    ],
+    "addedAt": "2027-01-02T02:58:12.764Z",
+    "verifiedAt": "2027-01-02T02:58:12.764Z"
+  },
+  {
+    "id": "sglang-moe-agent-stage-routing",
+    "title": "Router un modèle MoE selon l’étape du workflow agentique",
+    "originalTitle": "Efficient Serving of LLM Agents on MoE Models",
+    "source": "Jungwoo Kim et al. · arXiv",
+    "url": "https://arxiv.org/abs/2612.44757",
+    "date": "2026-12-28",
+    "kind": "news",
+    "category": "Infrastructure",
+    "level": "Intermédiaire",
+    "minutes": 16,
+    "summary": "Les auteurs observent que les étapes et phases d’un agent sollicitent des groupes d’experts différents. Leur prototype SGLang transmet l’étape au moteur, dirige les requêtes vers des groupes de GPU adaptés et prépare le placement des experts. À budget de temps inter-token égal, il rapporte jusqu’à 1,40 fois le débit de décodage avec parallélisme d’experts, et 1,45 fois avec déport des poids vers la mémoire CPU. L’ampleur du gain dépend du workflow et du budget.",
+    "caveat": "Prépublication évaluée sur trois agents et cinq charges. Les groupes dédiés supposent un volume suffisant par étape. Les maxima rapportés ne s’appliquent pas directement à un trafic faible, à un autre modèle ni aux latences extrêmes du service.",
+    "takeaways": [
+      "Utiliser l’étape du workflow comme signal de routage lorsque ses activations d’experts sont mesurablement distinctes.",
+      "Évaluer séparément le routage et le placement des experts pour localiser l’origine d’un gain.",
+      "Mesurer l’attente dans la file et le coût des transferts en plus du débit pendant le décodage."
+    ],
+    "application": {
+      "title": "Tester si les lots par étape valent l’attente",
+      "description": "Sur un serveur MoE de préproduction, enregistrer une étiquette stable pour chaque étape, par exemple planification ou mise en forme. Rejouer les mêmes arrivées à ressources constantes.",
+      "experiment": "Comparer des lots mixtes à un regroupement par étape avec attente bornée. Tester trois taux d’arrivée, dont un trafic faible, et deux mélanges d’étapes. Ajouter une fenêtre réservée avec une proportion d’étapes différente.",
+      "metric": "Débit des requêtes dans le SLO, p95 du premier token et du temps inter-token, utilisation GPU et volume de transfert, par étape et niveau de charge."
+    },
+    "analogy": {
+      "title": "Les établis spécialisés",
+      "text": "Regrouper des commandes aux outils similaires facilite le travail à un établi. Si les commandes arrivent trop rarement, attendre de remplir le lot annule le bénéfice."
+    },
+    "glossary": [
+      {
+        "term": "MoE",
+        "definition": "Architecture de mélange d’experts qui active un sous-ensemble des réseaux experts pour chaque token."
+      },
+      {
+        "term": "Localité des experts",
+        "definition": "Degré de réutilisation des mêmes experts dans un lot ou sur un même groupe de GPU."
+      }
+    ],
+    "related": [
+      "hf-moe-prompt-sorting",
+      "workloadpro-heldout-performance-generalization",
+      "vllm-native-fp8-kv-kernel-promotion"
+    ],
+    "projectApplications": [],
+    "addedAt": "2027-01-02T02:58:12.764Z",
+    "verifiedAt": "2027-01-02T02:58:12.764Z"
+  },
+  {
     "id": "workloadpro-heldout-performance-generalization",
     "title": "Un patch rapide sur le benchmark doit aussi tenir sur des charges réservées",
     "originalTitle": "Goodhart’s Law in Performance Benchmarks: Measuring and Mitigating Software Overoptimization",
